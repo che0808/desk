@@ -17,7 +17,8 @@ const pmFee = p => CFG.feeCoef * p * (1 - p);   /* Polymarket US taker fee per c
 const saveCfg = () => ls.set('desk_cfg', CFG);
 let VIEW = ls.get('desk_view', 'scan'), SEL = ls.get('desk_sel', 'btc-15m'), KCOIN = ls.get('desk_kcoin', 'btc');
 if (!MARKETS.includes(SEL)) SEL = 'btc-15m';
-if (!['scan', 'market', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+if (!['scan', 'market', 'predict', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+let PCOIN = ls.get('desk_pcoin', 'btc'), PH = ls.get('desk_ph', 60);
 const ARB = Object.assign({ coin: 'btc', ku: '', kd: '', pu: '', pd: '', budget: 100 }, ls.get('desk_arb', {}));
 
 /* ---------------- helpers ---------------- */
@@ -134,7 +135,7 @@ function momentum(coin, px, sd1) {
 }
 
 /* ---------------- assessment ---------------- */
-function assess(id) {
+var assess = function (id) {
   const { coin, kind, sp } = split(id), S = SC[coin], now = nowS(), st = winStart(sp, now), left = st + sp - now, px = price(coin);
   const ev = PM[`${id}-${st}`] || {}, up = ev.at && now - ev.at < 30 ? ev.up : null;
   const fv = forecastVar(coin, left / 60) || 1e-6 * left / 60, sd = Math.sqrt(fv), sd1 = Math.sqrt(forecastVar(coin, 1) || 1e-6);
@@ -176,6 +177,12 @@ function assess(id) {
   return Object.assign(A, { act: 'WAIT', why });
 }
 
+/* demo mode (#demo): shows example signals so the look can be previewed; nothing is recorded */
+const DEMO = location.hash === '#demo';
+if (DEMO) { const real = assess; assess = id => { const A = real(id); if (!A.px) return A;
+  if (id === 'btc-1h') return Object.assign(A, { act: 'BUY', side: 'Up', pay: 0.94, hold: true, conf: 'Medium', strat: 'Near-certain side', why: 'Demo signal.' });
+  if (id === 'eth-15m') return Object.assign(A, { act: 'BUY', side: 'Down', pay: 0.46, tp: 0.55, conf: 'Low', strat: 'Momentum', why: 'Demo signal.' });
+  return A; }; }
 /* ---------------- paper trading ---------------- */
 let BOOK = ls.get('desk_book', []);
 const saveBook = () => ls.set('desk_book', BOOK.slice(-2000));
@@ -200,11 +207,26 @@ let audio = null, flash = null, shown = null;
 function unlockAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
 function beep() { if (!CFG.sound || !audio) return; try { [0, 0.16].forEach(dt => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = 0.07; o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + dt); o.stop(audio.currentTime + dt + 0.12); }); } catch (e) {} }
 async function notify(A) {
-  beep(); flash = { text: `${NAME[A.coin]} ${A.kind} · BUY ${A.side.toUpperCase()} ≤ ${c(A.pay)}¢ · ${A.strat}`, until: nowS() + 15, id: A.id };
+  beep(); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {}
+  flash = { text: `${NAME[A.coin]} ${A.kind} · BUY ${A.side.toUpperCase()} ≤ ${c(A.pay)}¢`, sub: `${A.strat} · ${A.conf} confidence`, tier: (TIER[A.conf] || TIER.Low).cls, side: A.side, until: nowS() + 15, id: A.id };
   try { if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) { const r = await navigator.serviceWorker.ready; r.showNotification('Up/Down Desk', { body: flash.text, tag: A.id, icon: 'icon.png' }); } } catch (e) {}
 }
 
 /* ---------------- drawing ---------------- */
+const TIER = {
+  Medium: { cls: 't-hi', name: 'Medium', bars: 2, note: 'Tested setup that made money in past data' },
+  Low: { cls: 't-lo', name: 'Low', bars: 1, note: 'Small edge; fees take a big share' }
+};
+const meter = conf => { const T = TIER[conf]; const n = T ? T.bars : 0; return `<span class="meter ${T ? T.cls : ''}" aria-label="${T ? T.name : 'No'} confidence">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+const tierBadge = conf => { const T = TIER[conf]; return T ? `<span class="tier ${T.cls}">${meter(conf)}${T.name}</span>` : ''; };
+function ring(left, sp, size = 38) {
+  const f = Math.max(0, Math.min(1, left / sp)), r = 15.5, C = 2 * Math.PI * r;
+  return `<span class="ringw" style="width:${size}px;height:${size}px"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" class="rb"/><circle cx="18" cy="18" r="${r}" class="rf ${left < sp * 0.12 ? 'late' : ''}" stroke-dasharray="${(C * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 18 18)"/></svg></span>`;
+}
+const PREV = {};
+function tick(coin) { const px = price(coin); if (!px) return ''; const P_ = PREV[coin]; if (!P_ || P_.v !== px) { PREV[coin] = { v: px, dir: P_ ? (px > P_.v ? 'tk-up' : 'tk-dn') : '', at: nowS() }; } return nowS() - PREV[coin].at < 0.95 ? PREV[coin].dir : ''; }
+function change1h(coin) { const S = SC[coin], px = price(coin); if (!px || S.cs.length < 61) return null; const old = S.cs[S.cs.length - 61][4]; return (px / old - 1) * 100; }
+const LOGO = '<svg viewBox="0 0 32 32" class="logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 20l5-5 4 3 9-9" fill="none" stroke="#07090d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="9" r="2.4" fill="#07090d"/></svg>';
 const app = document.getElementById('app');
 function chart(A, W = 360, H = 170) {
   const t0 = A.st, t1 = A.st + A.sp, pts = series(A.coin, t0); if (pts.length < 2) return '<div class="chart empty">Chart loads in a few seconds…</div>';
@@ -242,53 +264,133 @@ function oddsBar(A) {
     <div class="small muted center">market ${c(A.up)}¢${A.T && A.T.exact ? ` · my model ${c(A.mine)}%` : ''}</div></div>`;
 }
 function callBlock(A, big) {
-  if (A.act !== 'BUY') return big ? `<div class="call wait big">NO TRADE</div><p class="why">${esc(A.why)}</p>` : `<div class="call wait">No trade</div>`;
-  if (!big) return `<div class="call ${A.side === 'Up' ? 'up' : 'dn'}">BUY ${A.side.toUpperCase()} <small>≤ ${c(A.pay)}¢</small></div>`;
-  const lines = [['Pay up to', `${c(A.pay)}¢`], ['Exit', A.hold ? 'Hold to the end' : `Sell at ${c(A.tp)}¢ or hold`], ['Stake', `$${stake(A)}`], ['Confidence', A.conf]];
-  return `<div class="call ${A.side === 'Up' ? 'up' : 'dn'} big">BUY ${A.side.toUpperCase()}</div><div class="kv">${lines.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div><p class="why"><b>${esc(A.strat)}.</b> ${esc(A.why)}</p>`;
+  if (A.act !== 'BUY') return big ? `<div class="signal none"><div class="sig-head"><span class="sig-word">No trade</span>${meter(null)}</div><p class="why">${esc(A.why)}</p></div>` : `<div class="cardfoot none"><span>No trade</span>${meter(null)}</div>`;
+  const T = TIER[A.conf] || TIER.Low, sd = A.side === 'Up' ? 'up' : 'dn';
+  if (!big) return `<div class="cardfoot ${T.cls}"><span class="sig ${sd}">BUY ${A.side.toUpperCase()}<small> ≤ ${c(A.pay)}¢</small></span>${meter(A.conf)}</div>`;
+  const lines = [['Pay up to', `${c(A.pay)}¢`], ['Exit', A.hold ? 'Hold to the end' : `Sell at ${c(A.tp)}¢ or hold`], ['Stake', `$${stake(A)}`], ['Setup', A.strat]];
+  return `<div class="signal ${T.cls}"><div class="sig-head"><span class="sig-word ${sd}">BUY ${A.side.toUpperCase()}</span>${tierBadge(A.conf)}</div>
+    <div class="kv">${lines.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    <p class="why"><b>${esc(T.name)} confidence:</b> ${esc(T.note)}. ${esc(A.why)}</p></div>`;
 }
 const ICONS = {
   scan: '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>',
   market: '<path d="M3 17l5-6 4 4 8-9M3 21h18"/>',
   learn: '<path d="M4 6l8-3 8 3-8 3zM7 8v5c0 1.5 2.2 3 5 3s5-1.5 5-3V8M20 6v6"/>',
   arb: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  predict: '<path d="M3 18c4-1 6-6 9-6s4 3 9-1"/><path d="M14 6h6v6" opacity=".55"/>',
   results: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 function nav() {
-  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results'], ['settings', 'Settings']];
+  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['predict', 'Predict'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results']];
   return `<nav class="tabbar">${tabs.map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>`;
 }
-function head(title, sub) {
-  const live = COINS.some(clLive);
-  return `<header class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div><span class="live ${live ? 'on' : ''}" title="${live ? 'BRTI index live (Polymarket US settlement price)' : 'Using Coinbase prices'}"><i></i>${live ? 'LIVE' : 'DELAYED'}</span></header>`;
+function head(title, sub, ticker) {
+  const live = COINS.some(clLive), clock = new Date().toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  const tk = ticker ? `<div class="ticker">${CFG.coins.map(k => { const px = price(k), ch = change1h(k); return `<button class="tk ${tick(k)}" data-tick="${k}"><b>${NAME[k]}</b><span class="mono">${px ? money(px) : '—'}</span>${ch != null ? `<em class="${ch >= 0 ? 'upc' : 'dnc'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(2)}%</em>` : ''}</button>`; }).join('')}</div>` : '';
+  return `<div class="brand"><span class="bl">${LOGO}<b>Up/Down <span>Desk</span></b></span><span class="br"><span class="mono clockt">${clock} ET</span><button class="gear ${VIEW === 'settings' ? 'on' : ''}" data-view="settings" aria-label="Settings"><svg viewBox="0 0 24 24">${ICONS.settings}</svg></button><span class="live ${live ? 'on' : ''}" title="${live ? 'BRTI index live (what Polymarket US settles on)' : 'Using Coinbase prices'}"><i></i>${live ? 'LIVE' : 'DELAYED'}</span></span></div>${tk}
+  <header class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></header>`;
 }
 
 /* ---------------- views ---------------- */
+/* ---------------- prediction: forecast cone + potential paths ---------------- */
+function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function viewPredict() {
+  const k = PCOIN, px = price(k), now = nowS(), S = SC[k], H = PH;
+  const seg = `<div class="seg four">${COINS.map(x => `<button data-pcoin="${x}" class="${x === k ? 'on' : ''}"><i class="dot ${x}"></i>${NAME[x]}</button>`).join('')}</div>
+    <div class="seg four">${[[15, '15 min'], [60, '1 hour'], [240, '4 hours'], [1440, '24 hours']].map(([m, n]) => `<button data-ph="${m}" class="${m === H ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (!px || !P[k]) return head('Predict', 'Where each coin is likely to go') + seg + '<div class="chart empty">Loading prices…</div>';
+  /* cumulative variance per future minute from the learned forecast (time-of-day aware) */
+  const steps = H <= 60 ? H : H <= 240 ? H / 5 : H / 15, dt = H / steps;
+  const base = forecastVar(k, Math.min(H, 60)) / Math.max(1, [...Array(Math.min(H, 60)).keys()].reduce((a, m) => a + season(k, now + 60 * m), 0)) || 1e-7;
+  const vStep = []; for (let i = 0; i < steps; i++) { let v = 0; for (let m = 0; m < dt; m++) v += season(k, now + 60 * (i * dt + m)); vStep.push(base * v); }
+  const cumV = []; vStep.reduce((a, v, i) => (cumV[i] = a + v), 0);
+  /* crowd tilt: Polymarket's hourly market sets the centre at its close */
+  let tilt = 0, tiltNote = '';
+  const hid = `${k}-1h`, hst = winStart(3600, now), hev = PM[`${hid}-${hst}`], hA = hev && hev.up != null ? assess(hid) : null;
+  if (hA && hA.T && hA.T.exact && hA.best != null && hA.left > 120) { const sdH = Math.sqrt(forecastVar(k, hA.left / 60) || 1e-8); const zc = PhiInv(Math.min(0.97, Math.max(0.03, hA.best))) * sdH; tilt = Math.log(hA.T.v / px) + zc; tiltNote = `Polymarket's crowd: <b class="${hA.best >= 0.5 ? 'upc' : 'dnc'}">${c(hA.best)}% Up</b> by ${etTime(hst + 3600)} (target ${money(hA.T.v, px)}).`; }
+  const tEnd = hA ? hA.left / 60 : 0, mu = m => tilt * Math.min(1, m / Math.max(tEnd, 1e-9)) * (tEnd > 0 ? 1 : 0);
+  /* history */
+  const histLen = Math.max(H * 0.6, 15) * 60; let hist = [];
+  if (H <= 60) hist = series(k, now - histLen); else for (const x of (H <= 240 ? S.cs : S.c5)) if (x[0] >= now - histLen) hist.push([x[0] + (H <= 240 ? 60 : 300), x[4]]);
+  hist = hist.filter(p => p[0] <= now); hist.push([now, px]);
+  /* simulated paths, stable for a minute */
+  const r = rng(Math.floor(now / 60) * 97 + k.charCodeAt(0)), NP = 6, paths = [];
+  for (let n = 0; n < NP; n++) { let lp = 0; const pts = [[now, px]]; for (let i = 0; i < steps; i++) { lp += Math.sqrt(vStep[i]) * gauss(r) * 1.08; pts.push([now + 60 * dt * (i + 1), px * Math.exp(lp + mu(dt * (i + 1)))]); } paths.push(pts); }
+  const Z = [[1.96, 'b95'], [1.282, 'b80'], [0.674, 'b50']];
+  const band = (z, sgn_) => [[now, px], ...cumV.map((v, i) => [now + 60 * dt * (i + 1), px * Math.exp(mu(dt * (i + 1)) + sgn_ * z * Math.sqrt(v))])];
+  const allY = [...hist.map(p => p[1]), ...band(1.96, 1).map(p => p[1]), ...band(1.96, -1).map(p => p[1]), ...paths.flat().map(p => p[1])];
+  let lo = Math.min(...allY), hi = Math.max(...allY); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const W = 360, Hh = 220, t0 = hist[0][0], t1 = now + 60 * H, X = t => W * (t - t0) / (t1 - t0), Y = v => 8 + (Hh - 30) * (1 - (v - lo) / (hi - lo));
+  const line = pts => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+  const area = z => { const u = band(z, 1), d = band(z, -1).reverse(); return line(u) + d.map(p => 'L' + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('') + 'Z'; };
+  const centre = [[now, px], ...cumV.map((v, i) => [now + 60 * dt * (i + 1), px * Math.exp(mu(dt * (i + 1)))])];
+  const vEnd = cumV[cumV.length - 1], q = z => px * Math.exp(mu(H) + z * Math.sqrt(vEnd)), endC = px * Math.exp(mu(H));
+  const yt = [lo + (hi - lo) * 0.1, (lo + hi) / 2, hi - (hi - lo) * 0.1];
+  const svg = `<svg class="chart pred" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">
+    ${Z.map(([z, cl]) => `<path d="${area(z)}" class="${cl}"/>`).join('')}
+    ${paths.map(p => `<path d="${line(p)}" class="simp" vector-effect="non-scaling-stroke"/>`).join('')}
+    <path d="${line(centre)}" class="mid" vector-effect="non-scaling-stroke"/>
+    <path d="${line(hist)}" class="histp" vector-effect="non-scaling-stroke"/>
+    <line x1="${X(now)}" x2="${X(now)}" y1="0" y2="${Hh - 22}" class="now"/>
+    <circle cx="${X(now)}" cy="${Y(px)}" r="4.5" class="nowdot"/>
+    ${yt.map(v => `<text x="${W - 4}" y="${Y(v) - 3}" class="yl" text-anchor="end">${money(v, px)}</text>`).join('')}
+  </svg><div class="axis"><span>${etTime(t0)}</span><span class="tl">now ${etTime(now)}</span><span>${etTime(t1)}</span></div>`;
+  const rows = [15, 60, 240, 1440].map(m => { const v = forecastVar(k, Math.min(m, 60)) / Math.max(1, [...Array(Math.min(m, 60)).keys()].reduce((a, x) => a + season(k, now + 60 * x), 0)) * [...Array(m).keys()].reduce((a, x) => a + season(k, now + 60 * x), 0); const sd = Math.sqrt(v);
+    const touch = d => Math.min(1, 2 * (1 - Phi(Math.log(1 + d) / sd)));
+    return `<tr><td>${m < 60 ? m + ' min' : m / 60 + ' h'}</td><td class="mono">±${money(px * (Math.exp(0.674 * sd) - 1), px)}</td><td class="mono">±${money(px * (Math.exp(1.282 * sd) - 1), px)}</td><td>${Math.round(100 * touch(0.01))}%</td><td>${Math.round(100 * touch(0.02))}%</td></tr>`; }).join('');
+  return head('Predict', `${FULL[k]} · where it's likely to be over the next ${H < 60 ? H + ' minutes' : H / 60 + (H === 60 ? ' hour' : ' hours')}`) + seg +
+  `<section class="panel"><div class="row base"><span class="bigpx mono ${tick(k)}">${money(px)}</span><span class="small muted">BRTI index</span></div>
+    ${svg}
+    <div class="legend pl"><span><i class="sw b50"></i>50% range</span><span><i class="sw b80"></i>80%</span><span><i class="sw b95"></i>95%</span><span><i class="sw simp"></i>possible paths</span><span><i class="sw mid"></i>centre</span></div></section>
+  <section class="panel"><div class="kv">
+    <div><span>Most likely at ${etTime(t1)}</span><b class="mono">${money(endC, px)}</b></div>
+    <div><span>Half the time between</span><b class="mono">${money(q(-0.674), px)} – ${money(q(0.674), px)}</b></div>
+    <div><span>8 in 10 times between</span><b class="mono">${money(q(-1.282), px)} – ${money(q(1.282), px)}</b></div>
+    <div><span>Chance it ends higher</span><b>${Math.round(100 * Phi(mu(H) / Math.sqrt(vEnd)))}%</b></div></div>
+    ${tiltNote ? `<p class="small">${tiltNote}</p>` : ''}
+    <p class="why">How to read this: the shaded cone is the accurate part. It comes from the volatility forecast learned on two years of data, aware of time of day and weekends, and checked on a year it had never seen. The centre line is nearly flat on purpose: direction minute to minute was a coin flip in every test, so the honest forecast is "about here, give or take the cone". Paths are random examples of how it could move, not predictions.</p></section>
+  <section class="panel"><h2>Expected ranges</h2><div class="scroll"><table><tr><th>In</th><th>Half the time</th><th>8 in 10</th><th>Hits ±1%</th><th>±2%</th></tr>${rows}</table></div>
+    <p class="muted small">"Half the time" and "8 in 10": how far from today's price it ends up. "Hits": the chance it trades at least that far away, either way, at some point before then.</p></section>`;
+}
+
+function scanCard(A) {
+  const T = A.act === 'BUY' ? (TIER[A.conf] || TIER.Low) : null, u = A.up != null ? c(A.best ?? A.up) : null;
+  return `<button class="card ${T ? 'sigc ' + T.cls : ''}" data-open="${A.id}">
+    <div class="row"><span class="tag"><i class="dot ${A.coin}"></i>${NAME[A.coin]}<em>${A.kind}</em></span><span class="rt mono">${mm(A.left)}${ring(A.left, A.sp, 22)}</span></div>
+    <div class="row base"><span class="px mono ${tick(A.coin)}">${A.px ? money(A.px) : '—'}</span>${A.T ? `<span class="mono small ${A.dist >= 0 ? 'upc' : 'dnc'}">${sgn(A.dist, A.px)}</span>` : ''}</div>
+    ${spark(A)}
+    <div class="minibar"><span style="width:${u ?? 50}%"></span></div>
+    <div class="row small probs"><span class="upc">Up ${u != null ? u + '%' : '—'}</span><span class="dnc">${u != null ? 'Down ' + (100 - u) + '%' : ''}</span></div>
+    ${callBlock(A, false)}</button>`;
+}
 function viewScan() {
   const ids = MARKETS.filter(id => CFG.coins.includes(split(id).coin)), As = ids.map(assess), buys = As.filter(a => a.act === 'BUY');
-  return head('Scanner', buys.length ? `<b class="hot">${buys.length} live trade${buys.length > 1 ? 's' : ''}</b> · ${As.length} markets` : `No tested setup live · ${As.length} markets`) +
-  `<div class="grid">${As.map(A => `<button class="card ${A.act === 'BUY' ? 'hot' : ''}" data-open="${A.id}">
-    <div class="row"><span class="tag">${NAME[A.coin]} <em>${A.kind}</em></span><span class="muted mono">${mm(A.left)}</span></div>
-    <div class="row base"><span class="px mono">${A.px ? money(A.px) : '—'}</span>${A.T ? `<span class="mono small ${A.dist >= 0 ? 'upc' : 'dnc'}">${sgn(A.dist, A.px)}</span>` : ''}</div>
-    ${spark(A)}
-    <div class="minibar"><span style="width:${A.up != null ? c(A.best ?? A.up) : 50}%"></span></div>
-    <div class="row small"><span class="upc">Up ${A.up != null ? c(A.best ?? A.up) + '%' : '—'}</span><span class="dnc">${A.up != null ? 'Down ' + (100 - c(A.best ?? A.up)) + '%' : ''}</span></div>
-    ${callBlock(A, false)}</button>`).join('')}</div>`;
+  const order = { Medium: 0, Low: 1 }; buys.sort((a, b) => (order[a.conf] ?? 2) - (order[b.conf] ?? 2));
+  const hero = buys.length ? `<section class="hero">${buys.map(A => { const T = TIER[A.conf] || TIER.Low; return `<button class="herocard ${T.cls}" data-open="${A.id}">
+      <div class="row"><span class="tag"><i class="dot ${A.coin}"></i>${NAME[A.coin]}<em>${KNAME[A.kind]}</em></span>${tierBadge(A.conf)}</div>
+      <div class="row base"><span class="sig-word ${A.side === 'Up' ? 'up' : 'dn'}">BUY ${A.side.toUpperCase()}</span><span class="rt mono">${mm(A.left)}${ring(A.left, A.sp, 30)}</span></div>
+      <div class="row small"><span>Pay up to <b class="mono">${c(A.pay)}¢</b> · ${A.hold ? 'hold to the end' : `sell at ${c(A.tp)}¢`} · stake <b>$${stake(A)}</b></span></div>
+      <div class="small muted">${esc(A.strat)}</div></button>`; }).join('')}</section>` : '';
+  const legend = `<div class="legend"><span><span class="tier t-hi">${meter('Medium')}Medium</span> tested setup</span><span><span class="tier t-lo">${meter('Low')}Low</span> small edge</span><span><span class="tier">${meter(null)}None</span> no trade</span></div>`;
+  return head('Scanner', buys.length ? `<b class="hot">${buys.length} live signal${buys.length > 1 ? 's' : ''}</b> · ${As.length} markets` : `Watching ${As.length} markets · no tested setup live`, true) + hero + legend +
+  `<div class="grid">${As.map(scanCard).join('')}</div>`;
 }
 function viewMarket() {
   const A = assess(SEL), S = SC[A.coin], M = A.mom;
   const picker = `<div class="seg">${MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(id => `<button data-sel="${id}" class="${id === SEL ? 'on' : ''}">${NAME[split(id).coin]}<em>${split(id).kind}</em></button>`).join('')}</div>`;
-  return head(`${FULL[A.coin]} <span class="muted">${KNAME[A.kind]}</span>`, `${etTime(A.st)}–${etTime(A.st + A.sp)} ET`) + picker +
+  return head(`<i class="dot big ${A.coin}"></i>${FULL[A.coin]} <span class="muted">${KNAME[A.kind]}</span>`, `${etTime(A.st)}–${etTime(A.st + A.sp)} ET · settles on the BRTI average of the last 60 s`) + picker +
   `<section class="panel">
-    <div class="row base"><span class="bigpx mono">${A.px ? money(A.px) : '—'}</span><span class="clock mono">${mm(A.left)}<small> left</small></span></div>
-    <div class="row small">${A.T ? `<span class="${A.dist >= 0 ? 'upc' : 'dnc'} mono">${sgn(A.dist, A.px)} vs target</span>` : '<span class="muted">target pending</span>'}${A.range ? `<span class="muted mono">likely close ${money(A.range[0], A.px)}–${money(A.range[1], A.px)}</span>` : ''}</div>
+    <div class="row base"><span class="bigpx mono ${tick(A.coin)}">${A.px ? money(A.px) : '—'}</span><span class="clock mono">${ring(A.left, A.sp, 40)}<span>${mm(A.left)}<small> left</small></span></span></div>
+    <div class="row small">${A.T ? `<span class="${A.dist >= 0 ? 'upc' : 'dnc'} mono">${sgn(A.dist, A.px)} vs target</span>` : '<span class="muted">target pending</span>'}</div>
+    ${A.range ? `<div class="small muted">Likely close <span class="mono">${money(A.range[0], A.px)} – ${money(A.range[1], A.px)}</span></div>` : ''}
     ${chart(A)}
     ${A.lockSecs ? `<div class="lock">Final minute: settles on the <b>average of the last 60 s</b>. ${A.lockSecs}s locked in at ${money(A.lockAvg, A.px)} · estimated settle ${money(A.settleEst, A.px)}</div>` : ''}
     ${oddsBar(A)}
     ${M ? `<div class="chips"><span class="chip ${M.d1 < 0 ? 'd' : 'u'}">1m ${sgn(M.d1, A.px)}</span><span class="chip ${M.d3 < 0 ? 'd' : 'u'}">3m ${sgn(M.d3, A.px)}</span>${M.fast1 || M.fast3 ? '<span class="chip d">falling hard</span>' : M.up1 || M.up3 ? '<span class="chip u">rising hard</span>' : ''}<span class="chip">flow ${Math.round(S.flow * 100)}% buys</span></div>` : ''}
   </section>
-  <section class="panel">${callBlock(A, true)}</section>
+  <section class="panel callp ${A.act === 'BUY' ? (TIER[A.conf] || TIER.Low).cls : ''}">${callBlock(A, true)}</section>
   <section class="panel tbox"><label for="tgt">${A.T && A.T.exact ? `Target <b class="mono">${money(A.T.v, A.px)}</b> · ${esc(A.T.src)}` : '<b class="hot">Type the Target from your app</b> for exact odds'}</label>
     <div class="row gap"><input id="tgt" type="text" inputmode="decimal" placeholder="${A.px ? (A.px * 0.999).toFixed(dp(A.px)) : 'Target'}"><button id="tgtset" class="primary">Set</button></div></section>
   <details class="panel facts" ${ls.get('desk_facts', false) ? 'open' : ''}><summary>Details</summary><dl>
@@ -384,7 +486,14 @@ function viewResults() {
   const sum = arr => { const n = arr.length, w = arr.filter(b => b.res === 'win').length, cents = arr.reduce((s, b) => s + b.pnlC, 0), dollars = arr.reduce((s, b) => s + b.pnlC * b.stake / b.price, 0); return { n, wr: n ? w / n : 0, avg: n ? cents / n : 0, dollars }; };
   const all = sum(done), by = {}; for (const b of done) (by[b.strat] = by[b.strat] || []).push(b);
   const pm = (x, f = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * f).toFixed(f === 100 ? 1 : 2);
-  return head('Results', 'Every trade call is paper-traded at the price shown and settled from Polymarket') +
+  const curve = (() => { const pts = done.slice().sort((a, b) => a.end - b.end); if (pts.length < 2) return '<div class="chart empty">The equity curve appears after two settled calls.</div>';
+    let acc = 0; const ys = [0, ...pts.map(b => (acc += b.pnlC * b.stake / b.price))], W = 360, H = 150, lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), sp_ = hi - lo || 1;
+    const X = i => 6 + (W - 12) * i / (ys.length - 1), Y = v => 8 + (H - 16) * (1 - (v - lo) / sp_), d = ys.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), col = acc >= 0 ? '#34d399' : '#fb7185';
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="tgt"/><path d="${d}L${X(ys.length - 1)} ${Y(lo)}L${X(0)} ${Y(lo)}Z" fill="url(#eq)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; })();
+  const wr = all.n ? all.wr : 0, R = 30, Cc = 2 * Math.PI * R;
+  return head('Results', 'Every trade call is paper-traded at the price shown and settled from Polymarket US') +
+  `<section class="panel resulthead"><svg viewBox="0 0 72 72" class="winring"><circle cx="36" cy="36" r="${R}" class="rb"/><circle cx="36" cy="36" r="${R}" class="rf" stroke-dasharray="${(Cc * wr).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="40" text-anchor="middle">${all.n ? Math.round(wr * 100) + '%' : '—'}</text></svg><div><b>Win rate</b><p class="muted small">${all.n} settled call${all.n === 1 ? '' : 's'} · ${BOOK.length - done.length} open</p></div></section>
+  <section class="panel"><h2>Equity curve <span class="muted small">(at your stakes)</span></h2>${curve}</section>` +
   `<div class="stats"><div><span class="mono">${all.n}</span>settled</div><div><span class="mono">${all.n ? Math.round(all.wr * 100) + '%' : '—'}</span>won</div><div><span class="mono ${all.avg >= 0 ? 'upc' : 'dnc'}">${all.n ? pm(all.avg, 100) + '¢' : '—'}</span>per contract</div><div><span class="mono ${all.dollars >= 0 ? 'upc' : 'dnc'}">${all.n ? (all.dollars >= 0 ? '+$' : '−$') + Math.abs(all.dollars).toFixed(2) : '—'}</span>at your stakes</div></div>
   ${Object.keys(by).length ? `<section class="panel"><h2>By setup</h2><div class="scroll"><table><tr><th>Setup</th><th>Calls</th><th>Won</th><th>¢/contract</th><th>$</th></tr>${Object.entries(by).map(([k, v]) => { const s = sum(v); return `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${Math.round(s.wr * 100)}%</td><td class="${s.avg >= 0 ? 'upc' : 'dnc'}">${pm(s.avg, 100)}</td><td class="${s.dollars >= 0 ? 'upc' : 'dnc'}">${pm(s.dollars)}</td></tr>`; }).join('')}</table></div></section>` : ''}
   <section class="panel"><h2>Calls</h2>${BOOK.length ? `<div class="scroll"><table><tr><th>When</th><th>Market</th><th>Call</th><th>Paid</th><th>Result</th></tr>${BOOK.slice().reverse().slice(0, 150).map(b => `<tr><td>${new Date(b.t * 1000).toLocaleString('en-US', { timeZone: ET, month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${NAME[split(b.id).coin]} ${split(b.id).kind}</td><td>${b.side} · ${esc(b.strat)}</td><td>${c(b.price)}¢</td><td>${b.res ? `<span class="${b.res === 'win' ? 'upc' : 'dnc'}">${b.res === 'win' ? 'Won' : 'Lost'} ${pm(b.pnlC, 100)}¢</span>` : nowS() < b.end ? 'Live' : 'Settling…'}</td></tr>`).join('')}</table></div>` : '<p class="muted">No calls yet. Keep the app open and it records every trade call it makes.</p>'}
@@ -395,7 +504,7 @@ function viewSettings() {
   <label class="set">Bankroll ($)<input id="s_bank" type="number" inputmode="decimal" value="${CFG.bankroll}"></label>
   <label class="set">Stake on Low-confidence calls (% of bankroll)<input id="s_low" type="number" inputmode="decimal" value="${CFG.lowPct}"></label>
   <label class="set">Stake on Medium-confidence calls (% of bankroll)<input id="s_med" type="number" inputmode="decimal" value="${CFG.medPct}"></label>
-  <label class="set">Your Polymarket US fee tier<select id="s_fee">${[[0.11, 'App, under $10k traded in 30 days (0.11)'], [0.10, 'App, $10k–50k (0.10)'], [0.09, 'App, $50k–250k (0.09)'], [0.0695, 'App $250k+, or first 7 days of a new account (0.0695)'], [0.02085, 'API bot with 70% rebate, until Dec 31 (≈0.021)']].map(([v, n]) => `<option value="${v}" ${Math.abs(CFG.feeCoef - v) < 1e-6 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <label class="set">Your Polymarket US fee tier<select id="s_fee">${[[0.11, 'App · under $10k/mo (0.11)'], [0.10, 'App · $10k–50k (0.10)'], [0.09, 'App · $50k–250k (0.09)'], [0.0695, 'App · $250k+ or new account (0.0695)'], [0.02085, 'API bot with rebate (≈0.021)']].map(([v, n]) => `<option value="${v}" ${Math.abs(CFG.feeCoef - v) < 1e-6 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <fieldset class="set"><legend>Coins to scan</legend>${COINS.map(k => `<label class="chk"><input type="checkbox" data-coin="${k}" ${CFG.coins.includes(k) ? 'checked' : ''}> ${NAME[k]}</label>`).join('')}</fieldset>
   <label class="chk"><input id="s_sound" type="checkbox" ${CFG.sound ? 'checked' : ''}> Beep when a new trade call appears</label>
   <div class="row gap wrap"><button id="s_save" class="primary">Save</button><button id="s_notif">Turn on notifications</button></div>
@@ -410,12 +519,13 @@ function viewSettings() {
 }
 function render() {
   for (const coin of COINS) { const px = price(coin), S = SC[coin]; if (px && (!S.samp.length || nowS() - S.samp[S.samp.length - 1][0] >= 1)) { S.samp.push([nowS(), px]); if (S.samp.length > 4000) S.samp = S.samp.slice(-3000); } }
-  for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && record(A)) notify(A); }
+  for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && !DEMO && record(A)) notify(A); }
+  if (DEMO && !flash) { const A = assess('btc-1h'); if (A.act === 'BUY') flash = { text: 'BTC 1h · BUY UP ≤ 94¢', sub: 'Near-certain side · Medium confidence (demo)', tier: 't-hi', side: 'Up', until: nowS() + 30, id: 'btc-1h' }; }
   if (VIEW === 'settings' && shown === 'settings') return;
   const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
-  const body = { scan: viewScan, market: viewMarket, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
-  const fl = flash && nowS() < flash.until ? `<button class="flash" data-open="${flash.id}">${esc(flash.text)}</button>` : '';
+  const body = { scan: viewScan, market: viewMarket, predict: viewPredict, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
+  const fl = flash && nowS() < flash.until ? `<button class="toast ${flash.tier}" data-open="${flash.id}"><span class="ti ${flash.side === 'Up' ? 'up' : 'dn'}">${flash.side === 'Up' ? '▲' : '▼'}</span><span><b>${esc(flash.text)}</b><small>${esc(flash.sub)}</small></span><em>View</em></button>` : '';
   const y = window.scrollY; app.innerHTML = `<main>${fl}${body}</main>` + nav(); window.scrollTo(0, y);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   wire();
@@ -424,6 +534,7 @@ function go(v) { unlockAudio(); VIEW = v; ls.set('desk_view', v); shown = null; 
 function wire() {
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
   app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { SEL = b.dataset.open; ls.set('desk_sel', SEL); go('market'); });
+  app.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { SEL = b.dataset.tick + '-15m'; ls.set('desk_sel', SEL); go('market'); });
   app.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { SEL = b.dataset.sel; ls.set('desk_sel', SEL); render(); });
   app.querySelectorAll('[data-arb]').forEach(el => el.oninput = () => { ARB[el.dataset.arb] = el.value; ls.set('desk_arb', ARB); });
   app.querySelectorAll('[data-arb]').forEach(el => el.onchange = () => { ARB[el.dataset.arb] = el.value; ls.set('desk_arb', ARB); render(); });
@@ -431,6 +542,8 @@ function wire() {
   const abm = document.getElementById('arbbm'); if (abm) abm.onclick = () => { if (!ARBJS) { abm.textContent = 'Still loading, try again'; return; }
     (navigator.clipboard ? navigator.clipboard.writeText(ARBJS) : Promise.reject()).then(() => { abm.textContent = 'Copied ✓ now paste it as a bookmark address'; }, () => prompt('Copy this and paste it as a bookmark address:', ARBJS)); };
   const ac = document.getElementById('arbclear'); if (ac) ac.onclick = () => { ARB.ku = ARB.kd = ARB.pu = ARB.pd = ''; ls.set('desk_arb', ARB); render(); };
+  app.querySelectorAll('[data-pcoin]').forEach(b => b.onclick = () => { PCOIN = b.dataset.pcoin; ls.set('desk_pcoin', PCOIN); render(); });
+  app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { PH = +b.dataset.ph; ls.set('desk_ph', PH); render(); });
   app.querySelectorAll('[data-kcoin]').forEach(b => b.onclick = () => { KCOIN = b.dataset.kcoin; ls.set('desk_kcoin', KCOIN); render(); });
   const set = document.getElementById('tgtset'), inp = document.getElementById('tgt');
   if (set) { const goT = () => { const v = parseFloat(String(inp.value).replace(/[$,\s]/g, '')); if (!(v > 0)) { inp.classList.add('bad'); return; } setManualTarget(SEL, v); inp.value = ''; inp.blur(); render(); };
@@ -454,7 +567,7 @@ async function fastLoop() { await Promise.all(CFG.coins.map(fetchCoinFast)); awa
 async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 fetchIndex();
-app.innerHTML = `<main>${head('Up/Down Desk', 'Loading live prices…')}</main>` + nav(); wire();
+app.innerHTML = `<main>${head('Up/Down Desk', 'Connecting to live prices…')}<div class="grid">${MARKETS.map(() => '<div class="card skel"></div>').join('')}</div></main>` + nav(); wire();
 Promise.all([slowLoop(), fastLoop()]).then(render);
 setInterval(render, 1000); setInterval(fastLoop, 5000); setInterval(slowLoop, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fastLoop().then(render); });

@@ -24,3 +24,8 @@ Headline: direction is unpredictable minute to minute; size of moves is very pre
 - `kxpmus.py`: Kalshi vs Polymarket US. Same winner in 100% of 5,601 windows (both settle on CF Benchmarks BRTI, 60 s average). Prices typically within 0.9¢.
   With app fees (0.11): pair < 99¢ ≈ 5/day at +4.5¢; < 98¢ ≈ 3.3/day at +6.3¢. With API fees (0.0695, 70% rebate): < 99¢ ≈ 12/day at +3.3¢. No losing windows.
 - Polymarket US app taker fee is 0.11 × p × (1 − p) (2.75¢ at 50¢), not 0.3%; earlier polymarket.com tests used 0.3% and overstate profits for app traders.
+
+## Round 4: signal lab (thousands of indicators, millions of combinations)
+- `lab.py` → `lab_out2.txt`, `lab_results.json`: 3,190 indicators, 2.7 million combinations per horizon, year 1 → year 2, then the top 300 survivors traded at real Polymarket US prices (Oct 2026). Survivors are almost all the same reversal effect; at Polymarket US prices they lose after app fees (avg −3.6¢, best −0.1¢). One model with all indicators: 52.2% on 15-min direction.
+- `signals_stats.py` → `../signals.json`: per-indicator history used by the app's Signals tab.
+- `revert_us.py`: reversal signals at Polymarket US prices: the reversal side's price ≈ its win rate; −2.2¢ after app fees.

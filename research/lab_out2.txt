@@ -1,0 +1,58 @@
+[     6s] 1,051,200 minutes, 69,875 decision points
+[    27s] BTCUSDT done -> 783 indicators
+[    49s] ETHUSDT done -> 1,563 indicators
+[    71s] SOLUSDT done -> 2,343 indicators
+[    92s] XRPUSDT done -> 3,123 indicators
+/home/user/atlas/lab.py:100: RuntimeWarning: divide by zero encountered in divide
+  add_(f"{tag}oi{k}", np.log(g(oi) / g(oi, k))); add_(f"{tag}ls{k}", np.log(g(ls_) / g(ls_, k))); add_(f"{tag}tk{k}", np.log(g(tk) / g(tk, k)))
+/home/user/atlas/lab.py:100: RuntimeWarning: invalid value encountered in divide
+  add_(f"{tag}oi{k}", np.log(g(oi) / g(oi, k))); add_(f"{tag}ls{k}", np.log(g(ls_) / g(ls_, k))); add_(f"{tag}tk{k}", np.log(g(tk) / g(tk, k)))
+/home/user/atlas/lab.py:100: RuntimeWarning: divide by zero encountered in log
+  add_(f"{tag}oi{k}", np.log(g(oi) / g(oi, k))); add_(f"{tag}ls{k}", np.log(g(ls_) / g(ls_, k))); add_(f"{tag}tk{k}", np.log(g(tk) / g(tk, k)))
+[    98s] TOTAL INDICATORS: 3,190
+[    98s] year 1: 34,839 points, year 2: 35,036 points; up-rate 15m 0.498
+[   112s] single-indicator conditions: 18,164
+[   152s] 
+=== BTC next 15m: 2,695,593 combinations tested on year 1
+[   152s]   looked strong on year 1 (|z| >= 4): 405,071   (luck alone would give roughly 169, more because combinations overlap)
+[   152s]   of those, same direction on year 2: 404,890 of 405,046 (100%; 50% = luck); average year-2 edge +6.15 points
+[   152s]   SURVIVED year 2 at |z| >= 3: 377,053   (luck alone ~547)
+[   152s]     Ebb60>=p80 & Brsi15>=p80                                                                   | y1 41.9% up n=3495 | y2 45.2% up n=3526
+[   152s]     Brsi25>=p80 & Ebb150>=p80                                                                  | y1 41.6% up n=3183 | y2 43.5% up n=3187
+[   152s]     Brsi25>=p80 & Ebb60>=p80                                                                   | y1 42.4% up n=3904 | y2 44.6% up n=4053
+[   152s]     Brsi25>=p80 & Ecci150>=p80                                                                 | y1 41.6% up n=3149 | y2 43.8% up n=3168
+[   152s]     Bbb60>=p80 & Brsi150>=p80                                                                  | y1 42.7% up n=4143 | y2 42.9% up n=3846
+[   152s]     Brsi25>=p80 & Ersi60>=p80                                                                  | y1 42.4% up n=3768 | y2 44.4% up n=3986
+[   152s]     Brsi15>=p80 & Ersi60>=p80                                                                  | y1 41.9% up n=3327 | y2 44.7% up n=3395
+[   152s]     Brsi25>=p80 & Ecci90>=p80                                                                  | y1 42.3% up n=3585 | y2 44.3% up n=3671
+[   152s]     Brsi20>=p80 & Ebb150>=p80                                                                  | y1 41.5% up n=2980 | y2 44.2% up n=2947
+[   152s]     Brsi20>=p80 & Ecci150>=p80                                                                 | y1 41.5% up n=2947 | y2 44.4% up n=2916
+[   152s]     Brsi25>=p80 & Ecci60>=p80                                                                  | y1 42.6% up n=3853 | y2 44.7% up n=3991
+[   152s]     Bbb60>=p80 & Brsi120>=p80                                                                  | y1 43.1% up n=4494 | y2 43.2% up n=4178
+[   153s]   Polymarket US check: 2,903 windows where minute data and Polymarket US prices overlap (Oct 2026)
+[   153s]   top 300 surviving combos at Polymarket US prices (app fee): average -3.59c/contract, best -0.12c, positive in 0% of combos; avg trades 317
+[   153s]   top 300 surviving combos at Polymarket US prices (API fee): average -1.62c/contract, best +1.85c, positive in 11% of combos; avg trades 317
+[   185s] 
+=== BTC next 60m: 2,695,593 combinations tested on year 1
+[   185s]   looked strong on year 1 (|z| >= 4): 560,235   (luck alone would give roughly 169, more because combinations overlap)
+[   185s]   of those, same direction on year 2: 555,531 of 558,235 (100%; 50% = luck); average year-2 edge +4.98 points
+[   185s]   SURVIVED year 2 at |z| >= 3: 360,895   (luck alone ~754)
+[   185s]     Bret1440<=p20 & Baccel1440<=p20                                                            | y1 57.3% up n=3903 | y2 53.5% up n=4535
+[   185s]     Baccel1440<=p20 & Xemax5_15<=p20                                                           | y1 59.8% up n=1804 | y2 55.4% up n=1361
+[   185s]     Esma180<=p20 & Stkr120_480<=p20                                                            | y1 58.9% up n=2178 | y2 55.0% up n=2194
+[   185s]     Eema150<=p20 & Stkr120_480<=p20                                                            | y1 59.0% up n=2041 | y2 54.9% up n=2076
+[   185s]     Baccel1440<=p20 & Bsmax480_1440<=p20                                                       | y1 56.8% up n=3584 | y2 52.7% up n=4107
+[   185s]     Eret150<=p20 & Xemax5_10<=p20                                                              | y1 58.5% up n=2271 | y2 55.4% up n=1691
+[   185s]     Eema180<=p20 & Stkr120_480<=p20                                                            | y1 59.0% up n=2007 | y2 55.0% up n=2080
+[   185s]     Baccel1440<=p20 & Xemax5_10<=p20                                                           | y1 59.5% up n=1799 | y2 55.2% up n=1327
+[   185s]     Eema120<=p20 & Srel1440>=p80 & Esmax60_120<=p10                                            | y1 69.1% up n=443 | y2 58.9% up n=316
+[   185s]     Baccel1440<=p20 & Xsmax5_15<=p20                                                           | y1 59.4% up n=1790 | y2 55.5% up n=1291
+[   185s]     Bret1440<=p20 & Bbrkdn120=0                                                                | y1 54.8% up n=6924 | y2 51.9% up n=8250
+[   185s]     Bret1440<=p20                                                                              | y1 54.8% up n=6968 | y2 51.8% up n=8284
+/usr/local/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:83: RuntimeWarning: invalid value encountered in reduce
+  return ufunc.reduce(obj, axis, dtype, out, **passkwargs)
+[   217s] 
+=== ALL 3,190 INDICATORS IN ONE MODEL -> BTC next 15m, year 2: right 52.2% (most confident 10%: 55.4%); log-loss 0.6948 vs coin flip 0.6931
+[   244s] 
+=== ALL 3,190 INDICATORS IN ONE MODEL -> BTC next 60m, year 2: right 50.9% (most confident 10%: 53.7%); log-loss 0.6997 vs coin flip 0.6931
+[   244s] saved lab_results.json

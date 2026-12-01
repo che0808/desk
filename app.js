@@ -17,7 +17,8 @@ const pmFee = p => CFG.feeCoef * p * (1 - p);   /* Polymarket US taker fee per c
 const saveCfg = () => ls.set('desk_cfg', CFG);
 let VIEW = ls.get('desk_view', 'scan'), SEL = ls.get('desk_sel', 'btc-15m'), KCOIN = ls.get('desk_kcoin', 'btc');
 if (!MARKETS.includes(SEL)) SEL = 'btc-15m';
-if (!['scan', 'market', 'plan', 'predict', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+if (!['scan', 'market', 'plan', 'predict', 'signals', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+let SIGSTATS = null; fetch('signals.json', { cache: 'no-store' }).then(r => r.json()).then(d => { SIGSTATS = d; }).catch(() => {});
 let PCOIN = ls.get('desk_pcoin', 'btc'), PH = ls.get('desk_ph', 60);
 const ASK = Object.assign({ min: 60, level: '' }, ls.get('desk_ask', {}));
 const PLAN = Object.assign({ sel: 'btc-15m', mode: 'suggested', side: 'Up', entry: '', tp: '', sl: '', stake: '' }, ls.get('desk_plan', {}));
@@ -307,12 +308,13 @@ const ICONS = {
   learn: '<path d="M4 6l8-3 8 3-8 3zM7 8v5c0 1.5 2.2 3 5 3s5-1.5 5-3V8M20 6v6"/>',
   arb: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   predict: '<path d="M3 18c4-1 6-6 9-6s4 3 9-1"/><path d="M14 6h6v6" opacity=".55"/>',
+  signals: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
   plan: '<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 2 5-6"/><path d="M15 7h4v4" opacity=".6"/>',
   results: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 function nav() {
-  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['plan', 'Plan'], ['predict', 'Predict'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results']];
+  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['plan', 'Plan'], ['predict', 'Predict'], ['signals', 'Signals'], ['arb', 'Arb'], ['results', 'Results']];
   return `<nav class="tabbar">${tabs.map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>`;
 }
 function head(title, sub, ticker) {
@@ -542,6 +544,72 @@ function viewPlan() {
     (PLAN.mode === 'suggested' ? '<p class="muted small center">Switch to <b>Build your own</b> to plan any trade with your own entry, take profit and stop.</p>' : '');
 }
 
+
+/* ---------------- signals board: live indicators + what they were worth in 2 years of data ---------------- */
+function liveIndicators() {
+  const S = SC.btc, cs = S.cs, n = cs.length; if (n < 250) return null;
+  const c = cs.map(x => x[4]), h = cs.map(x => x[2]), l = cs.map(x => x[3]), v = cs.map(x => x[5]), px = price('btc') || c[n - 1];
+  const lr = []; for (let i = 1; i < n; i++) lr.push(Math.log(c[i] / c[i - 1]));
+  const sd = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
+  const vol = sd(lr), last = c[n - 1], mean = (a, L) => a.slice(-L).reduce((x, y) => x + y, 0) / Math.min(L, a.length);
+  const ema = (a, L) => { const k = 2 / (L + 1); let e = a[0]; const out = []; for (const x of a) { e = x * k + e * (1 - k); out.push(e); } return out; };
+  const rsi = L => { const g = ema(lr.map(x => Math.max(0, x)), L), d = ema(lr.map(x => Math.max(0, -x)), L); return 100 - 100 / (1 + g[g.length - 1] / (d[d.length - 1] + 1e-12)); };
+  const ret = L => Math.log(last / c[n - 1 - L]) / (vol * Math.sqrt(L));
+  const stoch = L => { const hh = Math.max(...h.slice(-L)), ll = Math.min(...l.slice(-L)); return (last - ll) / (hh - ll + 1e-12); };
+  const tp = cs.map(x => (x[2] + x[3] + x[4]) / 3), tp20 = tp.slice(-20), tpm = mean(tp20, 20);
+  const e12 = ema(c, 12), e26 = ema(c, 26), mac = e12.map((x, i) => x - e26[i]), sig = ema(mac, 9);
+  const vr = sd(lr.slice(-15)) / (sd(lr.slice(-240)) + 1e-12);
+  let streak = 0; for (let i = lr.length - 1; i >= 0; i--) { const sgn_ = Math.sign(lr[i]); if (!sgn_) break; if (!streak || Math.sign(streak) === sgn_) streak += sgn_; else break; }
+  const out = {
+    Bret5: ret(5), Bret15: ret(15), Bret60: ret(60), Bret240: ret(240),
+    Brsi15: rsi(15), Brsi60: rsi(60), Brsi240: rsi(240),
+    Bsma20: (last / mean(c, 20) - 1) / vol, Bsma60: (last / mean(c, 60) - 1) / vol, Bsma240: (last / mean(c, 240) - 1) / vol,
+    Bema20: (last / ema(c, 20)[n - 1] - 1) / vol, Bema60: (last / ema(c, 60)[n - 1] - 1) / vol,
+    Bbb20: (last - mean(c, 20)) / (sd(c.slice(-20)) + 1e-12), Bbb60: (last - mean(c, 60)) / (sd(c.slice(-60)) + 1e-12),
+    Bstoch15: stoch(15), Bstoch60: stoch(60), Bstoch240: stoch(240),
+    Bcci20: (tp[n - 1] - tpm) / (0.015 * sd(tp20) + 1e-12), Bmacd12_26_9: (mac[n - 1] - sig[n - 1]) / last / vol,
+    Bemax15_60: ema(c, 15)[n - 1] / ema(c, 60)[n - 1] - 1, Bemax60_240: ema(c, 60)[n - 1] / ema(c, 240)[n - 1] - 1,
+    Bvr15_240: vr, Bvolz60: (mean(v, 60) - mean(v, n)) / (sd(v) + 1e-12), Bstreak: streak,
+    Bbrkup60: last >= Math.max(...h.slice(-60)) ? 1 : 0, Bbrkdn60: last <= Math.min(...l.slice(-60)) ? 1 : 0
+  };
+  for (const [k, cc] of [['Eret15', 'eth'], ['Sret15', 'sol']]) { const T = SC[cc].cs; if (T.length > 250) { const cc_ = T.map(x => x[4]), lr2 = []; for (let i = 1; i < cc_.length; i++) lr2.push(Math.log(cc_[i] / cc_[i - 1])); out[k] = Math.log(cc_[cc_.length - 1] / cc_[cc_.length - 16]) / (sd(lr2) * Math.sqrt(15)); } }
+  return out;
+}
+const READ = k => k.includes('rsi') ? ['oversold: traders expect a bounce', 'overbought: traders expect a pullback'] : k.includes('ret') || k.includes('rel') ? ['sharp drop', 'sharp rise'] : k.includes('stoch') ? ['near the bottom of its range', 'near the top of its range'] :
+  k.includes('bb') ? ['below the lower Bollinger band', 'above the upper Bollinger band'] : k.includes('sma') || k.includes('ema') ? ['well below its average', 'well above its average'] : k.includes('macd') || k.includes('emax') ? ['bearish momentum', 'bullish momentum'] :
+  k.includes('cci') ? ['oversold (CCI)', 'overbought (CCI)'] : k.includes('vr') ? ['unusually calm', 'volatility spiking'] : k.includes('volz') ? ['very light volume', 'heavy volume'] : k.includes('streak') ? ['long losing streak', 'long winning streak'] : ['low', 'high'];
+function viewSignals() {
+  const H = '15m';
+  if (!SIGSTATS) return head('Signals', 'Loading indicator history…');
+  const L = liveIndicators(); if (!L) return head('Signals', 'Loading BTC candles…') + '<div class="chart empty">Building indicators from live candles…</div>';
+  const rows = [];
+  for (const [k, st] of Object.entries(SIGSTATS)) {
+    if (!(k in L) || !st[H]) continue; const v = L[k]; let zone, rec;
+    if (st.flag) { zone = v >= 1 ? 'high' : 'mid'; rec = v >= 1 ? st[H].on : null; }
+    else { zone = v <= st.p10 ? 'low' : v >= st.p90 ? 'high' : 'mid'; rec = st[H][zone]; }
+    rows.push({ k, st, v, zone, rec });
+  }
+  const ext = rows.filter(r => r.zone !== 'mid' && r.rec);
+  /* consensus: average of what happened next after each extreme reading */
+  const cons = ext.length ? ext.reduce((a, r) => a + r.rec.y2, 0) / ext.length : 0.5;
+  const A = assess('btc-15m'), mkt = A.up != null ? A.best ?? A.up : null;
+  const fmt = (k, v) => k.includes('rsi') ? v.toFixed(0) : k.includes('stoch') ? Math.round(100 * v) + '%' : k.includes('brk') ? (v >= 1 ? 'yes' : 'no') : k.includes('streak') ? (v > 0 ? '+' : '') + v : v.toFixed(2);
+  const card = r => { const rd = READ(r.k), up = r.rec ? r.rec.y2 : null, cls = up == null ? '' : up >= 0.53 ? 'upc' : up <= 0.47 ? 'dnc' : 'muted';
+    const state = r.st.flag ? (r.zone === 'high' ? 'triggered' : 'not triggered') : r.zone === 'mid' ? 'normal' : r.zone === 'low' ? rd[0] : rd[1];
+    return `<div class="sgi ${r.zone !== 'mid' ? 'ext' : ''}"><div class="row"><b>${esc(r.st.label)}</b><span class="mono">${fmt(r.k, r.v)}</span></div>
+      <div class="row small"><span class="${r.zone === 'mid' ? 'muted' : 'hot'}">${esc(state)}</span>${up != null ? `<span class="${cls}">next 15 min: Up ${Math.round(100 * up)}%</span>` : '<span class="muted">no edge in normal range</span>'}</div>
+      ${r.rec && r.zone !== 'mid' ? `<div class="sgbar"><span style="width:${Math.round(100 * up)}%"></span></div><div class="tiny muted">${r.rec.n2.toLocaleString()} cases in year 2 · year 1: ${Math.round(100 * r.rec.y1)}%</div>` : ''}</div>`; };
+  rows.sort((a, b) => (b.zone !== 'mid') - (a.zone !== 'mid'));
+  return head('Signals', `${rows.length} live BTC indicators · ${ext.length} at extremes right now`) +
+  `<section class="panel"><div class="row"><b>Signal consensus · next 15 min</b>${ext.length ? '' : '<span class="muted small">no extremes</span>'}</div>
+    <div class="obar" style="margin-top:10px"><span style="width:${Math.round(100 * cons)}%"></span></div>
+    <div class="row small" style="margin-top:6px"><b class="upc">Indicators: Up ${Math.round(100 * cons)}%</b>${mkt != null ? `<span class="muted">Polymarket US: Up ${c(mkt)}%</span>` : ''}</div>
+    <p class="why">The consensus averages what BTC actually did after readings like these over 2 years. <b>Tested at real Polymarket US prices (Oct–Nov):</b> the market already prices these patterns in. When RSI(60) was extreme, the reversal side cost 44¢ and won 44%, so after fees it lost ≈2¢ a contract. Use this to understand the market, not as a buy signal.</p></section>
+  <div class="sgrid">${rows.map(card).join('')}</div>
+  <section class="panel"><h2>How this was built</h2><p class="small muted">3,190 indicators across BTC, ETH, SOL and XRP (30 lookback lengths each) plus futures and time features were tested on 2 years of minute data: every one alone at 6 thresholds and millions of 2- and 3-indicator combinations, found on year 1 and checked on year 2. The ones shown here are the classics traders watch. Values are computed live from Coinbase candles, so they can differ slightly from the exchange data used in testing.</p>
+    <button data-view="learn">Read everything the data says → Learn</button></section>`;
+}
+
 /* ---------------- views ---------------- */
 /* ---------------- prediction: forecast cone + potential paths ---------------- */
 function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
@@ -755,6 +823,7 @@ function viewLearn() {
     <li><b>Polymarket whales don't know more.</b> Trades are small (median $5). Following or fading big or one-sided flow lost 1–3.5¢ a contract.</li>
     <li><b>Futures data adds almost nothing.</b> Open interest, long/short ratios, taker volume, funding and basis together called the next 15 minutes right 52% of the time. (A 75% result turned out to be a timestamp error in Binance's files, caught and fixed.)</li>
     <li><b>Kalshi and Polymarket US disagree on price, never on outcome.</b> Same index, same winner in 100% of 5,601 windows. A few times a day their prices drift far enough apart that buying opposite sides profits after fees. See the Arb tab.</li>
+    <li><b>Millions of indicator combinations, checked.</b> 3,190 indicators (RSI, MACD, Bollinger, averages, breakouts, volume, taker flow, volatility, candles, other coins, futures, time) and 2.7 million combinations per horizon. Extreme readings really do partly reverse over the next 15–60 minutes (e.g. RSI(60) in its bottom 10% → up 57% next 15 min, both years), but at real Polymarket US prices the top 300 combinations all lost money after app fees (average −3.6¢, best −0.1¢): the market already prices the reversal. All 3,190 in one model: right 52.2% of the time on 15-min direction.</li>
     <li><b>What has made money</b> (BTC, small edges): the near-certain side on hourly markets (+0.5–1.9¢), buying Down after a hard drop on 15-minute markets (+2¢), and the early breakout fade on hourly markets (+4.7¢, still confirming).</li></ol></section>`;
 }
 function viewResults() {
@@ -850,7 +919,7 @@ function render() {
   if (VIEW === 'settings' && shown === 'settings') return;
   const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
-  const body = { scan: viewScan, market: viewMarket, plan: viewPlan, predict: viewPredict, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
+  const body = { scan: viewScan, market: viewMarket, plan: viewPlan, predict: viewPredict, signals: viewSignals, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
   const fl = flash && nowS() < flash.until ? `<button class="toast ${flash.tier}" data-open="${flash.id}"><span class="ti ${flash.side === 'Up' ? 'up' : 'dn'}">${flash.side === 'Up' ? '▲' : '▼'}</span><span><b>${esc(flash.text)}</b><small>${esc(flash.sub)}</small></span><em>View</em></button>` : '';
   const y = window.scrollY; app.innerHTML = `<main>${fl}${body}</main>` + nav(); window.scrollTo(0, y);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }

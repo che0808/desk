@@ -18,3 +18,9 @@ Headline: direction is unpredictable minute to minute; size of moves is very pre
 - `fetchfut.py`, `futures.py`, `futcheck.py`, `futures_fixed.py` → `futures_fixed_out.txt`: Binance futures metrics. Binance's files changed timestamping in Aug 2025 (look-ahead); after fixing, all futures signals together are right 52% on 15 min.
 - `revert.py` → `revert_out.txt`: 15–60 min reversal after big moves is real in raw data (54–55%) but already priced on Polymarket.
 - `kxpm.py`: Kalshi vs Polymarket on the same 15-min BTC windows: same winner 98.7%; buying opposite sides when the pair cost < 98¢ made +3.6¢ a pair, losing 1.1% of the time; positive every month. Uses polymarket.com prices; Polymarket US unverified.
+
+## Round 3: Polymarket US (the exchange the user trades on)
+- `pmus_fetch.py`: Polymarket US public API price history (1-minute) for every BTC 15-min window, Oct–Nov 2026, plus settlements.
+- `kxpmus.py`: Kalshi vs Polymarket US. Same winner in 100% of 5,601 windows (both settle on CF Benchmarks BRTI, 60 s average). Prices typically within 0.9¢.
+  With app fees (0.11): pair < 99¢ ≈ 5/day at +4.5¢; < 98¢ ≈ 3.3/day at +6.3¢. With API fees (0.0695, 70% rebate): < 99¢ ≈ 12/day at +3.3¢. No losing windows.
+- Polymarket US app taker fee is 0.11 × p × (1 − p) (2.75¢ at 50¢), not 0.3%; earlier polymarket.com tests used 0.3% and overstate profits for app traders.

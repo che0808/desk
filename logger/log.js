@@ -17,11 +17,11 @@ const now = Date.now() / 1000;
 
 /* ---------- helpers ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let lastCall = 0;   /* pace requests: at most ~8 per second, well under Polymarket US's 20/s public limit */
+const STATS = {}; let lastCall = 0;   /* pace requests: at most ~8 per second, well under Polymarket US's 20/s public limit */
 async function j(u, o) {
   for (let k = 0; k < 4; k++) {
     const wait = lastCall + 125 - Date.now(); lastCall = Math.max(Date.now(), lastCall + 125); if (wait > 0) await sleep(wait);
-    try { const r = await fetch(u, Object.assign({ headers: { 'User-Agent': 'updown-desk-logger' } }, o || {})); if (r.status === 404) return null;
+    try { const r = await fetch(u, Object.assign({ headers: { 'User-Agent': 'updown-desk-logger' } }, o || {})); if (r.status === 404) return null; if (!r.ok) STATS[u.split('/')[2] + ' ' + r.status] = (STATS[u.split('/')[2] + ' ' + r.status] || 0) + 1;
       if (r.status === 429) { await sleep(2000 * (k + 1)); continue; } if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { await sleep(800 * (k + 1)); }
   }
   return null;
@@ -115,7 +115,7 @@ function prediction(coin, D, H) {
   const Ds = {}; for (const k of COINS) Ds[k] = await coinData(k);
   let added = 0;
   for (const coin of COINS) for (const kind of Object.keys(KINDS)) {
-    const Mk = await marketData(coin, kind), A = assess(coin, kind, Ds[coin], Mk); if (!A) continue;
+    const Mk = await marketData(coin, kind), A = assess(coin, kind, Ds[coin], Mk); if (!A) { console.log(`skip ${coin}-${kind}: ${!Mk ? 'no market' : !Mk.tgt ? 'no target' : Mk.up == null ? 'no price' : 'no index price'}`); continue; }
     const base = { id: A.id, slug: A.slug, st: A.st, end: A.end, t: Math.round(now) };
     if (A.call && !has(open.calls, `${A.id}-${A.st}`)) { open.calls.push(Object.assign({ key: `${A.id}-${A.st}` }, base, A.call, { price: +A.call.price.toFixed(3) })); added++; }
     if (A.weak && !has(open.calls, `${A.id}-${A.st}-best`)) { open.calls.push(Object.assign({ key: `${A.id}-${A.st}-best`, best: true }, base, A.weak, { price: +A.weak.price.toFixed(3) })); added++; }
@@ -167,5 +167,6 @@ function prediction(coin, D, H) {
   for (const [d, v] of Object.entries(byDay)) { const cur = readJ(`days/${d}.json`, { calls: [], close: [], preds: [] }); for (const k of ['calls', 'close', 'preds']) cur[k] = cur[k].concat(v[k]); writeJ(`days/${d}.json`, cur); }
   S.runs++; S.last = Math.round(now); S.stake = STAKE; S.fee = FEE_COEF;
   writeJ('open.json', open); writeJ('summary.json', S);
+  if (Object.keys(STATS).length) console.log('http errors:', JSON.stringify(STATS));
   console.log(`run ok: +${added} recorded, ${Object.values(byDay).reduce((s, v) => s + v.calls.length + v.close.length + v.preds.length, 0)} scored, open ${open.calls.length}/${open.close.length}/${open.preds.length}`);
 })().catch(e => { console.error(e); process.exit(1); });

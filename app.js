@@ -16,7 +16,8 @@ const CFG = Object.assign({ bankroll: 100, lowPct: 2, medPct: 5, sound: true, co
 const saveCfg = () => ls.set('desk_cfg', CFG);
 let VIEW = ls.get('desk_view', 'scan'), SEL = ls.get('desk_sel', 'btc-15m'), KCOIN = ls.get('desk_kcoin', 'btc');
 if (!MARKETS.includes(SEL)) SEL = 'btc-15m';
-if (!['scan', 'market', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+if (!['scan', 'market', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+const ARB = Object.assign({ coin: 'btc', ku: '', kd: '', pu: '', pd: '', budget: 100 }, ls.get('desk_arb', {}));
 
 /* ---------------- helpers ---------------- */
 const nowS = () => Date.now() / 1000;
@@ -95,6 +96,8 @@ async function fetchMarket(id) {
   const r = await j(`https://data-api.polymarket.com/v2/trades?conditionId=${ev.cid}&limit=40&_=${Date.now()}`);
   const tr = (r.data || []).filter(x => now - x.timestamp < 120).slice(0, 7);
   if (tr.length) { const ups = tr.map(x => x.outcome === 'Up' ? +x.price : 1 - (+x.price)).sort((a, b) => a - b); ev.up = ups[Math.floor(ups.length / 2)]; ev.at = now; }
+  const buys = side => (r.data || []).filter(x => now - x.timestamp < 15 && x.outcome === side && x.side === 'BUY').map(x => +x.price);
+  const bu = buys('Up'), bd = buys('Down'); ev.upBuy = bu.length ? Math.max(...bu) : null; ev.dnBuy = bd.length ? Math.max(...bd) : null; ev.buyAt = now;
   await resolveTarget(id, st);
 }
 const VARIANT = { '15m': ['fifteen', 'fifteenminute', '15m'], '1h': ['hourly', 'onehour', '1h'] };
@@ -157,6 +160,12 @@ function assess(id) {
   if (!T) return Object.assign(A, { act: 'WAIT', why: 'Waiting for trades in this window.' });
   const scale = (P[coin] && P[coin].scale[kind]) || 1;
   A.dist = px - T.v; A.mine = Phi(scale * Math.log(px / T.v) / sd);
+  if (left < 60) {   /* Polymarket settles on the AVERAGE of the last 60 s: part of it is already locked in */
+    const seen = series(coin, st + sp - 60).filter(p => p[0] <= now).map(p => p[1]);
+    if (seen.length) { const k = 60 - left, known = seen.reduce((a, b) => a + b, 0) / seen.length, mean = (known * k + px * left) / 60;
+      const perSec = fv / Math.max(left, 1), v = perSec * Math.pow(left, 3) / 3 / 3600; A.lockAvg = known; A.lockSecs = Math.round(k); A.settleEst = mean;
+      A.mine = Phi(Math.log(mean / T.v) / Math.sqrt(Math.max(v, 1e-12))); }
+  }
   if (up != null) A.best = T.exact ? 1 / (1 + Math.exp(-(BLEND[kind] * logit(A.mine) + (1 - BLEND[kind]) * logit(up)))) : up;
   if (up == null) return Object.assign(A, { act: 'WAIT', why: 'No trades in the last 30 seconds.' });
   const upAsk = Math.min(0.99, up + 0.01), dnAsk = Math.min(0.99, 1 - up + 0.01); A.upAsk = upAsk; A.dnAsk = dnAsk;
@@ -258,11 +267,12 @@ const ICONS = {
   scan: '<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/>',
   market: '<path d="M3 17l5-6 4 4 8-9M3 21h18"/>',
   learn: '<path d="M4 6l8-3 8 3-8 3zM7 8v5c0 1.5 2.2 3 5 3s5-1.5 5-3V8M20 6v6"/>',
+  arb: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   results: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 function nav() {
-  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['learn', 'Knowledge'], ['results', 'Results'], ['settings', 'Settings']];
+  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results'], ['settings', 'Settings']];
   return `<nav class="tabbar">${tabs.map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>`;
 }
 function head(title, sub) {
@@ -290,6 +300,7 @@ function viewMarket() {
     <div class="row base"><span class="bigpx mono">${A.px ? money(A.px) : '—'}</span><span class="clock mono">${mm(A.left)}<small> left</small></span></div>
     <div class="row small">${A.T ? `<span class="${A.dist >= 0 ? 'upc' : 'dnc'} mono">${sgn(A.dist, A.px)} vs target</span>` : '<span class="muted">target pending</span>'}${A.range ? `<span class="muted mono">likely close ${money(A.range[0], A.px)}–${money(A.range[1], A.px)}</span>` : ''}</div>
     ${chart(A)}
+    ${A.lockSecs ? `<div class="lock">Final minute: settles on the <b>average of the last 60 s</b>. ${A.lockSecs}s locked in at ${money(A.lockAvg, A.px)} · estimated settle ${money(A.settleEst, A.px)}</div>` : ''}
     ${oddsBar(A)}
     ${M ? `<div class="chips"><span class="chip ${M.d1 < 0 ? 'd' : 'u'}">1m ${sgn(M.d1, A.px)}</span><span class="chip ${M.d3 < 0 ? 'd' : 'u'}">3m ${sgn(M.d3, A.px)}</span>${M.fast1 || M.fast3 ? '<span class="chip d">falling hard</span>' : M.up1 || M.up3 ? '<span class="chip u">rising hard</span>' : ''}<span class="chip">flow ${Math.round(S.flow * 100)}% buys</span></div>` : ''}
   </section>
@@ -304,6 +315,43 @@ function viewMarket() {
     <dt>Price feed</dt><dd>${clLive(A.coin) ? 'Chainlink live (same as your app)' : 'Coinbase (live feed not connected)'}</dd>
     <dt>Funding</dt><dd>${S.fund == null ? '—' : (S.fund * 100).toFixed(4) + '%'}</dd></dl>
     ${A.slug ? `<a class="ext" href="https://polymarket.com/event/${esc(A.slug)}" target="_blank" rel="noopener">Open on Polymarket ↗</a>` : ''}</details>`;
+}
+const feeK = p => 0.07 * p * (1 - p);
+let ARBJS = null;
+fetch('arb-bookmarklet.js', { cache: 'no-store' }).then(r => r.text()).then(t => { ARBJS = 'javascript:' + encodeURIComponent(t.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.trim()).join('\n')); }).catch(() => {});
+function viewArb() {
+  const coin = ARB.coin, id = coin + '-15m', st = winStart(900), left = st + 900 - nowS(), ev = PM[`${id}-${st}`] || {};
+  const live = ev.buyAt && nowS() - ev.buyAt < 20;
+  const num = v => { const x = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isFinite(x) ? (x > 1 ? x / 100 : x) : null; };
+  const ku = num(ARB.ku), kd = num(ARB.kd), pu = num(ARB.pu) ?? (live ? ev.upBuy : null), pd = num(ARB.pd) ?? (live ? ev.dnBuy : null);
+  const combos = [];
+  if (ku != null && pd != null) combos.push({ name: `Kalshi <b class="upc">UP</b> at ${c(ku)}¢ + Polymarket <b class="dnc">DOWN</b> at ${c(pd)}¢`, cost: ku + feeK(ku) + pd * (1 + FEE), k: ku, p: pd });
+  if (kd != null && pu != null) combos.push({ name: `Kalshi <b class="dnc">DOWN</b> at ${c(kd)}¢ + Polymarket <b class="upc">UP</b> at ${c(pu)}¢`, cost: kd + feeK(kd) + pu * (1 + FEE), k: kd, p: pu });
+  combos.sort((a, b) => a.cost - b.cost);
+  const best = combos[0], budget = Math.max(1, +ARB.budget || 100);
+  let verdict = '<div class="call wait big">Enter the Kalshi prices</div><p class="why">Type the two Kalshi prices from your Kalshi app (Yes = Up, No = Down) for the same window.</p>';
+  if (best) { const prof = 1 - best.cost, pairs = Math.floor(budget / best.cost);
+    verdict = prof >= 0.02 ? `<div class="call up big">ARB: +${(100 * prof).toFixed(1)}¢</div><div class="kv"><div><span>Do this</span><b>${best.name}</b></div><div><span>Cost per pair (with fees)</span><b>${(100 * best.cost).toFixed(1)}¢</b></div><div><span>With $${budget}</span><b>${pairs} of each · profit ≈ $${(pairs * prof).toFixed(2)}</b></div><div><span>Return</span><b>${(100 * prof / best.cost).toFixed(1)}% in ≤ 15 min</b></div></div><p class="why">Buy the <b>same number of contracts</b> on both. One side pays $1 at the close whatever BTC does. Buy the Kalshi side first (its quote is firm), then Polymarket within seconds.</p>`
+      : prof > 0 ? `<div class="call wait big">Too thin: +${(100 * prof).toFixed(1)}¢</div><p class="why">Under 2¢ per pair isn't worth the risk that the two platforms settle differently (1.3% of windows). Wait for a bigger gap.</p>`
+      : `<div class="call wait big">No arb: costs ${(100 * best.cost).toFixed(1)}¢</div><p class="why">The pair costs more than the $1 it pays. Gaps open about 57 times a day; check again in a minute.</p>`; }
+  const inp = (key, label, ph) => `<label class="set">${label}<input id="arb_${key}" data-arb="${key}" type="text" inputmode="decimal" placeholder="${ph}" value="${esc(ARB[key])}"></label>`;
+  return head('Arb', `Kalshi vs Polymarket · ${NAME[coin]} 15-min · ${etTime(st)}–${etTime(st + 900)} · <span class="mono">${mm(left)}</span> left`) +
+  `<div class="seg two">${['btc', 'eth'].map(x => `<button data-arbcoin="${x}" class="${x === coin ? 'on' : ''}">${NAME[x]}${x === 'eth' ? '<em>untested</em>' : ''}</button>`).join('')}</div>
+  <section class="panel"><h2>Polymarket now <span class="muted small">(polymarket.com, last 15 s of real buys)</span></h2>
+    <div class="stats"><div><span class="mono upc">${live && ev.upBuy != null ? c(ev.upBuy) + '¢' : '—'}</span>Up</div><div><span class="mono dnc">${live && ev.dnBuy != null ? c(ev.dnBuy) + '¢' : '—'}</span>Down</div></div>
+    <p class="muted small">If your Polymarket US app shows different prices, type yours below; they override these.</p></section>
+  <section class="panel"><h2>Your prices</h2><div class="two-col">${inp('ku', 'Kalshi Yes / Up (¢)', 'e.g. 52')}${inp('kd', 'Kalshi No / Down (¢)', 'e.g. 49')}${inp('pu', 'Polymarket Up (¢, optional)', live && ev.upBuy ? c(ev.upBuy) : '')}${inp('pd', 'Polymarket Down (¢, optional)', live && ev.dnBuy ? c(ev.dnBuy) : '')}</div>
+    ${inp('budget', 'Budget ($)', '100')}<button id="arbclear">Clear prices</button></section>
+  <section class="panel">${verdict}</section>
+  <section class="panel"><h2>Automatic on kalshi.com</h2><p class="small">Kalshi only shares live prices with kalshi.com, so the automatic checker is a bookmark you tap on kalshi.com. It reads both platforms every 3 seconds and tells you when there's an arb.</p>
+    <ol class="facts small"><li>Tap <b>Copy arb bookmark</b>.</li><li>In Safari, bookmark any page, then Bookmarks → Edit → tap it, name it <b>Arb</b> and paste the copied text as its address.</li><li>Open kalshi.com, tap the book icon → <b>Arb</b>. Tap it again to close.</li></ol>
+    <div class="row gap wrap"><button id="arbbm" class="primary">Copy arb bookmark</button>${ARBJS ? `<a class="ext" href="${esc(ARBJS)}" onclick="return false">or drag this to your bookmarks bar (desktop)</a>` : ''}</div></section>
+  <section class="panel"><h2>The evidence</h2><ul class="facts">
+    <li>Over 8,526 BTC 15-minute windows (Sep–Nov 2026), Kalshi and Polymarket picked the <b>same winner 98.7%</b> of the time. Both settle on a 60-second average, from slightly different price sources.</li>
+    <li>In about <b>57 windows a day</b>, buying opposite sides cost under 98¢ with fees: <b>+3.6¢ profit per pair</b>, losing only 1.1% of the time (when the platforms disagreed). Positive every month: +2.9¢, +3.9¢, +3.8¢.</li>
+    <li>Cheaper pairs paid more: under 94¢ → +9.0¢; under 90¢ → +13.4¢.</li>
+    <li>Speed matters: 20 seconds later the gap was still there about 43% of the time.</li>
+    <li><b>Unverified:</b> this used polymarket.com prices. Polymarket US may price differently. Compare your app with the numbers above a few times before trusting it.</li></ul></section>`;
 }
 const FACTS = {
   btc: { ac: '−0.003 to −0.010', vcorr: '0.95', lead: 'BTC moves with ETH (0.79), SOL (0.74) and XRP (0.63) in the same minute; no coin leads another by a minute.' },
@@ -338,6 +386,10 @@ function viewLearn() {
     <li><b>Coins move together.</b> ${f.lead}</li>
     <li><b>Polymarket's price is the best single forecast.</b> It beat my model on its own; the best mix is ${Math.round(BLEND['15m'] * 100)}% model / ${100 - Math.round(BLEND['15m'] * 100)}% market on 15-minute markets and ${Math.round(BLEND['1h'] * 100)}% / ${100 - Math.round(BLEND['1h'] * 100)}% on hourly ones.</li>
     <li><b>Betting against the market lost money.</b> Buying when my odds beat the price by 3–12¢ lost 0.6–5.6¢ a contract on 15-minute markets after the 20-second delay and real fills. Bigger gaps lost more.</li>
+    <li><b>Polymarket settles on a 60-second average.</b> Its official price matched the average of the last 60 seconds of trading (within 2 basis points 97% of the time), and sits about 9 bp below Binance (USD vs USDT). The market already prices this: last-minute bets against it lost 4–10¢ even acting in 2 seconds.</li>
+    <li><b>Polymarket whales don't know more.</b> Trades are small (median $5). Following or fading big or one-sided flow lost 1–3.5¢ a contract.</li>
+    <li><b>Futures data adds almost nothing.</b> Open interest, long/short ratios, taker volume, funding and basis together called the next 15 minutes right 52% of the time. (A 75% result turned out to be a timestamp error in Binance's files, caught and fixed.)</li>
+    <li><b>Kalshi and Polymarket disagree on price, not outcome.</b> Same winner 98.7% of the time, but often different prices: buying opposite sides made +3.6¢ a pair. See the Arb tab.</li>
     <li><b>What has made money</b> (BTC, small edges): the near-certain side on hourly markets (+0.5–1.9¢), buying Down after a hard drop on 15-minute markets (+2¢), and the early breakout fade on hourly markets (+4.7¢, still confirming).</li></ol></section>`;
 }
 function viewResults() {
@@ -372,12 +424,12 @@ function render() {
   for (const coin of COINS) { const px = price(coin), S = SC[coin]; if (px && (!S.samp.length || nowS() - S.samp[S.samp.length - 1][0] >= 1)) { S.samp.push([nowS(), px]); if (S.samp.length > 4000) S.samp = S.samp.slice(-3000); } }
   for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && record(A)) notify(A); }
   if (VIEW === 'settings' && shown === 'settings') return;
-  const active = document.activeElement, keep = active && active.id === 'tgt' ? { v: active.value, s: active.selectionStart } : null;
+  const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
-  const body = { scan: viewScan, market: viewMarket, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
+  const body = { scan: viewScan, market: viewMarket, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
   const fl = flash && nowS() < flash.until ? `<button class="flash" data-open="${flash.id}">${esc(flash.text)}</button>` : '';
   const y = window.scrollY; app.innerHTML = `<main>${fl}${body}</main>` + nav(); window.scrollTo(0, y);
-  if (keep) { const el = document.getElementById('tgt'); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   wire();
 }
 function go(v) { unlockAudio(); VIEW = v; ls.set('desk_view', v); shown = null; window.scrollTo(0, 0); render(); }
@@ -385,6 +437,12 @@ function wire() {
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
   app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { SEL = b.dataset.open; ls.set('desk_sel', SEL); go('market'); });
   app.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { SEL = b.dataset.sel; ls.set('desk_sel', SEL); render(); });
+  app.querySelectorAll('[data-arb]').forEach(el => el.oninput = () => { ARB[el.dataset.arb] = el.value; ls.set('desk_arb', ARB); });
+  app.querySelectorAll('[data-arb]').forEach(el => el.onchange = () => { ARB[el.dataset.arb] = el.value; ls.set('desk_arb', ARB); render(); });
+  app.querySelectorAll('[data-arbcoin]').forEach(b => b.onclick = () => { ARB.coin = b.dataset.arbcoin; ARB.ku = ARB.kd = ARB.pu = ARB.pd = ''; ls.set('desk_arb', ARB); render(); });
+  const abm = document.getElementById('arbbm'); if (abm) abm.onclick = () => { if (!ARBJS) { abm.textContent = 'Still loading, try again'; return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(ARBJS) : Promise.reject()).then(() => { abm.textContent = 'Copied ✓ now paste it as a bookmark address'; }, () => prompt('Copy this and paste it as a bookmark address:', ARBJS)); };
+  const ac = document.getElementById('arbclear'); if (ac) ac.onclick = () => { ARB.ku = ARB.kd = ARB.pu = ARB.pd = ''; ls.set('desk_arb', ARB); render(); };
   app.querySelectorAll('[data-kcoin]').forEach(b => b.onclick = () => { KCOIN = b.dataset.kcoin; ls.set('desk_kcoin', KCOIN); render(); });
   const set = document.getElementById('tgtset'), inp = document.getElementById('tgt');
   if (set) { const goT = () => { const v = parseFloat(String(inp.value).replace(/[$,\s]/g, '')); if (!(v > 0)) { inp.classList.add('bad'); return; } setManualTarget(SEL, v); inp.value = ''; inp.blur(); render(); };

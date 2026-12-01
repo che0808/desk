@@ -1,0 +1,6 @@
+===== BTCUSDT futures signals -> next 15 / 60 minutes (year 1 discover, year 2 check)
+  ALL FUTURES SIGNALS COMBINED -> 15m direction, year 2: right 52.2% of the time (most confident 10%: 55.6%); log-loss 0.6917 vs coin-flip 0.6931
+  ALL FUTURES SIGNALS COMBINED -> 60m direction, year 2: right 51.1% of the time (most confident 10%: 54.0%); log-loss 0.6928 vs coin-flip 0.6931
+===== ETHUSDT futures signals -> next 15 / 60 minutes (year 1 discover, year 2 check)
+  ALL FUTURES SIGNALS COMBINED -> 15m direction, year 2: right 51.5% of the time (most confident 10%: 53.8%); log-loss 0.6930 vs coin-flip 0.6931
+  ALL FUTURES SIGNALS COMBINED -> 60m direction, year 2: right 50.5% of the time (most confident 10%: 52.6%); log-loss 0.6948 vs coin-flip 0.6931

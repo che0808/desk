@@ -1,0 +1,26 @@
+15m thresholds (sd): {(900, 0.05): np.float64(-1.98), (900, 0.1): np.float64(-1.52), (900, 0.9): np.float64(1.55), (900, 0.95): np.float64(2.09), (3600, 0.05): np.float64(-1.84), (3600, 0.1): np.float64(-1.44), (3600, 0.9): np.float64(1.57), (3600, 0.95): np.float64(1.95)}
+  after a big 15-min move (top/bottom 5%), at window start : bet the reversal -> 352 trades | first 60% -1.78c | last 40% -5.85c | all -3.27c won 36% t=-1.3
+  after a big 15-min move (top/bottom 5%), first third     : bet the reversal -> 690 trades | first 60% -1.87c | last 40% +2.25c | all -0.41c won 37% t=-0.2
+  after a big 15-min move (top/bottom 5%), any time        : bet the reversal -> 844 trades | first 60% -2.13c | last 40% +2.12c | all -0.63c won 36% t=-0.4
+  after a big 15-min move (top/bottom 10%), at window start : bet the reversal -> 644 trades | first 60% -3.26c | last 40% -7.01c | all -4.59c won 36% t=-2.5
+  after a big 15-min move (top/bottom 10%), first third     : bet the reversal -> 1383 trades | first 60% -1.20c | last 40% +0.24c | all -0.68c won 38% t=-0.5
+  after a big 15-min move (top/bottom 10%), any time        : bet the reversal -> 1785 trades | first 60% +0.02c | last 40% +0.17c | all +0.07c won 38% t=+0.1
+  after a big 60-min move (top/bottom 5%), at window start : bet the reversal -> 351 trades | first 60% -1.62c | last 40% +5.63c | all +0.67c won 44% t=+0.3
+  after a big 60-min move (top/bottom 5%), first third     : bet the reversal -> 722 trades | first 60% -1.92c | last 40% +2.56c | all -0.49c won 42% t=-0.3
+  after a big 60-min move (top/bottom 5%), any time        : bet the reversal -> 1000 trades | first 60% -1.69c | last 40% +2.06c | all -0.51c won 42% t=-0.3
+  after a big 60-min move (top/bottom 10%), at window start : bet the reversal -> 649 trades | first 60% +0.22c | last 40% +2.74c | all +1.01c won 45% t=+0.5
+  after a big 60-min move (top/bottom 10%), first third     : bet the reversal -> 1353 trades | first 60% -0.93c | last 40% +2.52c | all +0.20c won 44% t=+0.2
+  after a big 60-min move (top/bottom 10%), any time        : bet the reversal -> 1891 trades | first 60% -0.90c | last 40% +1.83c | all +0.02c won 43% t=+0.0
+1hb thresholds (sd): {(900, 0.05): np.float64(-2.21), (900, 0.1): np.float64(-1.64), (900, 0.9): np.float64(1.6), (900, 0.95): np.float64(2.1), (3600, 0.05): np.float64(-2.02), (3600, 0.1): np.float64(-1.61), (3600, 0.9): np.float64(1.5), (3600, 0.95): np.float64(1.95)}
+  after a big 15-min move (top/bottom 5%), at window start : bet the reversal -> 54 trades | first 60% +11.68c | last 40% +2.21c | all +9.40c won 54% t=+1.4
+  after a big 15-min move (top/bottom 5%), first third     : bet the reversal -> 219 trades | first 60% +1.61c | last 40% -4.00c | all -0.05c won 36% t=-0.0
+  after a big 15-min move (top/bottom 5%), any time        : bet the reversal -> 346 trades | first 60% +2.20c | last 40% -2.53c | all +0.79c won 36% t=+0.3
+  after a big 15-min move (top/bottom 10%), at window start : bet the reversal -> 98 trades | first 60% +4.92c | last 40% -2.22c | all +2.95c won 49% t=+0.6
+  after a big 15-min move (top/bottom 10%), first third     : bet the reversal -> 447 trades | first 60% -0.26c | last 40% -1.98c | all -0.77c won 36% t=-0.3
+  after a big 15-min move (top/bottom 10%), any time        : bet the reversal -> 684 trades | first 60% -1.10c | last 40% +1.07c | all -0.42c won 36% t=-0.2
+  after a big 60-min move (top/bottom 5%), at window start : bet the reversal -> 49 trades | first 60% +4.04c | last 40% -13.73c | all -1.76c won 45% t=-0.3
+  after a big 60-min move (top/bottom 5%), first third     : bet the reversal -> 201 trades | first 60% +6.62c | last 40% +0.54c | all +4.84c won 46% t=+1.4
+  after a big 60-min move (top/bottom 5%), any time        : bet the reversal -> 248 trades | first 60% +5.07c | last 40% -2.21c | all +2.84c won 44% t=+0.9
+  after a big 60-min move (top/bottom 10%), at window start : bet the reversal -> 98 trades | first 60% +1.53c | last 40% -0.39c | all +0.90c won 50% t=+0.2
+  after a big 60-min move (top/bottom 10%), first third     : bet the reversal -> 369 trades | first 60% +5.27c | last 40% +0.34c | all +3.72c won 46% t=+1.5
+  after a big 60-min move (top/bottom 10%), any time        : bet the reversal -> 467 trades | first 60% +4.81c | last 40% -1.05c | all +2.98c won 44% t=+1.3

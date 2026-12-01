@@ -1,0 +1,22 @@
+15m: 8589 markets; trade size $: median 5, top5% >= $66, top1% >= $213
+  log-loss on last 40% of days: price only 0.4968 | price + trade flow 0.4968  (lower = better)
+  flow weights (60s: $flow, whale flow, volume | 180s: same): +0.11 -0.07 -0.00 -0.02 -0.12 +0.03
+  $ flow last 60s        follow (|flow|>=0.6): 2740 trades | first 60% -1.00c | last 40% -2.22c | t=-1.7
+  $ flow last 60s        fade   (|flow|>=0.6): 3535 trades | first 60% -1.49c | last 40% -0.56c | t=-1.4
+  whale flow last 60s    follow (|flow|>=0.4): 2874 trades | first 60% -1.53c | last 40% -1.87c | t=-1.9
+  whale flow last 60s    fade   (|flow|>=0.4): 3174 trades | first 60% -1.09c | last 40% -0.41c | t=-1.0
+  $ flow last 3 min      follow (|flow|>=0.5): 2124 trades | first 60% -1.71c | last 40% -1.79c | t=-1.7
+  $ flow last 3 min      fade   (|flow|>=0.5): 2484 trades | first 60% -1.01c | last 40% -1.43c | t=-1.3
+  whale flow last 3 min  follow (|flow|>=0.35): 2353 trades | first 60% -3.50c | last 40% -1.21c | t=-2.5
+  whale flow last 3 min  fade   (|flow|>=0.35): 2479 trades | first 60% +0.01c | last 40% -1.31c | t=-0.6
+1hb: 1863 markets; trade size $: median 6, top5% >= $73, top1% >= $237
+  log-loss on last 40% of days: price only 0.4771 | price + trade flow 0.4775  (lower = better)
+  flow weights (60s: $flow, whale flow, volume | 180s: same): +0.03 -0.11 -0.02 -0.09 +0.16 -0.01
+  $ flow last 60s        follow (|flow|>=0.6): 899 trades | first 60% -1.63c | last 40% +1.93c | t=-0.2
+  $ flow last 60s        fade   (|flow|>=0.6): 1106 trades | first 60% -1.32c | last 40% +0.99c | t=-0.4
+  whale flow last 60s    follow (|flow|>=0.4): 547 trades | first 60% +3.87c | last 40% +0.02c | t=+1.2
+  whale flow last 60s    fade   (|flow|>=0.4): 607 trades | first 60% +0.75c | last 40% -2.37c | t=-0.2
+  $ flow last 3 min      follow (|flow|>=0.5): 758 trades | first 60% -2.11c | last 40% +0.41c | t=-0.7
+  $ flow last 3 min      fade   (|flow|>=0.5): 884 trades | first 60% +1.57c | last 40% -6.59c | t=-0.8
+  whale flow last 3 min  follow (|flow|>=0.35): 571 trades | first 60% +0.70c | last 40% -1.36c | t=-0.0
+  whale flow last 3 min  fade   (|flow|>=0.35): 633 trades | first 60% +0.23c | last 40% -2.42c | t=-0.4

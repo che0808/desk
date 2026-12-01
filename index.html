@@ -39,11 +39,11 @@ h2{font:700 16px var(--sans);margin:0 0 10px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.live.on i{animation:none}}
 .panel{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)) ,var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:rgba(9,12,17,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
-.tabbar button{background:none;border:0;min-height:50px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600;border-radius:12px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:rgba(9,12,17,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tabbar button{background:none;border:0;min-height:50px;padding:4px 0;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600;border-radius:12px}
 .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--ink)} .tabbar button.on svg{stroke:var(--acc)}
-@media (min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:600px;bottom:14px;border:1px solid var(--line);border-radius:20px;padding:6px}}
+@media (min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:680px;bottom:14px;border:1px solid var(--line);border-radius:20px;padding:6px}}
 /* scanner */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .card{display:block;text-align:left;padding:14px;min-height:0;border-radius:18px;background:var(--panel);border:1px solid var(--line);font-weight:500}
@@ -63,6 +63,10 @@ h2{font:700 16px var(--sans);margin:0 0 10px;letter-spacing:-.01em}
 /* market */
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 4px}
 .seg.four{margin-bottom:8px}
+.seg.two{grid-template-columns:1fr 1fr;margin-bottom:8px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.lock{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(124,156,255,.08);border:1px solid rgba(124,156,255,.25);font-size:13px;color:#c7d2fe}
+.kv b{font-size:15px}
 .seg button{min-height:40px;padding:0;font-size:13px;border-radius:11px;background:var(--panel)}
 .seg button em{font-style:normal;color:var(--mute);font-weight:500;margin-left:4px;font-size:11px}
 .seg button.on{background:#1b2540;border-color:#5b7cfa} .seg button.on em{color:#b8c7ff}
@@ -74,6 +78,7 @@ h2{font:700 16px var(--sans);margin:0 0 10px;letter-spacing:-.01em}
 .chart .now{stroke:#2a3443;stroke-width:1;vector-effect:non-scaling-stroke}
 .chart .cone{fill:rgba(124,156,255,.10)}
 .axis{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--dim);margin:6px 2px 0} .axis .tl{color:var(--mute)}
+.panel>.row.small{flex-wrap:wrap;row-gap:2px}
 .odds{margin-top:14px} .obar{height:10px} .odds .row{margin-top:6px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{font:600 12px var(--mono);padding:5px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}

@@ -1,0 +1,17 @@
+BTC 15m windows, year-2 test (455,507 decisions): log-loss  coin-flip 0.6931 | old odds 0.4905 | old+calibrated 0.4905 (x1.02) | NEW 0.4892 | NEW+calibrated 0.4886 (x1.07) | +momentum 0.4875  momentum weights +0.017,-0.032
+    calibration (predicted -> actual): 0.03->0.04 0.15->0.14 0.25->0.23 0.35->0.33 0.45->0.44 0.55->0.55 0.65->0.66 0.75->0.77 0.85->0.86 0.97->0.96
+BTC 60m windows, year-2 test (96,349 decisions): log-loss  coin-flip 0.6933 | old odds 0.4774 | old+calibrated 0.4774 (x1.00) | NEW 0.4748 | NEW+calibrated 0.4732 (x1.11) | +momentum 0.4725  momentum weights +0.025,-0.024
+    calibration (predicted -> actual): 0.03->0.03 0.15->0.14 0.25->0.24 0.35->0.34 0.45->0.45 0.55->0.55 0.65->0.66 0.75->0.76 0.85->0.88 0.97->0.97
+ETH 15m windows, year-2 test (455,507 decisions): log-loss  coin-flip 0.6933 | old odds 0.4814 | old+calibrated 0.4808 (x1.06) | NEW 0.4836 | NEW+calibrated 0.4789 (x1.19) | +momentum 0.4779  momentum weights +0.002,-0.048
+    calibration (predicted -> actual): 0.03->0.04 0.15->0.13 0.25->0.23 0.35->0.33 0.45->0.44 0.55->0.55 0.65->0.67 0.75->0.77 0.85->0.87 0.97->0.97
+ETH 60m windows, year-2 test (96,349 decisions): log-loss  coin-flip 0.6934 | old odds 0.4594 | old+calibrated 0.4574 (x1.10) | NEW 0.4633 | NEW+calibrated 0.4551 (x1.25) | +momentum 0.4546  momentum weights +0.024,-0.055
+    calibration (predicted -> actual): 0.03->0.03 0.15->0.13 0.25->0.23 0.35->0.34 0.45->0.44 0.55->0.54 0.65->0.66 0.75->0.78 0.85->0.88 0.97->0.98
+SOL 15m windows, year-2 test (455,507 decisions): log-loss  coin-flip 0.6932 | old odds 0.4828 | old+calibrated 0.4824 (x1.05) | NEW 0.4844 | NEW+calibrated 0.4813 (x1.15) | +momentum 0.4803  momentum weights +0.000,-0.038
+    calibration (predicted -> actual): 0.03->0.04 0.15->0.13 0.25->0.22 0.35->0.32 0.45->0.42 0.54->0.53 0.65->0.66 0.75->0.77 0.85->0.86 0.97->0.97
+SOL 60m windows, year-2 test (96,349 decisions): log-loss  coin-flip 0.6935 | old odds 0.4640 | old+calibrated 0.4630 (x1.06) | NEW 0.4651 | NEW+calibrated 0.4601 (x1.18) | +momentum 0.4597  momentum weights +0.003,-0.021
+    calibration (predicted -> actual): 0.03->0.03 0.15->0.12 0.25->0.22 0.35->0.34 0.45->0.44 0.55->0.55 0.65->0.66 0.75->0.76 0.85->0.87 0.97->0.97
+XRP 15m windows, year-2 test (455,507 decisions): log-loss  coin-flip 0.6931 | old odds 0.4806 | old+calibrated 0.4802 (x1.07) | NEW 0.4823 | NEW+calibrated 0.4789 (x1.19) | +momentum 0.4780  momentum weights +0.001,-0.039
+    calibration (predicted -> actual): 0.03->0.04 0.15->0.13 0.25->0.22 0.35->0.32 0.45->0.42 0.54->0.54 0.65->0.65 0.75->0.75 0.85->0.85 0.97->0.96
+XRP 60m windows, year-2 test (96,349 decisions): log-loss  coin-flip 0.6939 | old odds 0.4555 | old+calibrated 0.4542 (x1.07) | NEW 0.4584 | NEW+calibrated 0.4518 (x1.22) | +momentum 0.4518  momentum weights +0.004,-0.028
+    calibration (predicted -> actual): 0.03->0.03 0.15->0.12 0.25->0.22 0.35->0.33 0.45->0.42 0.55->0.55 0.65->0.65 0.75->0.76 0.85->0.87 0.97->0.97
+saved

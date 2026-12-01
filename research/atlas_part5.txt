@@ -1,0 +1,16 @@
+15m | new odds beat price by >=3c, price 25-75c: 2579 trades (28.7/day) | first 60% -2.44c (n=2325) | last 40% +2.82c (n=254) | all -1.92c t=-2.1 won 42%
+15m | new odds beat price by >=3c, price 10-90c: 3782 trades (42.0/day) | first 60% -2.19c (n=3395) | last 40% +2.31c (n=387) | all -1.73c t=-2.5 won 44%
+15m | new odds beat price by >=5c, price 25-75c: 1591 trades (17.7/day) | first 60% -0.75c (n=1444) | last 40% +1.01c (n=147) | all -0.59c t=-0.5 won 44%
+15m | new odds beat price by >=5c, price 10-90c: 2557 trades (28.4/day) | first 60% -1.04c (n=2291) | last 40% +0.01c (n=266) | all -0.93c t=-1.1 won 44%
+15m | new odds beat price by >=8c, price 25-75c: 751 trades (8.3/day) | first 60% -2.65c (n=679) | last 40% -6.37c (n=72) | all -3.01c t=-1.8 won 44%
+15m | new odds beat price by >=8c, price 10-90c: 1258 trades (14.0/day) | first 60% -2.61c (n=1122) | last 40% -3.62c (n=136) | all -2.72c t=-2.3 won 42%
+15m | new odds beat price by >=12c, price 25-75c: 374 trades (4.2/day) | first 60% -4.80c (n=341) | last 40% -4.70c (n=33) | all -4.79c t=-1.9 won 44%
+15m | new odds beat price by >=12c, price 10-90c: 539 trades (6.0/day) | first 60% -6.05c (n=482) | last 40% -1.86c (n=57) | all -5.61c t=-2.9 won 38%
+1hb | new odds beat price by >=3c, price 25-75c: 360 trades (4.0/day) | first 60% +0.11c (n=291) | last 40% -4.48c (n=69) | all -0.77c t=-0.3 won 47%
+1hb | new odds beat price by >=3c, price 10-90c: 504 trades (5.6/day) | first 60% +0.96c (n=409) | last 40% -2.04c (n=95) | all +0.39c t=+0.2 won 52%
+1hb | new odds beat price by >=5c, price 25-75c: 203 trades (2.3/day) | first 60% +0.75c (n=166) | last 40% -5.67c (n=37) | all -0.42c t=-0.1 won 47%
+1hb | new odds beat price by >=5c, price 10-90c: 293 trades (3.3/day) | first 60% -0.55c (n=245) | last 40% -5.68c (n=48) | all -1.39c t=-0.5 won 50%
+1hb | new odds beat price by >=8c, price 25-75c: 77 trades (0.9/day) | first 60% +1.76c (n=66) | last 40% -22.53c (n=11) | all -1.71c t=-0.4 won 48%
+1hb | new odds beat price by >=8c, price 10-90c: 106 trades (1.2/day) | first 60% +3.54c (n=92) | last 40% -15.67c (n=14) | all +1.01c t=+0.2 won 51%
+1hb | new odds beat price by >=12c, price 25-75c: 27 trades (0.3/day) | first 60% +6.34c (n=24) | last 40% -19.73c (n=3) | all +3.44c t=+0.4 won 52%
+1hb | new odds beat price by >=12c, price 10-90c: 35 trades (0.4/day) | first 60% +4.24c (n=31) | last 40% -32.10c (n=4) | all +0.09c t=+0.0 won 46%

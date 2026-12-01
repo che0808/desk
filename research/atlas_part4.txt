@@ -1,0 +1,8 @@
+Polymarket BTC 15m: 67,371 moments, second-half test: log-loss  market 0.4837 | old app odds 0.5031 | NEW odds 0.5012 | best blend (0.20 new / 0.80 market) 0.4834
+   when NEW odds beat market by 5c+ (all, n=28748): buying that side made +2.22c/contract, won 48%
+   when NEW odds beat market by 5c+ (2nd half, n=14479): buying that side made +1.79c/contract, won 46%
+   when NEW odds beat market by 5c+ (25-75c only, n=17492): buying that side made +2.40c/contract, won 50%
+Polymarket BTC 1hb: 11,610 moments, second-half test: log-loss  market 0.4998 | old app odds 0.5074 | NEW odds 0.5008 | best blend (0.05 new / 0.95 market) 0.4995
+   when NEW odds beat market by 5c+ (all, n=1896): buying that side made +3.40c/contract, won 57%
+   when NEW odds beat market by 5c+ (2nd half, n=969): buying that side made +3.96c/contract, won 55%
+   when NEW odds beat market by 5c+ (25-75c only, n=1141): buying that side made +4.50c/contract, won 56%

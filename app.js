@@ -17,7 +17,7 @@ const pmFee = p => CFG.feeCoef * p * (1 - p);   /* Polymarket US taker fee per c
 const saveCfg = () => ls.set('desk_cfg', CFG);
 let VIEW = ls.get('desk_view', 'scan'), SEL = ls.get('desk_sel', 'btc-15m'), KCOIN = ls.get('desk_kcoin', 'btc');
 if (!MARKETS.includes(SEL)) SEL = 'btc-15m';
-if (!['scan', 'market', 'plan', 'predict', 'signals', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+if (!['scan', 'market', 'plan', 'predict', 'signals', 'arb', 'learn', 'results', 'settings', 'bank'].includes(VIEW)) VIEW = 'scan';
 let SIGSTATS = null; fetch('signals.json', { cache: 'no-store' }).then(r => r.json()).then(d => { SIGSTATS = d; }).catch(() => {});
 let PCOIN = ls.get('desk_pcoin', 'btc'), PH = ls.get('desk_ph', 60);
 const ASK = Object.assign({ min: 60, level: '' }, ls.get('desk_ask', {}));
@@ -196,7 +196,47 @@ async function fetchCloud() {
 /* ---------------- paper trading ---------------- */
 let BOOK = ls.get('desk_book', []);
 const saveBook = () => ls.set('desk_book', BOOK.slice(-2000));
-const stake = A => Math.max(1, Math.round(CFG.bankroll * (A.conf === 'Medium' ? CFG.medPct : CFG.lowPct) / 100));
+/* ---------------- bankroll system: size by edge (fractional Kelly) + guardrails ---------------- */
+/* tested edge per contract BEFORE fees, from the 2-year tests; live results take over as they come in */
+const PRIOR = { 'Near-certain side': 0.015, 'Breakout fade': 0.03, 'Momentum': 0.021 };
+const SZ = () => Object.assign({ kf: 0.25, maxPct: 5, dayStop: 10, dd: 25, cool: 3 }, CFG.sz || {});
+let BANK = ls.get('desk_bank', null); if (!BANK) BANK = { base: CFG.bankroll, t: Math.round(Date.now() / 1000), log: [] };
+const saveBank = () => { ls.set('desk_bank', BANK); CFG.bankroll = Math.max(0, +balance().toFixed(2)); saveCfg(); };
+const etDay = t => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+function balance() { return BANK.base + BANK.log.reduce((a, x) => a + x.amt, 0); }
+function bankStats() {
+  const today = etDay(Date.now() / 1000), bal = balance(); let run = BANK.base, peak = BANK.base;
+  for (const x of BANK.log) { run += x.amt; peak = Math.max(peak, run); }
+  const day = BANK.log.filter(x => etDay(x.t) === today).reduce((a, x) => a + x.amt, 0);
+  let streak = 0; for (let i = BANK.log.length - 1; i >= 0 && BANK.log[i].amt < 0; i--) streak++;
+  const lastLoss = streak ? BANK.log[BANK.log.length - 1].t : 0;
+  return { bal, peak, day, dayStart: bal - day, streak, lastLoss, ddPct: peak > 0 ? 100 * (peak - bal) / peak : 0 };
+}
+function guard() {
+  const S = SZ(), B = bankStats(), now = Date.now() / 1000;
+  if (B.bal <= 0) return { mult: 0, lvl: 'stop', why: 'Bankroll is empty. Set a new balance to start again.' };
+  if (B.day <= -S.dayStop / 100 * B.dayStart) return { mult: 0, lvl: 'stop', why: `Daily loss limit hit (−${S.dayStop}% of today's start). Done for today; it resets at midnight ET.` };
+  if (B.streak >= S.cool && now - B.lastLoss < 1800) return { mult: 0, lvl: 'stop', why: `${B.streak} losses in a row. 30-minute cool-off until ${new Date((B.lastLoss + 1800) * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET.` };
+  if (B.ddPct >= S.dd) return { mult: 0.5, lvl: 'half', why: `Down ${B.ddPct.toFixed(0)}% from your peak: stakes are halved until you recover.` };
+  return { mult: 1, lvl: 'ok', why: 'All clear. Normal sizing.' };
+}
+function edgeInfo(strat, price) {
+  const fee = pmFee(price), tested = strat in PRIOR, prior = (PRIOR[strat] || 0) - fee;
+  let n = 0, net = 0; const cl = CLOUD && CLOUD.calls && CLOUD.calls['setup:' + strat];
+  if (cl && cl.n) { n = cl.n; net = cl.cents / cl.n; }
+  else { const L = BOOK.filter(b => b.strat === strat && b.res && b.pnlC != null); if (L.length) { n = L.length; net = L.reduce((a, b) => a + b.pnlC, 0) / n; } }
+  const w = n / (n + 100), e = (1 - w) * prior + w * net, C = price + fee;
+  return { tested, prior, n, net, w, e, fee, C, kelly: e > 0 && C < 1 ? e / (1 - C) : 0 };
+}
+function sizeFor(strat, price) {
+  const S = SZ(), E = edgeInfo(strat, price || 0.5), G = guard(), bal = Math.max(0, balance());
+  const pct = Math.min(E.kelly * S.kf, S.maxPct / 100) * G.mult; let usd = bal * pct;
+  usd = usd >= 1 ? Math.round(usd) : usd > 0 ? 1 : 0;
+  const why = G.mult === 0 ? 'stop' : !E.tested && E.n < 30 ? 'untested' : E.e <= 0 ? 'noedge' : '';
+  return { usd, pct, E, G, why };
+}
+const stake = A => Math.max(1, sizeFor(A.strat || '', A.pay || 0.5).usd);   /* paper-tracking stake (min $1) */
+const stakeTxt = (strat, pay) => { const z = sizeFor(strat, pay); return z.usd ? `$${z.usd}` + (z.G.mult < 1 ? ' (halved)' : '') : z.why === 'stop' ? '$0 · paused' : z.why === 'untested' ? '$0 · untested' : '$0 · no edge'; };
 function record(A) {
   const key = `${A.id}-${A.st}`; if (BOOK.some(b => b.key === key)) return false;
   BOOK.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, side: A.side, price: +Math.min(0.99, A.pay).toFixed(3), strat: A.strat, conf: A.conf, stake: stake(A), t: Math.round(nowS()), res: null });
@@ -204,7 +244,7 @@ function record(A) {
 }
 function recordBest(A, B) {
   const key = `${A.id}-${A.st}-best`; if (BOOK.some(b => b.key === key)) return;
-  BOOK.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, side: B.side, price: +Math.min(0.99, B.pay).toFixed(3), strat: B.name, conf: 'Very low', best: true, stake: stake({ conf: 'Low' }), t: Math.round(nowS()), res: null });
+  BOOK.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, side: B.side, price: +Math.min(0.99, B.pay).toFixed(3), strat: B.name, conf: 'Very low', best: true, stake: 1, t: Math.round(nowS()), res: null });
   saveBook();
 }
 let CLOSEP = ls.get('desk_closep', []);
@@ -297,7 +337,7 @@ function callBlock(A, big) {
   if (A.act !== 'BUY') return big ? `<div class="signal none"><div class="sig-head"><span class="sig-word">No trade</span>${meter(null)}</div><p class="why">${esc(A.why)}</p></div>` : `<div class="cardfoot none"><span>No trade</span>${meter(null)}</div>`;
   const T = TIER[A.conf] || TIER.Low, sd = A.side === 'Up' ? 'up' : 'dn';
   if (!big) return `<div class="cardfoot ${T.cls}"><span class="sig ${sd}">BUY ${A.side.toUpperCase()}<small> ≤ ${c(A.pay)}¢</small></span>${meter(A.conf)}</div>`;
-  const lines = [['Pay up to', `${c(A.pay)}¢`], ['Exit', A.hold ? 'Hold to the end' : `Sell at ${c(A.tp)}¢ or hold`], ['Stake', `$${stake(A)}`], ['Setup', A.strat]];
+  const lines = [['Pay up to', `${c(A.pay)}¢`], ['Exit', A.hold ? 'Hold to the end' : `Sell at ${c(A.tp)}¢ or hold`], ['Stake', stakeTxt(A.strat, A.pay)], ['Setup', A.strat]];
   return `<div class="signal ${T.cls}"><div class="sig-head"><span class="sig-word ${sd}">BUY ${A.side.toUpperCase()}</span>${tierBadge(A.conf)}</div>
     <div class="kv">${lines.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
     <p class="why"><b>${esc(T.name)} confidence:</b> ${esc(T.note)}. ${esc(A.why)}</p></div>`;
@@ -310,11 +350,12 @@ const ICONS = {
   predict: '<path d="M3 18c4-1 6-6 9-6s4 3 9-1"/><path d="M14 6h6v6" opacity=".55"/>',
   signals: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
   plan: '<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 2 5-6"/><path d="M15 7h4v4" opacity=".6"/>',
+  bank: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',
   results: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 function nav() {
-  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['plan', 'Plan'], ['predict', 'Predict'], ['signals', 'Signals'], ['arb', 'Arb'], ['results', 'Results']];
+  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['plan', 'Plan'], ['predict', 'Predict'], ['signals', 'Signals'], ['arb', 'Arb'], ['bank', 'Bankroll'], ['results', 'Results']];
   return `<nav class="tabbar">${tabs.map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>`;
 }
 function head(title, sub, ticker) {
@@ -445,7 +486,7 @@ function bestSetupHTML(A, compact) {
   if (compact) return `<div class="bestmini ${T.cls}"><span class="muted small">Best available setup</span><div class="row"><b><span class="${sd === 'up' ? 'upc' : 'dnc'}">${B.side.toUpperCase()}</span> · ${esc(B.name)}</b>${tierBadge(B.conf)}</div><div class="small muted">${evTxt} <a class="ext" data-plan-open="${A.id}">See the plan →</a></div></div>`;
   return `<section class="panel best ${T.cls}"><div class="row"><span class="muted small">BEST SETUP RIGHT NOW</span>${tierBadge(B.conf)}</div>
     <div class="row base" style="margin:6px 0 10px"><span class="sig-word ${sd}" style="font-size:28px">BUY ${B.side.toUpperCase()}</span><span class="small muted">${esc(B.name)}</span></div>
-    <div class="kv"><div><span>Pay up to</span><b>${c(B.pay)}¢</b></div><div><span>Take profit</span><b>${B.tp ? c(B.tp) + '¢' : B.hold ? 'Hold to close' : '—'}</b></div><div><span>Stop</span><b>${B.sl ? c(B.sl) + '¢' : 'none'}</b></div><div><span>Stake</span><b>$${stake({ conf: B.conf === 'Medium' ? 'Medium' : 'Low' })}${B.tested ? '' : ' (or less)'}</b></div></div>
+    <div class="kv"><div><span>Pay up to</span><b>${c(B.pay)}¢</b></div><div><span>Take profit</span><b>${B.tp ? c(B.tp) + '¢' : B.hold ? 'Hold to close' : '—'}</b></div><div><span>Stop</span><b>${B.sl ? c(B.sl) + '¢' : 'none'}</b></div><div><span>Stake</span><b>${stakeTxt(B.name, B.pay)}</b></div></div>
     <p class="why">${esc(B.why)} ${evTxt}</p></section>`;
 }
 
@@ -610,6 +651,84 @@ function viewSignals() {
     <button data-view="learn">Read everything the data says → Learn</button></section>`;
 }
 
+
+/* ---------------- bankroll view ---------------- */
+const SIMSET = { near: ['Near-certain side', 0.94, 'Near-certain side @ 94¢'], mom: ['Momentum', 0.80, 'Momentum @ 80¢'], fade: ['Breakout fade', 0.50, 'Breakout fade @ 50¢'], hyp: ['__hyp', 0.50, 'Made-up 3¢ edge @ 50¢'], fav: ['Side with the favourite', 0.60, 'Favourite, no edge @ 60¢'] };
+let SIM = ls.get('desk_sim', { set: 'near', truth: 'est', bets: 300 }), SIMR = null;
+function runSim() {
+  const [strat, price, label] = SIMSET[SIM.set] || SIMSET.near, fee = pmFee(price), C = price + fee;
+  const believed = strat === '__hyp' ? 0.03 - fee : (PRIOR[strat] || 0) - fee;
+  const p = SIM.truth === 'none' ? price : price + believed + fee;   /* real win chance */
+  const kel = believed > 0 ? believed / (1 - C) : 0, S = SZ(), N = SIM.bets, P = 2000, start = 100;
+  const schemes = [
+    ['Flat $2 a bet', (b, st) => Math.min(b, 2)],
+    ['Quarter Kelly (this app)', b => b * Math.min(kel * 0.25, S.maxPct / 100)],
+    ['Half Kelly', b => b * kel * 0.5],
+    ['Full Kelly', b => b * kel],
+    ['Double Kelly (overbetting)', b => b * Math.min(1, kel * 2)],
+    ['Chase losses (martingale)', (b, st) => Math.min(b, (st.m + 2) * C / (1 - C))]
+  ];
+  const res = schemes.map(([name, fn]) => {
+    const ends = new Float64Array(P), mid = new Float64Array(N + 1); let half = 0, ruin = 0; const paths = [];
+    for (let k = 0; k < P; k++) {
+      let b = start, lowest = start; const st = { m: 0 }; const path = k < 400 ? [b] : null;
+      for (let i = 0; i < N; i++) {
+        const w = b < 1 ? 0 : fn(b, st); if (w >= 1) { if (Math.random() < p) { b += w * (1 - C) / C; st.m = 0; } else { b -= w; st.m += w; } }
+        lowest = Math.min(lowest, b); if (path && (i % 5 === 4 || i === N - 1)) path.push(b);
+      }
+      ends[k] = b; if (lowest <= start / 2) half++; if (b < 5) ruin++; if (path) paths.push(path);
+    }
+    const srt = Array.from(ends).sort((a, b) => a - b), q = f => srt[Math.floor(f * (P - 1))];
+    const L = paths[0].length, med = []; for (let j = 0; j < L; j++) { const col = paths.map(x => x[j]).sort((a, b) => a - b); med.push(col[Math.floor(col.length / 2)]); }
+    return { name, med: q(0.5), p10: q(0.1), p90: q(0.9), up: srt.filter(x => x > start).length / P, half: half / P, ruin: ruin / P, curve: med };
+  });
+  SIMR = { label, p, price, fee, believed, kel, truth: SIM.truth, N, res };
+}
+function viewBank() {
+  const S = SZ(), B = bankStats(), G = guard(), money_ = x => (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(2);
+  const pill = { ok: ['upc', 'Normal sizing'], half: ['hot', 'Stakes halved'], stop: ['dnc', 'Stopped'] }[G.lvl];
+  /* live sizing for every tested setup, at today's typical price, plus whatever is live now */
+  const live = MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(assess);
+  const rows = [['Near-certain side', 0.94], ['Breakout fade', 0.50], ['Momentum', 0.80]].map(([st, pr]) => { const A = live.find(a => a.act === 'BUY' && a.strat === st); return [st, A ? A.pay : pr, !!A]; });
+  const bestNow = live.map(a => bestSetup(a)).filter(x => x && !x.tested)[0]; if (bestNow) rows.push([bestNow.name, bestNow.pay, true]);
+  const sizeRows = rows.map(([st, pr, isLive]) => { const z = sizeFor(st, pr), E = z.E;
+    return `<tr><td>${esc(st)}${isLive ? ' <span class="hot small">live</span>' : ''}</td><td>${c(pr)}¢</td><td class="${E.e > 0 ? 'upc' : 'dnc'}">${E.e >= 0 ? '+' : '−'}${Math.abs(100 * E.e).toFixed(1)}¢</td><td class="small muted">${E.n ? `${E.n} live (${Math.round(100 * E.w)}%)` : E.tested ? '2-yr test' : 'none'}</td><td>${(100 * E.kelly).toFixed(1)}%</td><td><b>${stakeTxt(st, pr)}</b></td></tr>`; }).join('');
+  const logRows = BANK.log.slice().reverse().slice(0, 12).map(x => `<tr><td>${new Date(x.t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td class="${x.amt >= 0 ? 'upc' : 'dnc'}">${x.amt >= 0 ? '+' : '−'}$${Math.abs(x.amt).toFixed(2)}</td><td class="small muted">${esc(x.note || '')}</td></tr>`).join('');
+  const kfo = [[0.125, 'Eighth Kelly (safest)'], [0.25, 'Quarter Kelly (recommended)'], [0.5, 'Half Kelly (aggressive)']];
+  let sim = '';
+  if (SIMR) { const R = SIMR, W = 340, H = 150, all = R.res.flatMap(r => r.curve), hi = Math.max(110, ...all), lo = 0, colors = ['#94a3b8', '#34d399', '#7c9cff', '#fbbf24', '#fb923c', '#fb7185'];
+    const y = v => H - 8 - (H - 16) * (Math.min(v, hi) - lo) / (hi - lo), L = R.res[0].curve.length, x = j => 4 + (W - 8) * j / (L - 1);
+    const lines = R.res.map((r, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="${i === 1 ? 3 : 1.6}" points="${r.curve.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`).join('');
+    sim = `<svg viewBox="0 0 ${W} ${H}" class="simchart"><line x1="4" x2="${W - 4}" y1="${y(100)}" y2="${y(100)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/><text x="${W - 6}" y="${y(100) - 4}" text-anchor="end" fill="#94a3b8" font-size="10">start $100</text>${lines}</svg>
+    <div class="scroll"><table><tr><th>System</th><th>Typical end</th><th>Bad luck (10%)</th><th>Ended up</th><th>Ever −50%</th><th>Wiped out</th></tr>
+    ${R.res.map((r, i) => `<tr><td><i class="sw" style="background:${colors[i]}"></i>${esc(r.name)}</td><td class="${r.med >= 100 ? 'upc' : 'dnc'}">$${r.med.toFixed(0)}</td><td>$${r.p10.toFixed(0)}</td><td>${Math.round(100 * r.up)}%</td><td>${Math.round(100 * r.half)}%</td><td class="${r.ruin > 0.05 ? 'dnc' : ''}">${Math.round(100 * r.ruin)}%</td></tr>`).join('')}</table></div>
+    <p class="muted small">${R.N} bets, 2,000 simulated runs each, starting with $100. Real win chance used: ${(100 * R.p).toFixed(1)}% at ${c(R.price)}¢ + ${(100 * R.fee).toFixed(1)}¢ fee. ${R.truth === 'none' ? '<b>No-edge world:</b> the market is right, so every system loses the fee; the question is only how fast and how violently.' : `Edge after fees: ${(100 * R.believed).toFixed(1)}¢ a contract.`}</p>`; }
+  return head('Bankroll', 'Size every bet by its edge · stop before tilt') + `
+  <section class="panel bankhero"><div class="row"><div><div class="muted small">Bankroll</div><div class="bigbal mono">${money_(B.bal)}</div></div><span class="pillx ${pill[0]}">${pill[1]}</span></div>
+    <div class="kv" style="margin-top:10px"><div><span>Today</span><b class="${B.day >= 0 ? 'upc' : 'dnc'}">${B.day >= 0 ? '+' : '−'}$${Math.abs(B.day).toFixed(2)}</b></div><div><span>Daily stop at</span><b>−$${(S.dayStop / 100 * B.dayStart).toFixed(2)}</b></div><div><span>From peak</span><b class="${B.ddPct > 0 ? 'dnc' : ''}">${B.ddPct > 0 ? '−' + B.ddPct.toFixed(1) + '%' : 'at peak'}</b></div><div><span>Loss streak</span><b>${B.streak}</b></div></div>
+    <p class="why">${esc(G.why)}</p>
+    <div class="row gap wrap logrow"><input id="bk_amt" type="text" inputmode="decimal" placeholder="$ amount of a real bet result"><button id="bk_win" class="primary">I won</button><button id="bk_loss" class="danger">I lost</button></div>
+    <p class="muted small">Log each real result (profit if you won, what you paid if you lost). The limits and stakes below update instantly.</p></section>
+  <section class="panel"><h2>What to stake right now</h2><div class="scroll"><table><tr><th>Setup</th><th>Price</th><th>Edge / contract</th><th>Based on</th><th>Full Kelly</th><th>Your stake</th></tr>${sizeRows}</table></div>
+    <p class="muted small">Edge is after your ${CFG.feeCoef} fee tier. It starts from the 2-year test and shifts toward the 24/7 recorder's real results as they pile up (100 results = half weight). Untested "best setups" get <b>$0</b>: no system can size a bet with no edge.</p></section>
+  <section class="panel"><h2>The system</h2><ol class="rules">
+    <li><b>Size by edge, not by feeling.</b> Stake = bankroll × Kelly × <select id="sz_kf">${kfo.map(([v, n]) => `<option value="${v}" ${S.kf === v ? 'selected' : ''}>${n}</option>`).join('')}</select> Kelly is the bet size that grows money fastest when the edge is real; a fraction of it protects you when the edge is smaller than measured, which it usually is.</li>
+    <li><b>Never more than <input id="sz_max" class="inl" type="text" inputmode="decimal" value="${S.maxPct}">% on one bet</b>, however good it looks.</li>
+    <li><b>Daily stop: −<input id="sz_day" class="inl" type="text" inputmode="decimal" value="${S.dayStop}">%.</b> Hit it and the app shows $0 until midnight ET.</li>
+    <li><b>Down <input id="sz_dd" class="inl" type="text" inputmode="decimal" value="${S.dd}">% from your peak: stakes halve</b> until you recover. Kelly sizes on what you have now, so losses shrink bets automatically; this adds a second brake.</li>
+    <li><b><input id="sz_cool" class="inl" type="text" inputmode="numeric" value="${S.cool}"> losses in a row: 30-minute cool-off.</b> Not math, psychology: this is when people chase.</li>
+    <li><b>Never chase losses.</b> Betting bigger to win back what you lost (martingale) wins small most days, then one streak wipes you out. Run it in the simulator below.</li>
+    <li><b>No edge, no stake.</b> "Very low" setups are for watching and learning. If you play them anyway, $1.</li></ol>
+    <button id="sz_save" class="primary">Save rules</button></section>
+  <section class="panel"><h2>Simulator <span class="muted small">which system survives?</span></h2>
+    <div class="seg simseg">${Object.entries(SIMSET).map(([k, v]) => `<button data-simset="${k}" class="${SIM.set === k ? 'on' : ''}">${esc(v[2])}</button>`).join('')}</div>
+    <div class="seg two"><button data-simtruth="est" class="${SIM.truth === 'est' ? 'on' : ''}">If the edge is real</button><button data-simtruth="none" class="${SIM.truth === 'none' ? 'on' : ''}">If there's no edge</button></div>
+    ${sim || '<p class="muted">Running…</p>'}
+    <p class="muted small"><b>What it shows:</b> sizing decides how fast a real edge grows and how badly a fake one hurts. It cannot turn a losing bet into a winning one. With a real edge, quarter Kelly grows steadily with small drawdowns; full and double Kelly swing wildly; martingale is fine until one losing streak takes everything.</p></section>
+  <section class="panel"><h2>Bet log <span class="muted small">${BANK.log.length} entries</span></h2>${logRows ? `<div class="scroll"><table><tr><th>When</th><th>Result</th><th></th></tr>${logRows}</table></div>` : '<p class="muted">No real bets logged yet.</p>'}
+    <div class="row gap wrap"><input id="bk_set" type="text" inputmode="decimal" placeholder="Set balance $ (starts fresh)"><button id="bk_setb">Set balance</button><button id="bk_undo">Undo last</button></div></section>`;
+}
+
 /* ---------------- views ---------------- */
 /* ---------------- prediction: forecast cone + potential paths ---------------- */
 function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
@@ -711,7 +830,7 @@ function viewScan() {
   const hero = buys.length ? `<section class="hero">${buys.map(A => { const T = TIER[A.conf] || TIER.Low; return `<button class="herocard ${T.cls}" data-open="${A.id}">
       <div class="row"><span class="tag"><i class="dot ${A.coin}"></i>${NAME[A.coin]}<em>${KNAME[A.kind]}</em></span>${tierBadge(A.conf)}</div>
       <div class="row base"><span class="sig-word ${A.side === 'Up' ? 'up' : 'dn'}">BUY ${A.side.toUpperCase()}</span><span class="rt mono">${mm(A.left)}${ring(A.left, A.sp, 30)}</span></div>
-      <div class="row small"><span>Pay up to <b class="mono">${c(A.pay)}¢</b> · ${A.hold ? 'hold to the end' : `sell at ${c(A.tp)}¢`} · stake <b>$${stake(A)}</b></span></div>
+      <div class="row small"><span>Pay up to <b class="mono">${c(A.pay)}¢</b> · ${A.hold ? 'hold to the end' : `sell at ${c(A.tp)}¢`} · stake <b>${stakeTxt(A.strat, A.pay)}</b></span></div>
       <div class="small muted">${esc(A.strat)}</div></button>`; }).join('')}</section>` : '';
   const legend = `<div class="legend"><span><span class="tier t-hi">${meter('Medium')}Medium</span> tested setup</span><span><span class="tier t-lo">${meter('Low')}Low</span> small edge</span><span><span class="tier">${meter(null)}None</span> no trade</span></div>`;
   return head('Scanner', buys.length ? `<b class="hot">${buys.length} live signal${buys.length > 1 ? 's' : ''}</b> · ${As.length} markets` : `Watching ${As.length} markets · no tested setup live`, true) + hero + legend +
@@ -891,9 +1010,7 @@ function viewResults() {
 }
 function viewSettings() {
   return head('Settings') + `<section class="panel">
-  <label class="set">Bankroll ($)<input id="s_bank" type="number" inputmode="decimal" value="${CFG.bankroll}"></label>
-  <label class="set">Stake on Low-confidence calls (% of bankroll)<input id="s_low" type="number" inputmode="decimal" value="${CFG.lowPct}"></label>
-  <label class="set">Stake on Medium-confidence calls (% of bankroll)<input id="s_med" type="number" inputmode="decimal" value="${CFG.medPct}"></label>
+  <p class="small muted">Bankroll and bet sizing live in the <button class="linkb" data-view="bank">Bankroll tab</button>.</p>
   <label class="set">Your Polymarket US fee tier<select id="s_fee">${[[0.11, 'App · under $10k/mo (0.11)'], [0.10, 'App · $10k–50k (0.10)'], [0.09, 'App · $50k–250k (0.09)'], [0.0695, 'App · $250k+ or new account (0.0695)'], [0.02085, 'API bot with rebate (≈0.021)']].map(([v, n]) => `<option value="${v}" ${Math.abs(CFG.feeCoef - v) < 1e-6 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <fieldset class="set"><legend>Coins to scan</legend>${COINS.map(k => `<label class="chk"><input type="checkbox" data-coin="${k}" ${CFG.coins.includes(k) ? 'checked' : ''}> ${NAME[k]}</label>`).join('')}</fieldset>
   <label class="chk"><input id="s_sound" type="checkbox" ${CFG.sound ? 'checked' : ''}> Beep when a new trade call appears</label>
@@ -917,9 +1034,11 @@ function render() {
   if (DEMO && !flash) { const A = assess('btc-1h'); if (A.act === 'BUY') flash = { text: 'BTC 1h · BUY UP ≤ 94¢', sub: 'Near-certain side · Medium confidence (demo)', tier: 't-hi', side: 'Up', until: nowS() + 30, id: 'btc-1h' }; }
   try { logPredictions(); } catch (e) {}
   if (VIEW === 'settings' && shown === 'settings') return;
+  if (VIEW === 'bank' && !SIMR) runSim();
+  if (VIEW === 'bank' && shown === 'bank' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
   const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
-  const body = { scan: viewScan, market: viewMarket, plan: viewPlan, predict: viewPredict, signals: viewSignals, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
+  const body = { scan: viewScan, market: viewMarket, plan: viewPlan, predict: viewPredict, signals: viewSignals, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings, bank: viewBank }[VIEW]();
   const fl = flash && nowS() < flash.until ? `<button class="toast ${flash.tier}" data-open="${flash.id}"><span class="ti ${flash.side === 'Up' ? 'up' : 'dn'}">${flash.side === 'Up' ? '▲' : '▼'}</span><span><b>${esc(flash.text)}</b><small>${esc(flash.sub)}</small></span><em>View</em></button>` : '';
   const y = window.scrollY; app.innerHTML = `<main>${fl}${body}</main>` + nav(); window.scrollTo(0, y);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
@@ -961,9 +1080,20 @@ function wire() {
   const bi = document.getElementById('bk_import'); if (bi) bi.onclick = () => { const t = document.getElementById('bk_text').value.trim(); if (!t) { bi.textContent = 'Paste a backup first'; return; }
     try { const d = JSON.parse(t); const merge = (cur, add) => { const k = new Set(cur.map(x => x.key)); return cur.concat((add || []).filter(x => !k.has(x.key))); };
       BOOK = merge(BOOK, d.book); saveBook(); CLOSEP = merge(CLOSEP, d.closep); ls.set('desk_closep', CLOSEP); PRED = merge(PRED, d.pred); ls.set('desk_pred', PRED); bi.textContent = 'Imported ✓'; setTimeout(render, 500); } catch (e) { bi.textContent = 'That backup could not be read'; } };
+  const bnum = id => { const el = document.getElementById(id); const v = el ? parseFloat(String(el.value).replace(/[$,\s]/g, '')) : NaN; return isFinite(v) ? v : NaN; };
+  const addLog = sign => () => { const v = bnum('bk_amt'); if (!(v > 0)) { const el = document.getElementById('bk_amt'); el && el.classList.add('bad'); return; } BANK.log.push({ t: Math.round(Date.now() / 1000), amt: sign * v, note: sign > 0 ? 'win' : 'loss' }); saveBank(); shown = null; render(); };
+  const bw = document.getElementById('bk_win'); if (bw) bw.onclick = addLog(1);
+  const bl = document.getElementById('bk_loss'); if (bl) bl.onclick = addLog(-1);
+  const bs = document.getElementById('bk_setb'); if (bs) bs.onclick = () => { const v = bnum('bk_set'); if (!(v >= 0)) return; if (BANK.log.length && !confirm('Start fresh from $' + v + '? Your bet log is cleared (export a backup first if you want it).')) return; BANK = { base: v, t: Math.round(Date.now() / 1000), log: [] }; saveBank(); SIMR = null; shown = null; render(); };
+  const bu = document.getElementById('bk_undo'); if (bu) bu.onclick = () => { if (BANK.log.length) { BANK.log.pop(); saveBank(); shown = null; render(); } };
+  const zs = document.getElementById('sz_save'); if (zs) zs.onclick = () => { const cur = SZ(), pick = (id, d, lo, hi) => { const v = bnum(id); return v >= lo && v <= hi ? v : d; };
+    CFG.sz = { kf: +document.getElementById('sz_kf').value || 0.25, maxPct: pick('sz_max', cur.maxPct, 0.5, 25), dayStop: pick('sz_day', cur.dayStop, 1, 100), dd: pick('sz_dd', cur.dd, 5, 90), cool: Math.round(pick('sz_cool', cur.cool, 1, 20)) };
+    saveCfg(); SIMR = null; zs.textContent = 'Saved ✓'; document.activeElement && document.activeElement.blur(); setTimeout(() => { shown = null; render(); }, 500); };
+  app.querySelectorAll('[data-simset]').forEach(b => b.onclick = () => { SIM.set = b.dataset.simset; ls.set('desk_sim', SIM); SIMR = null; render(); });
+  app.querySelectorAll('[data-simtruth]').forEach(b => b.onclick = () => { SIM.truth = b.dataset.simtruth; ls.set('desk_sim', SIM); SIMR = null; render(); });
   const sv = document.getElementById('s_save'); if (sv) sv.onclick = () => {
     const num = (id, d) => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v >= 0 ? v : d; };
-    CFG.bankroll = num('s_bank', CFG.bankroll); CFG.feeCoef = +document.getElementById('s_fee').value || 0.11; CFG.lowPct = num('s_low', CFG.lowPct); CFG.medPct = num('s_med', CFG.medPct);
+    CFG.feeCoef = +document.getElementById('s_fee').value || 0.11;
     CFG.sound = document.getElementById('s_sound').checked; CFG.coins = COINS.filter(k => app.querySelector(`[data-coin="${k}"]`).checked); if (!CFG.coins.length) CFG.coins = ['btc'];
     saveCfg(); unlockAudio(); beep(); sv.textContent = 'Saved ✓'; shown = null; setTimeout(render, 700); };
   const nb = document.getElementById('s_notif'); if (nb) nb.onclick = async () => { unlockAudio();

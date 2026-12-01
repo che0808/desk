@@ -149,12 +149,12 @@ a.ext{color:var(--acc);font-weight:650;text-decoration:none}
 .ti{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:15px} .ti.up{background:rgba(52,211,153,.15);color:var(--up)} .ti.dn{background:rgba(251,113,133,.15);color:var(--dn)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:rgba(8,11,16,.84);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-top:1px solid var(--line)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(8,1fr);gap:1px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:rgba(8,11,16,.84);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-top:1px solid var(--line)}
 .tabbar button{background:none;border:0;min-height:50px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:10px;font-weight:650;border-radius:12px;position:relative}
 .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--ink)} .tabbar button.on svg{stroke:var(--acc);filter:drop-shadow(0 0 6px rgba(124,156,255,.6))}
 .tabbar button.on::after{content:"";position:absolute;top:-8px;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
-@media (min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:760px;bottom:14px;border:1px solid var(--line);border-radius:22px;padding:6px}.tabbar button.on::after{display:none}}
+@media (min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:840px;bottom:14px;border:1px solid var(--line);border-radius:22px;padding:6px}.tabbar button.on::after{display:none}}
 /* knowledge + results */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:0}
 .stats div{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--mute);font-size:13px}
@@ -213,6 +213,17 @@ fieldset.set{border:1px solid var(--line);border-radius:14px;padding:8px 12px} l
 .sgi.ext{border-color:rgba(251,191,36,.45);background:linear-gradient(160deg,rgba(251,191,36,.07),transparent 60%),var(--panel)}
 .sgi .row{margin:2px 0}.sgbar{height:5px;border-radius:9px;background:rgba(251,113,133,.5);overflow:hidden;margin:8px 0 4px}.sgbar span{display:block;height:100%;background:#34d399}
 .tiny{font-size:11px}
+/* bankroll */
+.bigbal{font-size:34px;font-weight:750;letter-spacing:-.02em}
+.pillx{font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px;border:1px solid currentColor;background:rgba(255,255,255,.03)}
+.logrow input,#bk_set{flex:1;min-width:150px}
+.rules{padding-left:20px;margin:6px 0 12px}.rules li{margin:0 0 10px;line-height:1.5}
+.rules select{margin:4px 0;max-width:100%}
+input.inl{width:3.4em;padding:3px 6px;min-height:0;text-align:center;display:inline-block}
+.simseg{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.simseg button{font-size:12px;padding:0 6px}
+.simchart{width:100%;height:auto;display:block;margin:8px 0;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px}
+i.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.linkb{background:none;border:0;padding:0;min-height:0;color:var(--acc);font:inherit;text-decoration:underline}
 /* track record */
 .cloud{border-color:rgba(34,211,238,.35);background:linear-gradient(160deg,rgba(34,211,238,.07),transparent 50%),var(--panel)} .sectit{margin:18px 2px 4px}
 .stats.tr4 span{font-size:24px} .stats.tr4 b{color:var(--ink)}
@@ -231,4 +242,4 @@ textarea{width:100%;margin-top:10px;font:13px var(--mono);color:var(--ink);backg
 button.wide{width:100%;margin:4px 0 12px}
 .ans{margin-top:4px;padding:14px;border-radius:16px;background:rgba(124,156,255,.06);border:1px solid rgba(124,156,255,.25)} .pv2{font-size:26px;font-weight:650;margin:4px 0}
 </style>
-</head><body><div id="app"></div><script src="params.js?v=1796154309"></script><script src="app.js?v=1796154309"></script></body></html>
+</head><body><div id="app"></div><script src="params.js?v=1796168927"></script><script src="app.js?v=1796168927"></script></body></html>

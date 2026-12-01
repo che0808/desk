@@ -194,12 +194,30 @@ function record(A) {
   BOOK.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, side: A.side, price: +Math.min(0.99, A.pay).toFixed(3), strat: A.strat, conf: A.conf, stake: stake(A), t: Math.round(nowS()), res: null });
   saveBook(); return true;
 }
+function recordBest(A, B) {
+  const key = `${A.id}-${A.st}-best`; if (BOOK.some(b => b.key === key)) return;
+  BOOK.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, side: B.side, price: +Math.min(0.99, B.pay).toFixed(3), strat: B.name, conf: 'Very low', best: true, stake: stake({ conf: 'Low' }), t: Math.round(nowS()), res: null });
+  saveBook();
+}
+let CLOSEP = ls.get('desk_closep', []);
+function recordClose(A) {
+  const key = `${A.id}-${A.st}`; if (CLOSEP.some(x => x.key === key)) return;
+  const pr = predictionFor(A.coin, Math.max(1, Math.round(A.left / 60)));
+  CLOSEP.push({ key, id: A.id, slug: A.slug, st: A.st, end: A.st + A.sp, t: Math.round(nowS()), pUp: +(A.best ?? A.up).toFixed(3), mkt: +A.up.toFixed(3), mine: A.mine != null ? +A.mine.toFixed(3) : null, px: A.px, tgt: A.T.v, mid: pr ? pr.mid : A.px, lo80: pr ? pr.lo80 : null, hi80: pr ? pr.hi80 : null, res: null });
+  if (CLOSEP.length > 4000) CLOSEP = CLOSEP.slice(-3500); ls.set('desk_closep', CLOSEP);
+}
 async function settle() {
   const now = nowS();
   for (const b of BOOK) {
     if (b.res || now < b.end + 60 || !b.slug) continue;
     try { const r = await j(`${GW}/v1/markets/${b.slug}/settlement`); if (r.settlement == null) continue; const upP = +r.settlement;
       if (upP > 0.98 || upP < 0.02) { b.res = (b.side === 'Up') === (upP > 0.5) ? 'win' : 'loss'; b.pnlC = (b.res === 'win' ? 1 - b.price : -b.price) - pmFee(b.price); saveBook(); }
+    } catch (e) {}
+  }
+  for (const x of CLOSEP) {
+    if (x.res || now < x.end + 60 || !x.slug) continue;
+    try { const r = await j(`${GW}/v1/markets/${x.slug}/settlement`); if (r.settlement == null) continue; const upP = +r.settlement;
+      if (upP > 0.98 || upP < 0.02) { const up = upP > 0.5; x.res = { up, correct: (x.pUp >= 0.5) === up, brier: (x.pUp - (up ? 1 : 0)) ** 2, mktBrier: (x.mkt - (up ? 1 : 0)) ** 2 }; ls.set('desk_closep', CLOSEP); }
     } catch (e) {}
   }
 }
@@ -735,20 +753,44 @@ function viewLearn() {
 function viewResults() {
   const done = BOOK.filter(b => b.res);
   const sum = arr => { const n = arr.length, w = arr.filter(b => b.res === 'win').length, cents = arr.reduce((s, b) => s + b.pnlC, 0), dollars = arr.reduce((s, b) => s + b.pnlC * b.stake / b.price, 0); return { n, wr: n ? w / n : 0, avg: n ? cents / n : 0, dollars }; };
-  const all = sum(done), by = {}; for (const b of done) (by[b.strat] = by[b.strat] || []).push(b);
   const pm = (x, f = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * f).toFixed(f === 100 ? 1 : 2);
-  const curve = (() => { const pts = done.slice().sort((a, b) => a.end - b.end); if (pts.length < 2) return '<div class="chart empty">The equity curve appears after two settled calls.</div>';
+  const tested = done.filter(b => !b.best), weak = done.filter(b => b.best), T_ = sum(tested), W_ = sum(weak);
+  const cp = CLOSEP.filter(x => x.res), cpN = cp.length, cpAcc = cpN ? cp.filter(x => x.res.correct).length / cpN : 0, brier = cpN ? cp.reduce((s, x) => s + x.res.brier, 0) / cpN : 0, mBrier = cpN ? cp.reduce((s, x) => s + x.res.mktBrier, 0) / cpN : 0;
+  const hp = PRED.filter(p => p.res && !p.res.miss), hpIn80 = hp.length ? hp.filter(p => p.res.in80).length / hp.length : 0;
+  const curveOf = arr => { const pts = arr.slice().sort((a, b) => a.end - b.end); if (pts.length < 2) return '<div class="chart empty">The equity curve appears after two settled calls.</div>';
     let acc = 0; const ys = [0, ...pts.map(b => (acc += b.pnlC * b.stake / b.price))], W = 360, H = 150, lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), sp_ = hi - lo || 1;
     const X = i => 6 + (W - 12) * i / (ys.length - 1), Y = v => 8 + (H - 16) * (1 - (v - lo) / sp_), d = ys.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), col = acc >= 0 ? '#34d399' : '#fb7185';
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="tgt"/><path d="${d}L${X(ys.length - 1)} ${Y(lo)}L${X(0)} ${Y(lo)}Z" fill="url(#eq)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; })();
-  const wr = all.n ? all.wr : 0, R = 30, Cc = 2 * Math.PI * R;
-  return head('Results', 'Every trade call is paper-traded at the price shown and settled from Polymarket US') +
-  `<section class="panel resulthead"><svg viewBox="0 0 72 72" class="winring"><circle cx="36" cy="36" r="${R}" class="rb"/><circle cx="36" cy="36" r="${R}" class="rf" stroke-dasharray="${(Cc * wr).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="40" text-anchor="middle">${all.n ? Math.round(wr * 100) + '%' : '—'}</text></svg><div><b>Win rate</b><p class="muted small">${all.n} settled call${all.n === 1 ? '' : 's'} · ${BOOK.length - done.length} open</p></div></section>
-  <section class="panel"><h2>Equity curve <span class="muted small">(at your stakes)</span></h2>${curve}</section>` +
-  `<div class="stats"><div><span class="mono">${all.n}</span>settled</div><div><span class="mono">${all.n ? Math.round(all.wr * 100) + '%' : '—'}</span>won</div><div><span class="mono ${all.avg >= 0 ? 'upc' : 'dnc'}">${all.n ? pm(all.avg, 100) + '¢' : '—'}</span>per contract</div><div><span class="mono ${all.dollars >= 0 ? 'upc' : 'dnc'}">${all.n ? (all.dollars >= 0 ? '+$' : '−$') + Math.abs(all.dollars).toFixed(2) : '—'}</span>at your stakes</div></div>
-  ${Object.keys(by).length ? `<section class="panel"><h2>By setup</h2><div class="scroll"><table><tr><th>Setup</th><th>Calls</th><th>Won</th><th>¢/contract</th><th>$</th></tr>${Object.entries(by).map(([k, v]) => { const s = sum(v); return `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${Math.round(s.wr * 100)}%</td><td class="${s.avg >= 0 ? 'upc' : 'dnc'}">${pm(s.avg, 100)}</td><td class="${s.dollars >= 0 ? 'upc' : 'dnc'}">${pm(s.dollars)}</td></tr>`; }).join('')}</table></div></section>` : ''}
-  <section class="panel"><h2>Calls</h2>${BOOK.length ? `<div class="scroll"><table><tr><th>When</th><th>Market</th><th>Call</th><th>Paid</th><th>Result</th></tr>${BOOK.slice().reverse().slice(0, 150).map(b => `<tr><td>${new Date(b.t * 1000).toLocaleString('en-US', { timeZone: ET, month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${NAME[split(b.id).coin]} ${split(b.id).kind}</td><td>${b.side} · ${esc(b.strat)}</td><td>${c(b.price)}¢</td><td>${b.res ? `<span class="${b.res === 'win' ? 'upc' : 'dnc'}">${b.res === 'win' ? 'Won' : 'Lost'} ${pm(b.pnlC, 100)}¢</span>` : nowS() < b.end ? 'Live' : 'Settling…'}</td></tr>`).join('')}</table></div>` : '<p class="muted">No calls yet. Keep the app open and it records every trade call it makes.</p>'}
-  <div class="row gap wrap" style="margin-top:12px"><button id="exportcsv">Copy as CSV</button><button id="clearbook" class="danger">Clear</button></div></section>`;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="tgt"/><path d="${d}L${X(ys.length - 1)} ${Y(lo)}L${X(0)} ${Y(lo)}Z" fill="url(#eq)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; };
+  const card = (title, big, sub, cls = '') => `<div><span class="mono ${cls}">${big}</span><b class="small">${title}</b><br>${sub}</div>`;
+  const tierRows = ['Medium', 'Low', 'Very low'].map(t => { const a = done.filter(b => (b.conf || 'Low') === t), s_ = sum(a); return a.length ? `<tr><td>${tierBadge(t)}</td><td>${s_.n}</td><td>${Math.round(100 * s_.wr)}%</td><td class="${s_.avg >= 0 ? 'upc' : 'dnc'}">${pm(s_.avg, 100)}¢</td><td class="${s_.dollars >= 0 ? 'upc' : 'dnc'}">${pm(s_.dollars)}</td></tr>` : `<tr><td>${tierBadge(t)}</td><td colspan="4" class="muted">no settled calls yet</td></tr>`; }).join('');
+  const by = {}; for (const b of done) (by[b.strat] = by[b.strat] || []).push(b);
+  const setupRows = Object.entries(by).map(([k, v]) => { const s_ = sum(v); return `<tr><td>${esc(k)}</td><td>${s_.n}</td><td>${Math.round(100 * s_.wr)}%</td><td class="${s_.avg >= 0 ? 'upc' : 'dnc'}">${pm(s_.avg, 100)}¢</td><td class="${s_.dollars >= 0 ? 'upc' : 'dnc'}">${pm(s_.dollars)}</td></tr>`; }).join('');
+  const buckets = [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.01]].map(([lo, hi]) => { const a = cp.filter(x => { const q = Math.max(x.pUp, 1 - x.pUp); return q >= lo && q < hi; }); if (!a.length) return ''; const pred = a.reduce((s, x) => s + Math.max(x.pUp, 1 - x.pUp), 0) / a.length, hit = a.filter(x => x.res.correct).length / a.length;
+    return `<tr><td>${Math.round(100 * lo)}–${Math.min(100, Math.round(100 * hi))}%</td><td>${a.length}</td><td>${Math.round(100 * pred)}%</td><td class="${Math.abs(hit - pred) < 0.08 ? 'upc' : ''}">${Math.round(100 * hit)}%</td></tr>`; }).join('');
+  const hzRows = HZ.map(([m, n]) => { const a = hp.filter(p => p.H === m && !p.custom); if (!a.length) return `<tr><td>${n}</td><td colspan="4" class="muted">no results yet</td></tr>`; const r_ = f => Math.round(100 * a.filter(f).length / a.length) + '%'; return `<tr><td>${n}</td><td>${a.length}</td><td>${r_(p => p.res.dir)}</td><td>${r_(p => p.res.in50)}</td><td>${r_(p => p.res.in80)}</td></tr>`; }).join('');
+  const cust = hp.filter(p => p.custom), custLvl = cust.filter(p => p.level), custAcc = custLvl.length ? custLvl.filter(p => p.res.lvl).length / custLvl.length : null;
+  const recent = BOOK.slice().reverse().slice(0, 120).map(b => `<tr><td>${new Date(b.t * 1000).toLocaleString('en-US', { timeZone: ET, month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${NAME[split(b.id).coin]} ${split(b.id).kind}</td><td>${b.side} · ${esc(b.strat)}</td><td>${tierBadge(b.conf || 'Low')}</td><td>${c(b.price)}¢</td><td>${b.res ? `<span class="${b.res === 'win' ? 'upc' : 'dnc'}">${b.res === 'win' ? 'Won' : 'Lost'} ${pm(b.pnlC, 100)}¢</span>` : nowS() < b.end ? 'Live' : 'Settling…'}</td></tr>`).join('');
+  return head('Track record', 'Every call and prediction, recorded and scored against Polymarket US results') +
+  `<div class="stats tr4">
+    ${card('Tested calls', T_.n ? pm(T_.avg, 100) + '¢' : '—', `${T_.n} settled · ${T_.n ? Math.round(100 * T_.wr) + '% won' : 'none yet'}`, T_.avg >= 0 ? 'upc' : 'dnc')}
+    ${card('Very-low ideas', W_.n ? pm(W_.avg, 100) + '¢' : '—', `${W_.n} settled · ${W_.n ? Math.round(100 * W_.wr) + '% won' : 'none yet'}`, W_.avg >= 0 ? 'upc' : 'dnc')}
+    ${card('Close predictions', cpN ? Math.round(100 * cpAcc) + '%' : '—', `${cpN} scored · right side`)}
+    ${card('Price ranges', hp.length ? Math.round(100 * hpIn80) + '%' : '—', `${hp.length} scored · inside 80% range (aim: 80%)`)}
+  </div>
+  <section class="panel"><h2>Equity curve <span class="muted small">tested calls, at your stakes</span></h2>${curveOf(tested)}${weak.length > 1 ? `<h2 style="margin-top:14px">Very-low ideas <span class="muted small">same stakes, for comparison</span></h2>${curveOf(weak)}` : ''}</section>
+  <section class="panel"><h2>Trade calls by confidence</h2><div class="scroll"><table><tr><th>Confidence</th><th>Calls</th><th>Won</th><th>Per contract</th><th>$</th></tr>${tierRows}</table></div>
+    <p class="muted small">If the labels mean anything, Medium should beat Low, and Low should beat Very low. "Per contract" is after your fee.</p></section>
+  ${setupRows ? `<section class="panel"><h2>By setup</h2><div class="scroll"><table><tr><th>Setup</th><th>Calls</th><th>Won</th><th>Per contract</th><th>$</th></tr>${setupRows}</table></div></section>` : ''}
+  <section class="panel"><h2>Close predictions <span class="muted small">made halfway through each window</span></h2>
+    <div class="kv"><div><span>Scored</span><b>${cpN}</b></div><div><span>Called the winner</span><b>${cpN ? Math.round(100 * cpAcc) + '%' : '—'}</b></div><div><span>Score (Brier, lower is better)</span><b>${cpN ? brier.toFixed(3) : '—'}</b></div><div><span>Market alone / coin flip</span><b>${cpN ? mBrier.toFixed(3) : '—'} / 0.250</b></div></div>
+    ${buckets ? `<div class="scroll" style="margin-top:10px"><table><tr><th>Confidence</th><th>Calls</th><th>Predicted</th><th>Actually right</th></tr>${buckets}</table></div>` : ''}
+    <p class="muted small">Well calibrated means "70%" calls are right about 70% of the time. Beating 0.250 means better than a coin flip; matching the market's score is the realistic goal.</p></section>
+  <section class="panel"><h2>Price predictions <span class="muted small">all coins</span></h2><div class="scroll"><table><tr><th>Horizon</th><th>Scored</th><th>Direction</th><th>In 50%</th><th>In 80%</th></tr>${hzRows}</table></div>
+    <p class="muted small">Your own questions: ${cust.length} scored${custAcc != null ? ` · above/below calls right ${Math.round(100 * custAcc)}%` : ''}.</p></section>
+  <section class="panel"><h2>All calls</h2>${BOOK.length ? `<div class="scroll"><table><tr><th>When</th><th>Market</th><th>Call</th><th>Confidence</th><th>Paid</th><th>Result</th></tr>${recent}</table></div>` : '<p class="muted">No calls yet. Keep the app open and it records every call and prediction.</p>'}</section>
+  <section class="panel"><h2>Backup</h2><p class="muted small">Everything is saved on this device. Export a backup now and then so a cleared browser or a new phone doesn't lose your history.</p>
+    <div class="row gap wrap"><button id="bk_export" class="primary">Export backup</button><button id="bk_import">Import backup</button><button id="exportcsv">Copy calls as CSV</button><button id="clearbook" class="danger">Clear all</button></div>
+    <textarea id="bk_text" placeholder="Paste a backup here, then tap Import backup" rows="3"></textarea></section>`;
 }
 function viewSettings() {
   return head('Settings') + `<section class="panel">
@@ -770,7 +812,11 @@ function viewSettings() {
 }
 function render() {
   for (const coin of COINS) { const px = price(coin), S = SC[coin]; if (px && (!S.samp.length || nowS() - S.samp[S.samp.length - 1][0] >= 1)) { S.samp.push([nowS(), px]); if (S.samp.length > 4000) S.samp = S.samp.slice(-3000); } }
-  for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && !DEMO && record(A)) notify(A); }
+  for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && !DEMO && record(A)) notify(A);
+    if (!DEMO && A.T && A.T.exact && A.up != null && A.px) {
+      if (A.act !== 'BUY' && A.left <= A.sp - 60 && A.left > 90) { const B = bestSetup(A); if (B && !B.tested) recordBest(A, B); }
+      if (A.left <= A.sp / 2 && A.left > 30) recordClose(A);
+    } }
   if (DEMO && !flash) { const A = assess('btc-1h'); if (A.act === 'BUY') flash = { text: 'BTC 1h · BUY UP ≤ 94¢', sub: 'Near-certain side · Medium confidence (demo)', tier: 't-hi', side: 'Up', until: nowS() + 30, id: 'btc-1h' }; }
   try { logPredictions(); } catch (e) {}
   if (VIEW === 'settings' && shown === 'settings') return;
@@ -809,9 +855,15 @@ function wire() {
   if (set) { const goT = () => { const v = parseFloat(String(inp.value).replace(/[$,\s]/g, '')); if (!(v > 0)) { inp.classList.add('bad'); return; } setManualTarget(SEL, v); inp.value = ''; inp.blur(); render(); };
     set.onclick = goT; inp.onkeydown = e => { if (e.key === 'Enter') goT(); }; }
   const det = app.querySelector('details.facts'); if (det) det.ontoggle = () => ls.set('desk_facts', det.open);
-  const ex = document.getElementById('exportcsv'); if (ex) ex.onclick = () => { const csv = ['time,market,side,setup,price,stake,result,pnl_cents'].concat(BOOK.map(b => [new Date(b.t * 1000).toISOString(), b.id, b.side, b.strat, b.price, b.stake, b.res || '', b.pnlC == null ? '' : (b.pnlC * 100).toFixed(1)].join(','))).join('\n');
+  const ex = document.getElementById('exportcsv'); if (ex) ex.onclick = () => { const csv = ['time,market,side,setup,confidence,price,stake,result,pnl_cents'].concat(BOOK.map(b => [new Date(b.t * 1000).toISOString(), b.id, b.side, b.strat, b.conf || '', b.price, b.stake, b.res || '', b.pnlC == null ? '' : (b.pnlC * 100).toFixed(1)].join(','))).join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(() => { ex.textContent = 'Copied ✓'; }, () => prompt('Copy:', csv)); };
-  const cl = document.getElementById('clearbook'); if (cl) cl.onclick = () => { if (confirm('Clear all recorded calls?')) { BOOK = []; saveBook(); render(); } };
+  const cl = document.getElementById('clearbook'); if (cl) cl.onclick = () => { if (confirm('Clear ALL recorded calls and predictions? Export a backup first if you want to keep them.')) { BOOK = []; saveBook(); CLOSEP = []; ls.set('desk_closep', CLOSEP); PRED = []; ls.set('desk_pred', PRED); render(); } };
+  const be = document.getElementById('bk_export'); if (be) be.onclick = () => { const data = JSON.stringify({ app: 'updown-desk', v: 1, at: new Date().toISOString(), book: BOOK, closep: CLOSEP, pred: PRED });
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `desk-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); be.textContent = 'Saved ✓'; }
+    catch (e) { (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(() => { be.textContent = 'Copied ✓'; }, () => prompt('Copy your backup:', data)); } };
+  const bi = document.getElementById('bk_import'); if (bi) bi.onclick = () => { const t = document.getElementById('bk_text').value.trim(); if (!t) { bi.textContent = 'Paste a backup first'; return; }
+    try { const d = JSON.parse(t); const merge = (cur, add) => { const k = new Set(cur.map(x => x.key)); return cur.concat((add || []).filter(x => !k.has(x.key))); };
+      BOOK = merge(BOOK, d.book); saveBook(); CLOSEP = merge(CLOSEP, d.closep); ls.set('desk_closep', CLOSEP); PRED = merge(PRED, d.pred); ls.set('desk_pred', PRED); bi.textContent = 'Imported ✓'; setTimeout(render, 500); } catch (e) { bi.textContent = 'That backup could not be read'; } };
   const sv = document.getElementById('s_save'); if (sv) sv.onclick = () => {
     const num = (id, d) => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) && v >= 0 ? v : d; };
     CFG.bankroll = num('s_bank', CFG.bankroll); CFG.feeCoef = +document.getElementById('s_fee').value || 0.11; CFG.lowPct = num('s_low', CFG.lowPct); CFG.medPct = num('s_med', CFG.medPct);

@@ -1,0 +1,39 @@
+# Up/Down Desk logger: records and scores the app's calls and predictions every 5 minutes.
+# Writes results to the `data` branch (the website reads them from there). Public market data only, no keys.
+name: logger
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: logger
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Get the data branch
+        env:
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git clone --depth 1 --branch data "https://x-access-token:${TOKEN}@github.com/${REPO}.git" datadir; then
+            echo "data branch found"
+          else
+            mkdir datadir && cd datadir && git init -q -b data && git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          fi
+      - name: Record and score
+        run: node logger/log.js datadir
+      - name: Save results
+        run: |
+          cd datadir
+          git add -A
+          git -c user.name="desk-logger" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "log $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing new"; exit 0; }
+          for i in 1 2 3; do git push -q origin data && break; sleep 5; git pull -q --rebase origin data || true; done

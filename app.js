@@ -17,8 +17,10 @@ const pmFee = p => CFG.feeCoef * p * (1 - p);   /* Polymarket US taker fee per c
 const saveCfg = () => ls.set('desk_cfg', CFG);
 let VIEW = ls.get('desk_view', 'scan'), SEL = ls.get('desk_sel', 'btc-15m'), KCOIN = ls.get('desk_kcoin', 'btc');
 if (!MARKETS.includes(SEL)) SEL = 'btc-15m';
-if (!['scan', 'market', 'predict', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
+if (!['scan', 'market', 'plan', 'predict', 'arb', 'learn', 'results', 'settings'].includes(VIEW)) VIEW = 'scan';
 let PCOIN = ls.get('desk_pcoin', 'btc'), PH = ls.get('desk_ph', 60);
+const ASK = Object.assign({ min: 60, level: '' }, ls.get('desk_ask', {}));
+const PLAN = Object.assign({ sel: 'btc-15m', mode: 'suggested', side: 'Up', entry: '', tp: '', sl: '', stake: '' }, ls.get('desk_plan', {}));
 const ARB = Object.assign({ coin: 'btc', ku: '', kd: '', pu: '', pd: '', budget: 100 }, ls.get('desk_arb', {}));
 
 /* ---------------- helpers ---------------- */
@@ -280,11 +282,12 @@ const ICONS = {
   learn: '<path d="M4 6l8-3 8 3-8 3zM7 8v5c0 1.5 2.2 3 5 3s5-1.5 5-3V8M20 6v6"/>',
   arb: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   predict: '<path d="M3 18c4-1 6-6 9-6s4 3 9-1"/><path d="M14 6h6v6" opacity=".55"/>',
+  plan: '<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 2 5-6"/><path d="M15 7h4v4" opacity=".6"/>',
   results: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 function nav() {
-  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['predict', 'Predict'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results']];
+  const tabs = [['scan', 'Scanner'], ['market', 'Market'], ['plan', 'Plan'], ['predict', 'Predict'], ['arb', 'Arb'], ['learn', 'Learn'], ['results', 'Results']];
   return `<nav class="tabbar">${tabs.map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}" aria-label="${n}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${n}</span></button>`).join('')}</nav>`;
 }
 function head(title, sub, ticker) {
@@ -384,9 +387,86 @@ function scorePredictions() {
     const S = SC[p.k], arr = p.H <= 240 ? S.cs : S.c5, step = p.H <= 240 ? 60 : 300; let best = null;
     for (const x of arr) { const t = x[0] + step; if (t <= p.at && (!best || t > best[0])) best = [t, x[4]]; }
     if (!best || p.at - best[0] > 2 * step) { if (now > p.at + 86400) { p.res = { miss: true }; changed = true; } continue; }
-    const a = best[1]; p.res = { actual: a, dir: (a >= p.px) === (p.pUp >= 0.5), in50: a >= p.lo50 && a <= p.hi50, in80: a >= p.lo80 && a <= p.hi80 }; changed = true;
+    const a = best[1]; p.res = { actual: a, dir: (a >= p.px) === (p.pUp >= 0.5), in50: a >= p.lo50 && a <= p.hi50, in80: a >= p.lo80 && a <= p.hi80 };
+    if (p.level) p.res.lvl = (a >= p.level) === (p.pAbove >= 0.5); changed = true;
   }
   if (changed) ls.set('desk_pred', PRED);
+}
+
+
+/* ---------------- plan: entry / exit levels on the chart ---------------- */
+function planChart(A, lines, zones) {
+  const W = 360, H = 230, t0 = A.st, t1 = A.st + A.sp, pts = series(A.coin, t0); if (pts.length < 2) return '<div class="chart empty">Chart loads in a few seconds…</div>';
+  const tv = A.T ? A.T.v : null; let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  for (const v of [tv, ...lines.map(l => l.v)]) if (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const m = (hi - lo) * 0.08 + hi * 0.00005; lo -= m; hi += m;
+  const X = t => W * (t - t0) / (t1 - t0), Y = v => 6 + (H - 22) * (1 - (v - lo) / (hi - lo));
+  const step = Math.max(1, Math.floor(pts.length / 260)); let d = '';
+  pts.forEach((p, i) => { if (i % step && i !== pts.length - 1) return; d += (d ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); });
+  const last = pts[pts.length - 1], col = tv == null ? '#cbd5e1' : last[1] >= tv ? '#34d399' : '#fb7185', xN = X(Math.min(nowS(), t1));
+  return `<svg class="chart plan" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    ${zones.map(z => `<rect x="${X(z.a).toFixed(1)}" y="0" width="${Math.max(0, X(z.b) - X(z.a)).toFixed(1)}" height="${H - 16}" class="zone ${z.cls}"/><text x="${(X(z.a) + 4).toFixed(1)}" y="${H - 22}" class="zl ${z.cls}">${esc(z.label)}</text>`).join('')}
+    ${tv ? `<line x1="0" x2="${W}" y1="${Y(tv)}" y2="${Y(tv)}" class="tgt"/>` : ''}
+    ${lines.map(l => `<line x1="0" x2="${W}" y1="${Y(l.v).toFixed(1)}" y2="${Y(l.v).toFixed(1)}" class="pl ${l.cls}"/><text x="${W - 4}" y="${(Y(l.v) - 4).toFixed(1)}" text-anchor="end" class="plt ${l.cls}">${esc(l.label)} ${money(l.v, A.px)}</text>`).join('')}
+    <line x1="${xN}" x2="${xN}" y1="0" y2="${H - 16}" class="now"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="${col}"/>
+  </svg><div class="axis"><span>${etTime(t0)}</span>${tv ? `<span class="tl">┄ target ${money(tv)}</span>` : ''}<span>close ${etTime(t1)}</span></div>`;
+}
+function viewPlan() {
+  if (!MARKETS.includes(PLAN.sel)) PLAN.sel = 'btc-15m';
+  const A = assess(PLAN.sel), now = nowS(), px = A.px;
+  const picker = `<div class="seg">${MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(id => `<button data-plsel="${id}" class="${id === PLAN.sel ? 'on' : ''}">${NAME[split(id).coin]}<em>${split(id).kind}</em></button>`).join('')}</div>
+    <div class="seg two"><button data-plmode="suggested" class="${PLAN.mode === 'suggested' ? 'on' : ''}">Suggested setups</button><button data-plmode="custom" class="${PLAN.mode === 'custom' ? 'on' : ''}">Build your own</button></div>`;
+  const top = head(`<i class="dot big ${A.coin}"></i>${FULL[A.coin]} <span class="muted">${KNAME[A.kind]}</span>`, `Trade plan · ${etTime(A.st)}–${etTime(A.st + A.sp)} ET · <span class="mono">${mm(A.left)}</span> left`) + picker;
+  if (!px || !A.T || A.up == null) return top + '<div class="chart empty">Waiting for prices and the target…</div>';
+  const scale = (P[A.coin] && P[A.coin].scale[A.kind]) || 1, sdNow = A.sd;
+  const lvlFor = (pUp, sd = sdNow) => A.T.v * Math.exp(PhiInv(Math.min(0.995, Math.max(0.005, pUp))) * sd / scale);   /* BTC level where Up would be worth pUp */
+  const u = (A.sd1 || 0.0006) * px, lines = [], zones = [], cards = [];
+  if (PLAN.mode === 'suggested') {
+    if (A.kind === '15m') {
+      const lv = px - 1.30 * u, net = 0.021 - pmFee(A.dnAsk || 0.5);
+      lines.push({ v: lv, cls: 'entry', label: 'Momentum entry ≤' });
+      cards.push({ name: 'Momentum Down', conf: A.coin === 'btc' && net > 0.005 ? 'Low' : 'Very low', entry: `If ${NAME[A.coin]} drops to <b>${money(lv, px)}</b> or lower within a minute (−${money(1.30 * u, px)}), buy <b>Down</b> at up to ${c(Math.min(0.92, (A.dnAsk || 0.5) + 0.02))}¢.`, exit: 'Hold to the close. Selling early lost money in testing.', stop: 'No stop: the edge only showed up when held.', why: `+2¢ before fees in 90 days of BTC data; ≈ ${net >= 0 ? '+' : '−'}${Math.abs(100 * net).toFixed(1)}¢ after your fee.` });
+      const kUp = A.dnAsk != null ? kalshiMax(0.98 - A.dnAsk - pmFee(A.dnAsk)) : null, kDn = A.upAsk != null ? kalshiMax(0.98 - A.upAsk - pmFee(A.upAsk)) : null;
+      if (kUp != null) cards.push({ name: 'Kalshi arbitrage', conf: A.coin === 'btc' ? 'Medium' : 'Low', entry: `Kalshi <b>Up ≤ ${c(kUp)}¢</b> → buy it plus Polymarket US <b>Down</b> at ${c(A.dnAsk)}¢. Or Kalshi <b>Down ≤ ${c(kDn)}¢</b> → buy it plus Polymarket US <b>Up</b> at ${c(A.upAsk)}¢.`, exit: 'Hold both to the close; one pays $1.', stop: 'None needed: the outcome is locked.', why: 'Same winner on both 100% of 5,601 windows.' });
+    } else {
+      const zA = A.st + A.sp - 1740, zB = A.st + A.sp - 900, sdW = Math.sqrt(forecastVar(A.coin, 22) || 1e-8);
+      zones.push({ a: zA, b: zB, cls: 'zn', label: 'near-certain window' });
+      if (A.coin === 'btc') zones.push({ a: A.st, b: A.st + 1200, cls: 'zf', label: 'fade window' });
+      const up90 = lvlFor(0.90, sdW), dn90 = lvlFor(0.10, sdW);
+      lines.push({ v: up90, cls: 'tp', label: 'Up ≈ 90¢ at' }, { v: dn90, cls: 'sl', label: 'Down ≈ 90¢ at' });
+      cards.push({ name: 'Near-certain side', conf: A.coin === 'btc' ? 'Medium' : 'Very low', entry: `Between <b>${etTime(zA)}</b> and <b>${etTime(zB)}</b>, if a side costs 90–98¢: roughly ${NAME[A.coin]} above <b>${money(up90, px)}</b> (Up) or below <b>${money(dn90, px)}</b> (Down).`, exit: 'Hold to the close. Never pay 99¢.', stop: "No stop: it's a high-probability hold.", why: A.coin === 'btc' ? 'Won ~97%; +0.5–1.9¢ a contract in past data.' : 'Tested on BTC only.' });
+      const hi = SC[A.coin].cs.filter(x => x[0] >= now - 3600 && x[0] < now - 120).map(x => x[2]), h60 = hi.length >= 40 ? Math.max(...hi) : null;
+      if (h60 && A.coin === 'btc') { const open_ = now < A.st + 1200; if (open_) lines.push({ v: h60, cls: 'entry', label: 'Fade entry above' }); cards.push({ name: 'Breakout fade', conf: 0.047 - pmFee(A.dnAsk || 0.5) > 0.01 ? 'Medium' : 'Low', entry: open_ ? `If BTC breaks above <b>${money(h60, px)}</b> before <b>${etTime(A.st + 1200)}</b>, buy <b>Down</b> at up to ${c((A.dnAsk || 0.5) + 0.01)}¢.` : `This hour's window (${etTime(A.st)}–${etTime(A.st + 1200)}) has passed. Next chance: <b>${etTime(A.st + 3600)}–${etTime(A.st + 4800)}</b>, if BTC breaks its 60-minute high.`, exit: 'Sell 3¢ higher than you paid; if not hit, hold to the close.', stop: 'None in testing.', why: '+4.7¢ before fees on the old hourly market; still being confirmed.' }); }
+    }
+  } else {
+    const side = PLAN.side === 'Down' ? 'Down' : 'Up', ask = side === 'Up' ? A.upAsk : A.dnAsk, num = (v, d) => { const x = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isFinite(x) && x > 0 ? (x > 1 ? x / 100 : x) : d; };
+    const e = Math.min(0.97, num(PLAN.entry, ask || 0.5)), tp = Math.min(0.99, num(PLAN.tp, Math.min(0.97, e + 0.10))), sl = Math.max(0.01, num(PLAN.sl, Math.max(0.03, e - 0.15))), stake_ = num(PLAN.stake, 0) * 1 || stake({ conf: 'Low' }) ;
+    const stakeD = parseFloat(PLAN.stake) > 0 ? parseFloat(PLAN.stake) : stake_, n = Math.floor(stakeD / (e + pmFee(e))) || 0;
+    const toUp = q => side === 'Up' ? q : 1 - q, L = q => lvlFor(toUp(q));
+    const lE = L(e), lTP = L(tp), lSL = L(sl);
+    lines.push({ v: lE, cls: 'entry', label: 'Entry' }, { v: lTP, cls: 'tp', label: 'Take profit' }, { v: lSL, cls: 'sl', label: 'Stop' });
+    const lx = Math.log(px), pTP = Math.max(0, Math.min(1, (lx - Math.log(lSL)) / (Math.log(lTP) - Math.log(lSL))));
+    const fair = side === 'Up' ? (A.best ?? A.up) : 1 - (A.best ?? A.up), winTP = n * (tp - e) - n * (pmFee(e) + pmFee(tp)), lossSL = n * (e - sl) + n * (pmFee(e) + pmFee(sl));
+    const evHold = n * (fair - e - pmFee(e)), be = (e + pmFee(e));
+    const inputs = `<section class="panel"><h2>Your plan</h2><div class="seg two"><button data-plside="Up" class="${side === 'Up' ? 'on' : ''}">Buy Up</button><button data-plside="Down" class="${side === 'Down' ? 'on' : ''}">Buy Down</button></div>
+      <div class="two-col"><label class="set">Entry price (¢)<input id="pl_entry" data-pl="entry" type="text" inputmode="decimal" placeholder="${c(ask || 0.5)} (now)" value="${esc(PLAN.entry)}"></label><label class="set">Stake ($)<input id="pl_stake" data-pl="stake" type="text" inputmode="decimal" placeholder="${stake({ conf: 'Low' })}" value="${esc(PLAN.stake)}"></label>
+      <label class="set">Take profit (¢)<input id="pl_tp" data-pl="tp" type="text" inputmode="decimal" placeholder="${c(Math.min(0.97, e + 0.10))}" value="${esc(PLAN.tp)}"></label><label class="set">Stop (¢)<input id="pl_sl" data-pl="sl" type="text" inputmode="decimal" placeholder="${c(Math.max(0.03, e - 0.15))}" value="${esc(PLAN.sl)}"></label></div></section>`;
+    cards.push({ custom: true, html: inputs + `<section class="panel"><h2>The plan, in numbers</h2><div class="kv">
+      <div><span>Buy</span><b>${n} × ${side} at ${c(e)}¢</b></div><div><span>Entry ≈ ${NAME[A.coin]} at</span><b class="mono">${money(lE, px)}</b></div>
+      <div><span>Take profit ${c(tp)}¢ ≈ ${NAME[A.coin]} at</span><b class="mono upc">${money(lTP, px)}</b></div><div><span>Stop ${c(sl)}¢ ≈ ${NAME[A.coin]} at</span><b class="mono dnc">${money(lSL, px)}</b></div>
+      <div><span>Profit at take profit</span><b class="upc">+$${winTP.toFixed(2)}</b></div><div><span>Loss at stop</span><b class="dnc">−$${lossSL.toFixed(2)}</b></div>
+      <div><span>Chance take profit hits first</span><b>${Math.round(100 * pTP)}%</b></div><div><span>If held to the close</span><b>wins ${Math.round(100 * fair)}% · pays $${n.toFixed(0)}</b></div>
+      <div><span>Win rate needed to break even</span><b>${Math.round(100 * be)}%</b></div><div><span>Expected value (hold)</span><b class="${evHold >= 0 ? 'upc' : 'dnc'}">${evHold >= 0 ? '+' : '−'}$${Math.abs(evHold).toFixed(2)}</b></div></div>
+      <p class="why">Levels are where ${NAME[A.coin]} would need to be <b>right now</b> for the contract to be worth that price; they drift toward the target as the close nears. ${Math.abs(fair - e) < 0.03 ? 'At this price you are paying about fair value, so expect to roughly break even before fees.' : fair > e ? 'The best estimate says this side is slightly underpriced, but in testing these small gaps did not pay.' : 'The best estimate says this side is overpriced at that entry.'}</p></section>` });
+  }
+  const T_ = x => x.conf === 'Avoid' ? '<span class="tier t-av">Avoid</span>' : tierBadge(x.conf);
+  const cardsHTML = cards.map(x => x.custom ? x.html : `<section class="panel plancard ${(TIER[x.conf] || TIER['Very low']).cls}"><div class="row"><h2 style="margin:0">${esc(x.name)}</h2>${T_(x)}</div>
+    <div class="steps"><div><i>1</i><span><b>Entry.</b> ${x.entry}</span></div><div><i>2</i><span><b>Exit.</b> ${x.exit}</span></div><div><i>3</i><span><b>Risk.</b> ${x.stop}</span></div></div><p class="why">${esc(x.why)}</p></section>`).join('');
+  return top + `<section class="panel">${planChart(A, lines, zones)}
+    <div class="legend pl">${PLAN.mode === 'custom' ? '<span><i class="sw2 entry"></i>entry</span><span><i class="sw2 tp"></i>take profit</span><span><i class="sw2 sl"></i>stop</span>' : '<span><i class="sw2 entry"></i>entry trigger</span><span><i class="sw2 tp"></i>Up ≈ 90¢</span><span><i class="sw2 sl"></i>Down ≈ 90¢</span><span><i class="sw2 zone"></i>entry window</span>'}<span><i class="sw mid"></i>target</span></div></section>` + cardsHTML +
+    (PLAN.mode === 'suggested' ? '<p class="muted small center">Switch to <b>Build your own</b> to plan any trade with your own entry, take profit and stop.</p>' : '');
 }
 
 /* ---------------- views ---------------- */
@@ -440,10 +520,24 @@ function viewPredict() {
   const preds = HZ.map(([m, n]) => { const pr = predictionFor(k, m, now); if (!pr) return ''; const up = pr.pUp >= 0.5, T = pstr(pr.pUp);
     return `<button class="pcard ${T.cls} ${m === H ? 'on' : ''}" data-ph="${m}"><div class="row"><span class="muted small">In ${n} · ${etTime(pr.at)}</span><span class="small ${T.cls}c">${T.name}</span></div>
       <div class="mono pv">${money(pr.mid, px)}</div><div class="row small"><b class="${up ? 'upc' : 'dnc'}">${up ? '▲ Up' : '▼ Down'} ${c(Math.max(pr.pUp, 1 - pr.pUp))}%</b><span class="muted mono">±${money(pr.hi50 - pr.mid, px)}</span></div></button>`; }).join('');
-  const done = PRED.filter(p => p.res && !p.res.miss && p.k === k), recs = HZ.map(([m, n]) => { const a = done.filter(p => p.H === m); if (!a.length) return `<tr><td>${n}</td><td colspan="4" class="muted">no results yet</td></tr>`;
+  const done = PRED.filter(p => p.res && !p.res.miss && p.k === k && !p.custom), recs = HZ.map(([m, n]) => { const a = done.filter(p => p.H === m); if (!a.length) return `<tr><td>${n}</td><td colspan="4" class="muted">no results yet</td></tr>`;
     const r_ = f => Math.round(100 * a.filter(f).length / a.length) + '%'; return `<tr><td>${n}</td><td>${a.length}</td><td>${r_(p => p.res.dir)}</td><td>${r_(p => p.res.in50)}</td><td>${r_(p => p.res.in80)}</td></tr>`; }).join('');
-  const open = PRED.filter(p => !p.res && p.k === k).length;
-  return head('Predict', `${FULL[k]} · committed predictions, scored automatically`) + seg + `<div class="preds">${preds}</div>
+  const open = PRED.filter(p => !p.res && p.k === k && !p.custom).length;
+  /* custom question */
+  const MINS = [5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 1440], lab = m => m < 60 ? m + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours');
+  const am = MINS.includes(+ASK.min) ? +ASK.min : 60, ap = predictionFor(k, am, now), lvl = parseFloat(String(ASK.level).replace(/[$,\s]/g, ''));
+  let ans = '';
+  if (ap) { const mu = Math.log(ap.mid / px), d = lvl > 0 ? Math.log(lvl / px) : null, pAbove = d != null ? 1 - Phi((d - mu) / ap.sd) : null, pTouch = d != null ? Math.min(1, 2 * (1 - Phi(Math.abs(d) / ap.sd))) : null;
+    ans = `<div class="ans"><div class="row base"><span class="muted small">${NAME[k]} at ${etTime(ap.at)}</span>${pbadge(ap.pUp)}</div><div class="mono pv2">${money(ap.mid, px)}</div>
+      <div class="small">Half the time between <span class="mono">${money(ap.lo50, px)} – ${money(ap.hi50, px)}</span> · 8 in 10 between <span class="mono">${money(ap.lo80, px)} – ${money(ap.hi80, px)}</span></div>
+      ${pAbove != null ? `<div class="kv" style="margin-top:10px"><div><span>Above ${money(lvl, px)} at ${etTime(ap.at)}</span><b class="${pAbove >= 0.5 ? 'upc' : 'dnc'}">${Math.round(100 * pAbove)}%</b></div><div><span>Below it</span><b>${100 - Math.round(100 * pAbove)}%</b></div><div><span>Touches ${money(lvl, px)} before then</span><b>${Math.round(100 * pTouch)}%</b></div><div><span>Distance now</span><b class="mono">${sgn(lvl - px, px)} (${(100 * (lvl / px - 1)).toFixed(2)}%)</b></div></div>` : '<p class="muted small">Add a price to get the chance of being above it, below it, or touching it.</p>'}
+      <div class="row gap wrap" style="margin-top:10px"><button id="asksave" class="primary">Save this prediction</button><span class="muted small">It's scored automatically at ${etTime(ap.at)}.</span></div></div>`;
+    window.__askP = Object.assign({}, ap, { pAbove, level: lvl > 0 ? lvl : null }); }
+  const mine = PRED.filter(p => p.custom && p.k === k).slice(-8).reverse();
+  const askPanel = `<section class="panel"><h2>Ask your own prediction</h2><div class="two-col"><label class="set">When<select id="ask_min">${MINS.map(m => `<option value="${m}" ${m === am ? 'selected' : ''}>In ${lab(m)} (${etTime(now + 60 * m)})</option>`).join('')}</select></label>
+    <label class="set">Price level (optional)<input id="ask_lvl" type="text" inputmode="decimal" placeholder="e.g. ${money(Math.round(px * 1.005), px).replace('$', '')}" value="${esc(ASK.level)}"></label></div>${ans}
+    ${mine.length ? `<h2 style="margin-top:16px">Your saved predictions</h2><div class="scroll"><table><tr><th>For</th><th>Predicted</th><th>Level</th><th>Result</th></tr>${mine.map(p => `<tr><td>${etTime(p.at)}</td><td class="mono">${money(p.mid, p.px)}</td><td>${p.level ? `${p.pAbove >= 0.5 ? 'above' : 'below'} ${money(p.level, p.px)} (${Math.round(100 * Math.max(p.pAbove, 1 - p.pAbove))}%)` : '—'}</td><td>${p.res ? (p.res.miss ? '—' : `<span class="mono">${money(p.res.actual, p.px)}</span> ${p.level ? (p.res.lvl ? '<b class="upc">✓</b>' : '<b class="dnc">✗</b>') : (p.res.in80 ? '<b class="upc">in range</b>' : '<b class="dnc">outside</b>')}`) : nowS() < p.at ? 'waiting' : 'scoring…'}</td></tr>`).join('')}</table></div>` : ''}</section>`;
+  return head('Predict', `${FULL[k]} · committed predictions, scored automatically`) + seg + `<div class="preds">${preds}</div>` + askPanel + `
   <section class="panel"><h2>Track record <span class="muted small">${open} waiting to be scored</span></h2><div class="scroll"><table><tr><th>Horizon</th><th>Scored</th><th>Direction</th><th>In 50%</th><th>In 80%</th></tr>${recs}</table></div>
     <p class="muted small">A well-calibrated forecast lands in its 50% range about half the time and its 80% range about 8 in 10. Direction near 50% is expected: that part is a coin flip. Predictions are logged while the app is open.</p></section>` +
   `<section class="panel"><div class="row base"><span class="bigpx mono ${tick(k)}">${money(px)}</span><span class="small muted">BRTI index</span></div>
@@ -499,6 +593,7 @@ function viewMarket() {
   ${(() => { const pr = predictionFor(A.coin, Math.max(1, Math.round(A.left / 60))); if (!pr) return ''; const b = A.best ?? A.up ?? 0.5, conf = Math.abs(b - 0.5) >= 0.08 ? 'Low' : 'Very low';
     return `<section class="panel predmini ${pstr(b).cls}"><div class="row"><b>Prediction for the close · ${etTime(A.st + A.sp)}</b>${pbadge(b)}</div><div class="row base" style="margin-top:6px"><span class="mono big2">${money(pr.mid, A.px)}</span><b class="${b >= 0.5 ? 'upc' : 'dnc'}">${b >= 0.5 ? '▲ Up' : '▼ Down'} ${c(Math.max(b, 1 - b))}%</b></div><div class="small muted">Half the time it closes between <span class="mono">${money(pr.lo50, A.px)} – ${money(pr.hi50, A.px)}</span>; 8 in 10 between <span class="mono">${money(pr.lo80, A.px)} – ${money(pr.hi80, A.px)}</span>.</div></section>`; })()}
   ${playbookHTML(A)}
+  <button class="primary wide" data-plan-open="${A.id}">Open the full trade plan for this market →</button>
   <section class="panel tbox"><label for="tgt">${A.T && A.T.exact ? `Target <b class="mono">${money(A.T.v, A.px)}</b> · ${esc(A.T.src)}` : '<b class="hot">Type the Target from your app</b> for exact odds'}</label>
     <div class="row gap"><input id="tgt" type="text" inputmode="decimal" placeholder="${A.px ? (A.px * 0.999).toFixed(dp(A.px)) : 'Target'}"><button id="tgtset" class="primary">Set</button></div></section>
   <details class="panel facts" ${ls.get('desk_facts', false) ? 'open' : ''}><summary>Details</summary><dl>
@@ -633,7 +728,7 @@ function render() {
   if (VIEW === 'settings' && shown === 'settings') return;
   const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
-  const body = { scan: viewScan, market: viewMarket, predict: viewPredict, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
+  const body = { scan: viewScan, market: viewMarket, plan: viewPlan, predict: viewPredict, arb: viewArb, learn: viewLearn, results: viewResults, settings: viewSettings }[VIEW]();
   const fl = flash && nowS() < flash.until ? `<button class="toast ${flash.tier}" data-open="${flash.id}"><span class="ti ${flash.side === 'Up' ? 'up' : 'dn'}">${flash.side === 'Up' ? '▲' : '▼'}</span><span><b>${esc(flash.text)}</b><small>${esc(flash.sub)}</small></span><em>View</em></button>` : '';
   const y = window.scrollY; app.innerHTML = `<main>${fl}${body}</main>` + nav(); window.scrollTo(0, y);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
@@ -653,6 +748,14 @@ function wire() {
   const ac = document.getElementById('arbclear'); if (ac) ac.onclick = () => { ARB.ku = ARB.kd = ARB.pu = ARB.pd = ''; ls.set('desk_arb', ARB); render(); };
   app.querySelectorAll('[data-pcoin]').forEach(b => b.onclick = () => { PCOIN = b.dataset.pcoin; ls.set('desk_pcoin', PCOIN); render(); });
   app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { PH = +b.dataset.ph; ls.set('desk_ph', PH); render(); });
+  const am_ = document.getElementById('ask_min'); if (am_) am_.onchange = () => { ASK.min = +am_.value; ls.set('desk_ask', ASK); am_.blur(); render(); };
+  const al_ = document.getElementById('ask_lvl'); if (al_) { al_.oninput = () => { ASK.level = al_.value; ls.set('desk_ask', ASK); }; al_.onchange = () => { ASK.level = al_.value; ls.set('desk_ask', ASK); render(); }; }
+  const as_ = document.getElementById('asksave'); if (as_) as_.onclick = () => { const q = window.__askP; if (!q) return; PRED.push(Object.assign({}, q, { key: 'custom-' + Date.now(), custom: true, res: null })); ls.set('desk_pred', PRED); as_.textContent = 'Saved ✓'; setTimeout(render, 600); };
+  app.querySelectorAll('[data-plan-open]').forEach(b => b.onclick = () => { PLAN.sel = b.dataset.planOpen; ls.set('desk_plan', PLAN); go('plan'); });
+  app.querySelectorAll('[data-plsel]').forEach(b => b.onclick = () => { PLAN.sel = b.dataset.plsel; PLAN.entry = PLAN.tp = PLAN.sl = ''; ls.set('desk_plan', PLAN); render(); });
+  app.querySelectorAll('[data-plmode]').forEach(b => b.onclick = () => { PLAN.mode = b.dataset.plmode; ls.set('desk_plan', PLAN); render(); });
+  app.querySelectorAll('[data-plside]').forEach(b => b.onclick = () => { PLAN.side = b.dataset.plside; PLAN.entry = PLAN.tp = PLAN.sl = ''; ls.set('desk_plan', PLAN); render(); });
+  app.querySelectorAll('[data-pl]').forEach(el => { el.oninput = () => { PLAN[el.dataset.pl] = el.value; ls.set('desk_plan', PLAN); }; el.onchange = () => { PLAN[el.dataset.pl] = el.value; ls.set('desk_plan', PLAN); render(); }; });
   app.querySelectorAll('[data-kcoin]').forEach(b => b.onclick = () => { KCOIN = b.dataset.kcoin; ls.set('desk_kcoin', KCOIN); render(); });
   const set = document.getElementById('tgtset'), inp = document.getElementById('tgt');
   if (set) { const goT = () => { const v = parseFloat(String(inp.value).replace(/[$,\s]/g, '')); if (!(v > 0)) { inp.classList.add('bad'); return; } setManualTarget(SEL, v); inp.value = ''; inp.blur(); render(); };

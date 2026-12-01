@@ -185,6 +185,13 @@ if (DEMO) { const real = assess; assess = id => { const A = real(id); if (!A.px)
   if (id === 'btc-1h') return Object.assign(A, { act: 'BUY', side: 'Up', pay: 0.94, hold: true, conf: 'Medium', strat: 'Near-certain side', why: 'Demo signal.' });
   if (id === 'eth-15m') return Object.assign(A, { act: 'BUY', side: 'Down', pay: 0.46, tp: 0.55, conf: 'Low', strat: 'Momentum', why: 'Demo signal.' });
   return A; }; }
+/* ---------------- cloud log (recorded 24/7 by the GitHub logger, data branch) ---------------- */
+const RAW = 'https://raw.githubusercontent.com/che0808/desk/data/';
+let CLOUD = null, CLOUD_AT = 0;
+async function fetchCloud() {
+  if (nowS() - CLOUD_AT < 240) return; CLOUD_AT = nowS();
+  try { const r = await fetch(RAW + 'summary.json?_=' + Math.floor(nowS() / 300), { cache: 'no-store' }); if (!r.ok) throw 0; CLOUD = await r.json(); } catch (e) { CLOUD = CLOUD || { missing: true }; }
+}
 /* ---------------- paper trading ---------------- */
 let BOOK = ls.get('desk_book', []);
 const saveBook = () => ls.set('desk_book', BOOK.slice(-2000));
@@ -770,7 +777,28 @@ function viewResults() {
   const hzRows = HZ.map(([m, n]) => { const a = hp.filter(p => p.H === m && !p.custom); if (!a.length) return `<tr><td>${n}</td><td colspan="4" class="muted">no results yet</td></tr>`; const r_ = f => Math.round(100 * a.filter(f).length / a.length) + '%'; return `<tr><td>${n}</td><td>${a.length}</td><td>${r_(p => p.res.dir)}</td><td>${r_(p => p.res.in50)}</td><td>${r_(p => p.res.in80)}</td></tr>`; }).join('');
   const cust = hp.filter(p => p.custom), custLvl = cust.filter(p => p.level), custAcc = custLvl.length ? custLvl.filter(p => p.res.lvl).length / custLvl.length : null;
   const recent = BOOK.slice().reverse().slice(0, 120).map(b => `<tr><td>${new Date(b.t * 1000).toLocaleString('en-US', { timeZone: ET, month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${NAME[split(b.id).coin]} ${split(b.id).kind}</td><td>${b.side} · ${esc(b.strat)}</td><td>${tierBadge(b.conf || 'Low')}</td><td>${c(b.price)}¢</td><td>${b.res ? `<span class="${b.res === 'win' ? 'upc' : 'dnc'}">${b.res === 'win' ? 'Won' : 'Lost'} ${pm(b.pnlC, 100)}¢</span>` : nowS() < b.end ? 'Live' : 'Settling…'}</td></tr>`).join('');
-  return head('Track record', 'Every call and prediction, recorded and scored against Polymarket US results') +
+  const cloud = (() => {
+    if (!CLOUD) return '<section class="panel"><h2>Cloud log</h2><p class="muted small">Loading…</p></section>';
+    if (CLOUD.missing) return '<section class="panel"><h2>Cloud log <span class="muted small">24/7 on GitHub</span></h2><p class="muted small">The GitHub logger hasn\'t published its first results yet. It runs every 5 minutes; check back shortly.</p></section>';
+    const C = CLOUD, cs = k => C.calls[k] || { n: 0, w: 0, cents: 0, dollars: 0 }, row = (lab, a) => a.n ? `<tr><td>${lab}</td><td>${a.n}</td><td>${Math.round(100 * a.w / a.n)}%</td><td class="${a.cents >= 0 ? 'upc' : 'dnc'}">${pm(a.cents / a.n, 100)}¢</td><td class="${a.dollars >= 0 ? 'upc' : 'dnc'}">${pm(a.dollars)}</td></tr>` : `<tr><td>${lab}</td><td colspan="4" class="muted">none settled yet</td></tr>`;
+    const setups = Object.keys(C.calls).filter(k => k.startsWith('setup:')).map(k => row(esc(k.slice(6)), cs(k))).join('');
+    const cl = C.close, days = Object.entries(C.daily || {}).sort();
+    let acc = 0, accW = 0; const eq = days.map(([d, v]) => [d, (acc += v.tested), (accW += v.weak)]);
+    const eqSvg = eq.length > 1 ? (() => { const W = 360, H = 120, ys = eq.flatMap(e => [e[1], e[2], 0]), lo = Math.min(...ys), hi = Math.max(...ys), sp_ = hi - lo || 1, X = i => 6 + (W - 12) * i / (eq.length - 1), Y = v => 6 + (H - 12) * (1 - (v - lo) / sp_);
+      const path = k => eq.map((e, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(e[k]).toFixed(1)).join('');
+      return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="tgt"/><path d="${path(1)}" fill="none" stroke="#22d3ee" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${path(2)}" fill="none" stroke="#a78bfa" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="4 3"/></svg><div class="legend pl"><span><i class="sw2 tp" style="border-color:#22d3ee"></i>tested calls</span><span><i class="sw2 rng"></i>very-low ideas</span></div>`; })() : '';
+    const bk = ['50-60', '60-70', '70-80', '80-90', '90-100'].map(b => { const B = cl.buckets[b]; return B ? `<tr><td>${b}%</td><td>${B.n}</td><td>${Math.round(100 * B.pred / B.n)}%</td><td>${Math.round(100 * B.hit / B.n)}%</td></tr>` : ''; }).join('');
+    const pr = HZ.map(([m, n]) => { const q = C.preds[m]; return q && q.n ? `<tr><td>${n}</td><td>${q.n}</td><td>${Math.round(100 * q.dir / q.n)}%</td><td>${Math.round(100 * q.in50 / q.n)}%</td><td>${Math.round(100 * q.in80 / q.n)}%</td></tr>` : `<tr><td>${n}</td><td colspan="4" class="muted">none scored yet</td></tr>`; }).join('');
+    const ago = C.last ? Math.round((nowS() - C.last) / 60) : null;
+    return `<section class="panel cloud"><div class="row"><h2 style="margin:0">Cloud log <span class="muted small">24/7 on GitHub</span></h2><span class="live ${ago != null && ago < 20 ? 'on' : ''}"><i></i>${ago == null ? '—' : ago < 2 ? 'JUST NOW' : ago + ' MIN AGO'}</span></div>
+      <p class="muted small">Recorded every 5 minutes since ${new Date(C.since * 1000).toLocaleDateString('en-US', { timeZone: ET, month: 'short', day: 'numeric' })}, even with your phone off. $${C.stake} paper stake per call, fee ${C.fee}.</p>
+      <div class="scroll"><table><tr><th>Calls</th><th>Settled</th><th>Won</th><th>Per contract</th><th>$</th></tr>${row(tierBadge('Medium'), cs('conf:Medium'))}${row(tierBadge('Low'), cs('conf:Low'))}${row(tierBadge('Very low'), cs('conf:Very low'))}${setups}</table></div>
+      ${eqSvg}
+      <h2 style="margin-top:14px">Close predictions</h2><div class="kv"><div><span>Scored</span><b>${cl.n}</b></div><div><span>Called the winner</span><b>${cl.n ? Math.round(100 * cl.correct / cl.n) + '%' : '—'}</b></div><div><span>Brier (mine / market)</span><b>${cl.n ? (cl.brier / cl.n).toFixed(3) + ' / ' + (cl.mbrier / cl.n).toFixed(3) : '—'}</b></div><div><span>Coin flip</span><b>0.250</b></div></div>
+      ${bk ? `<div class="scroll" style="margin-top:8px"><table><tr><th>Confidence</th><th>Calls</th><th>Predicted</th><th>Right</th></tr>${bk}</table></div>` : ''}
+      <h2 style="margin-top:14px">Price predictions</h2><div class="scroll"><table><tr><th>Horizon</th><th>Scored</th><th>Direction</th><th>In 50%</th><th>In 80%</th></tr>${pr}</table></div></section>`;
+  })();
+  return head('Track record', 'Every call and prediction, recorded and scored against Polymarket US results') + cloud + '<h2 class="sectit">On this device</h2>' +
   `<div class="stats tr4">
     ${card('Tested calls', T_.n ? pm(T_.avg, 100) + '¢' : '—', `${T_.n} settled · ${T_.n ? Math.round(100 * T_.wr) + '% won' : 'none yet'}`, T_.avg >= 0 ? 'upc' : 'dnc')}
     ${card('Very-low ideas', W_.n ? pm(W_.avg, 100) + '¢' : '—', `${W_.n} settled · ${W_.n ? Math.round(100 * W_.wr) + '% won' : 'none yet'}`, W_.avg >= 0 ? 'upc' : 'dnc')}
@@ -876,7 +904,7 @@ function wire() {
 /* ---------------- loops ---------------- */
 setInterval(fetchIndex, 2000);
 async function fastLoop() { await Promise.all(CFG.coins.map(fetchCoinFast)); await Promise.all(MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(id => fetchMarket(id).catch(() => {}))); }
-async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); try { scorePredictions(); } catch (e) {} }
+async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); fetchCloud(); try { scorePredictions(); } catch (e) {} }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 fetchIndex();
 app.innerHTML = `<main>${head('Up/Down Desk', 'Connecting to live prices…')}<div class="grid">${MARKETS.map(() => '<div class="card skel"></div>').join('')}</div></main>` + nav(); wire();

@@ -208,15 +208,17 @@ fieldset.set{border:1px solid var(--line);border-radius:14px;padding:8px 12px} l
 @media (max-width:640px){.preds{grid-template-columns:1fr 1fr}}
 
 /* plan */
+.best{border-left:3px solid var(--violet)} .best.t-hi{border-left-color:var(--hi)} .best.t-lo{border-left-color:var(--lo)}
+.bestmini{margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--line2);background:rgba(167,139,250,.05)} .bestmini .row{margin:4px 0}
 .chart.plan{height:240px}
 .chart .zone.zn{fill:rgba(34,211,238,.08)} .chart .zone.zf{fill:rgba(251,191,36,.07)}
 .chart .zl{font:700 9px var(--sans);letter-spacing:.04em} .chart .zl.zn{fill:#22d3ee} .chart .zl.zf{fill:#fbbf24}
-.chart .pl{stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-dasharray:6 4} .chart .pl.entry{stroke:#7c9cff} .chart .pl.tp{stroke:#34d399} .chart .pl.sl{stroke:#fb7185}
-.chart .plt{font:700 9.5px var(--mono);paint-order:stroke;stroke:#090d13;stroke-width:3px} .chart .plt.entry{fill:#a5b8ff} .chart .plt.tp{fill:#34d399} .chart .plt.sl{fill:#fb7185}
-.sw2{display:inline-block;width:16px;height:0;border-top:2px dashed} .sw2.entry{border-color:#7c9cff} .sw2.tp{border-color:#34d399} .sw2.sl{border-color:#fb7185} .sw2.zone{height:9px;border:0;background:rgba(34,211,238,.25);border-radius:2px}
+.chart .pl{stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-dasharray:6 4} .chart .pl.entry{stroke:#7c9cff} .chart .pl.lvl{stroke:#94a3b8;stroke-dasharray:2 4;opacity:.8} .chart .pl.rng{stroke:#a78bfa;stroke-dasharray:1 5;opacity:.9} .chart .pl.tp{stroke:#34d399} .chart .pl.sl{stroke:#fb7185}
+.chart .plt{font:700 9.5px var(--mono);paint-order:stroke;stroke:#090d13;stroke-width:3px} .chart .plt.entry{fill:#a5b8ff} .chart .plt.lvl{fill:#94a3b8} .chart .plt.rng{fill:#c4b5fd} .chart .plt.tp{fill:#34d399} .chart .plt.sl{fill:#fb7185}
+.sw2{display:inline-block;width:16px;height:0;border-top:2px dashed} .sw2.entry{border-color:#7c9cff} .sw2.lvl{border-color:#94a3b8;border-top-style:dotted} .sw2.rng{border-color:#a78bfa;border-top-style:dotted} .sw2.tp{border-color:#34d399} .sw2.sl{border-color:#fb7185} .sw2.zone{height:9px;border:0;background:rgba(34,211,238,.25);border-radius:2px}
 .plancard{border-left:3px solid var(--line2)} .plancard.t-hi{border-left-color:var(--hi)} .plancard.t-lo{border-left-color:var(--lo)} .plancard.t-vl{border-left-color:var(--violet)}
 .steps{display:grid;gap:10px;margin-top:12px} .steps div{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2)} .steps i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--sans);font-style:normal;background:var(--panel2);border:1px solid var(--line2);color:var(--ink)}
 button.wide{width:100%;margin:4px 0 12px}
 .ans{margin-top:4px;padding:14px;border-radius:16px;background:rgba(124,156,255,.06);border:1px solid rgba(124,156,255,.25)} .pv2{font-size:26px;font-weight:650;margin:4px 0}
 </style>
-</head><body><div id="app"></div><script src="params.js?v=1796146447"></script><script src="app.js?v=1796146447"></script></body></html>
+</head><body><div id="app"></div><script src="params.js?v=1796146790"></script><script src="app.js?v=1796146790"></script></body></html>

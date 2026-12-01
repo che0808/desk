@@ -394,6 +394,34 @@ function scorePredictions() {
 }
 
 
+
+/* ---------------- best setup right now: always something, honestly rated ---------------- */
+function bestSetup(A) {
+  if (!A.px || A.up == null || !A.T || A.left < 60) return null;
+  if (A.act === 'BUY') return { name: A.strat, side: A.side, conf: A.conf, pay: A.pay, tp: A.tp || null, sl: null, hold: !!A.hold, why: A.why, ev: null, tested: true };
+  const u = (A.sd1 || 0.0006) * A.px, M = A.mom || {}, ask = s_ => s_ === 'Up' ? A.upAsk : A.dnAsk, b = A.best ?? A.up;
+  let pick = null;
+  if (Math.abs(M.d3 || 0) >= 0.8 * u * Math.sqrt(3)) { const side = M.d3 > 0 ? 'Down' : 'Up';
+    pick = { name: '3-minute pullback', side, edge: 0.01, why: `${NAME[A.coin]} moved ${sgn(M.d3, A.px)} in 3 minutes. Inside a window, sharp 3-minute moves tended to give a little back on all 4 coins over 2 years, so this leans ${side}. The effect is small (about 1¢).` }; }
+  else if (A.px < A.T.v && (M.d1 || 0) > 0.3 * u) pick = { name: 'Recovery toward the target', side: 'Up', edge: 0, why: `Below the target by ${money(A.T.v - A.px, A.px)} but rising (${sgn(M.d1, A.px)} in 1 min). If it reclaims ${money(A.T.v, A.px)}, Up becomes the favourite. Untested; the market prices this quickly.` };
+  else if (A.px > A.T.v && (M.d1 || 0) < -0.3 * u) pick = { name: 'Pullback toward the target', side: 'Down', edge: 0, why: `Above the target by ${money(A.px - A.T.v, A.px)} but falling (${sgn(M.d1, A.px)} in 1 min). If it drops through ${money(A.T.v, A.px)}, Down becomes the favourite. Untested; the market prices this quickly.` };
+  else { const side = b >= 0.5 ? 'Up' : 'Down'; pick = { name: 'Side with the favourite', side, edge: 0, why: `Nothing is moving sharply. The market favours ${side} (${c(Math.max(b, 1 - b))}%). Siding with it is a fair bet before fees, nothing more.` }; }
+  if ((ask(pick.side) ?? 1) < 0.25) { const side = b >= 0.5 ? 'Up' : 'Down'; pick = { name: 'Side with the favourite', side, edge: 0, why: `The ${pick.name.toLowerCase()} would mean buying ${pick.side} under 25¢, and cheap long-shots lost money in testing. Siding with the favourite (${side}, ${c(Math.max(b, 1 - b))}%) is a fair bet before fees, nothing more.` }; }
+  const a = ask(pick.side); if (a == null || a <= 0.03 || a >= 0.97) return null;
+  const pay = Math.min(0.97, a + 0.01), tp = Math.min(0.95, pay + 0.10), sl = Math.max(0.05, pay - 0.12), ev = pick.edge - pmFee(pay);
+  return Object.assign(pick, { conf: 'Very low', pay, tp: tp > pay + 0.03 ? tp : null, sl: sl < pay - 0.03 ? sl : null, ev, tested: false });
+}
+function bestSetupHTML(A, compact) {
+  const B = bestSetup(A); if (!B) return '';
+  const T = TIER[B.conf] || TIER['Very low'], sd = B.side === 'Up' ? 'up' : 'dn';
+  const evTxt = B.ev == null ? '' : B.ev >= 0 ? `Expected ≈ +${(100 * B.ev).toFixed(1)}¢ a contract after your fee.` : `Expected ≈ −${(100 * Math.abs(B.ev)).toFixed(1)}¢ a contract after your fee: practice size only.`;
+  if (compact) return `<div class="bestmini ${T.cls}"><span class="muted small">Best available setup</span><div class="row"><b><span class="${sd === 'up' ? 'upc' : 'dnc'}">${B.side.toUpperCase()}</span> · ${esc(B.name)}</b>${tierBadge(B.conf)}</div><div class="small muted">${evTxt} <a class="ext" data-plan-open="${A.id}">See the plan →</a></div></div>`;
+  return `<section class="panel best ${T.cls}"><div class="row"><span class="muted small">BEST SETUP RIGHT NOW</span>${tierBadge(B.conf)}</div>
+    <div class="row base" style="margin:6px 0 10px"><span class="sig-word ${sd}" style="font-size:28px">BUY ${B.side.toUpperCase()}</span><span class="small muted">${esc(B.name)}</span></div>
+    <div class="kv"><div><span>Pay up to</span><b>${c(B.pay)}¢</b></div><div><span>Take profit</span><b>${B.tp ? c(B.tp) + '¢' : B.hold ? 'Hold to close' : '—'}</b></div><div><span>Stop</span><b>${B.sl ? c(B.sl) + '¢' : 'none'}</b></div><div><span>Stake</span><b>$${stake({ conf: B.conf === 'Medium' ? 'Medium' : 'Low' })}${B.tested ? '' : ' (or less)'}</b></div></div>
+    <p class="why">${esc(B.why)} ${evTxt}</p></section>`;
+}
+
 /* ---------------- plan: entry / exit levels on the chart ---------------- */
 function planChart(A, lines, zones) {
   const W = 360, H = 230, t0 = A.st, t1 = A.st + A.sp, pts = series(A.coin, t0); if (pts.length < 2) return '<div class="chart empty">Chart loads in a few seconds…</div>';
@@ -407,7 +435,10 @@ function planChart(A, lines, zones) {
   return `<svg class="chart plan" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
     ${zones.map(z => `<rect x="${X(z.a).toFixed(1)}" y="0" width="${Math.max(0, X(z.b) - X(z.a)).toFixed(1)}" height="${H - 16}" class="zone ${z.cls}"/><text x="${(X(z.a) + 4).toFixed(1)}" y="${H - 22}" class="zl ${z.cls}">${esc(z.label)}</text>`).join('')}
     ${tv ? `<line x1="0" x2="${W}" y1="${Y(tv)}" y2="${Y(tv)}" class="tgt"/>` : ''}
-    ${lines.map(l => `<line x1="0" x2="${W}" y1="${Y(l.v).toFixed(1)}" y2="${Y(l.v).toFixed(1)}" class="pl ${l.cls}"/><text x="${W - 4}" y="${(Y(l.v) - 4).toFixed(1)}" text-anchor="end" class="plt ${l.cls}">${esc(l.label)} ${money(l.v, A.px)}</text>`).join('')}
+    ${(() => { /* spread labels so they never overlap: sort by height, keep 12px apart, alternate sides when crowded */
+      const L = lines.map(l => ({ l, y: Y(l.v) - 4 })).sort((a, b) => a.y - b.y); for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 12) L[i].y = L[i - 1].y + 12;
+      for (let i = L.length - 1; i >= 0; i--) { if (L[i].y > H - 22) L[i].y = H - 22; if (i < L.length - 1 && L[i + 1].y - L[i].y < 12) L[i].y = L[i + 1].y - 12; }
+      return L.map(({ l, y }) => `<line x1="0" x2="${W}" y1="${Y(l.v).toFixed(1)}" y2="${Y(l.v).toFixed(1)}" class="pl ${l.cls}"/><text x="${W - 4}" y="${Math.max(10, y).toFixed(1)}" text-anchor="end" class="plt ${l.cls}">${esc(l.label)} ${money(l.v, A.px)}</text>`).join(''); })()}
     <line x1="${xN}" x2="${xN}" y1="0" y2="${H - 16}" class="now"/>
     <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="${col}"/>
@@ -424,6 +455,21 @@ function viewPlan() {
   const lvlFor = (pUp, sd = sdNow) => A.T.v * Math.exp(PhiInv(Math.min(0.995, Math.max(0.005, pUp))) * sd / scale);   /* BTC level where Up would be worth pUp */
   const u = (A.sd1 || 0.0006) * px, lines = [], zones = [], cards = [];
   if (PLAN.mode === 'suggested') {
+    /* context levels drawn for every market */
+    const win = series(A.coin, A.st).filter(q => q[0] <= now).map(q => q[1]), near = v => v && Math.abs(Math.log(v / px)) < 2.2 * sdNow;
+    const wHi = win.length > 5 ? Math.max(...win) : null, wLo = win.length > 5 ? Math.min(...win) : null;
+    const h60s = SC[A.coin].cs.filter(x => x[0] >= now - 3600 && x[0] < now - 60), H60 = h60s.length > 30 ? Math.max(...h60s.map(x => x[2])) : null, L60 = h60s.length > 30 ? Math.min(...h60s.map(x => x[3])) : null;
+    if (near(wHi) && wHi - px > 0.15 * u) lines.push({ v: wHi, cls: 'lvl', label: 'window high' });
+    if (near(wLo) && px - wLo > 0.15 * u) lines.push({ v: wLo, cls: 'lvl', label: 'window low' });
+    if (near(H60) && (!wHi || Math.abs(H60 - wHi) > 0.3 * u)) lines.push({ v: H60, cls: 'lvl', label: '60-min high' });
+    if (near(L60) && (!wLo || Math.abs(L60 - wLo) > 0.3 * u)) lines.push({ v: L60, cls: 'lvl', label: '60-min low' });
+    if (A.range && A.left > 60) { lines.push({ v: A.range[1], cls: 'rng', label: 'likely close ≤' }, { v: A.range[0], cls: 'rng', label: 'likely close ≥' }); }
+    const up75 = lvlFor(0.75), dn75 = lvlFor(0.25);
+    if (A.kind === '15m') { if (near(up75)) lines.push({ v: up75, cls: 'tp', label: 'Up ≈ 75¢ at' }); if (near(dn75)) lines.push({ v: dn75, cls: 'sl', label: 'Down ≈ 75¢ at' }); }
+    const BS = bestSetup(A); if (BS) { const toU = q => BS.side === 'Up' ? q : 1 - q; if (BS.tp) lines.push({ v: lvlFor(toU(BS.tp)), cls: 'tp', label: 'Best setup TP ≈' }); if (BS.sl) lines.push({ v: lvlFor(toU(BS.sl)), cls: 'sl', label: 'Best setup stop ≈' }); }
+    const below = px < A.T.v;
+    cards.push({ name: below ? 'Reclaim the target' : 'Lose the target', conf: 'Very low', entry: below ? `If ${NAME[A.coin]} climbs back above the target <b>${money(A.T.v, px)}</b> (${money(A.T.v - px, px)} away), Up becomes the favourite and its price jumps past 50¢.` : `If ${NAME[A.coin]} falls back below the target <b>${money(A.T.v, px)}</b> (${money(px - A.T.v, px)} away), Down becomes the favourite and its price jumps past 50¢.`, exit: 'Hold to the close, or sell if it crosses back.', stop: 'Cut if it crosses back through the target.', why: 'Untested as a trade: the market reprices the instant the target is crossed, so there is no proven edge. Useful for knowing where the odds flip.' });
+    if (wHi && wLo && A.left > 120) cards.push({ name: 'Range edges', conf: 'Very low', entry: `This window has traded <b>${money(wLo, px)} – ${money(wHi, px)}</b>. A bounce off the low or a rejection at the high are classic chart plays.`, exit: 'Hold to the close.', stop: 'Cut on a clean break of the edge.', why: 'Tested: round-number and range "magnets" were no better than random (44.2% vs 43.2%), and spike follow-through was a coin flip. Treat as context, not a signal.' });
     if (A.kind === '15m') {
       const lv = px - 1.30 * u, net = 0.021 - pmFee(A.dnAsk || 0.5);
       lines.push({ v: lv, cls: 'entry', label: 'Momentum entry ≤' });
@@ -464,8 +510,10 @@ function viewPlan() {
   const T_ = x => x.conf === 'Avoid' ? '<span class="tier t-av">Avoid</span>' : tierBadge(x.conf);
   const cardsHTML = cards.map(x => x.custom ? x.html : `<section class="panel plancard ${(TIER[x.conf] || TIER['Very low']).cls}"><div class="row"><h2 style="margin:0">${esc(x.name)}</h2>${T_(x)}</div>
     <div class="steps"><div><i>1</i><span><b>Entry.</b> ${x.entry}</span></div><div><i>2</i><span><b>Exit.</b> ${x.exit}</span></div><div><i>3</i><span><b>Risk.</b> ${x.stop}</span></div></div><p class="why">${esc(x.why)}</p></section>`).join('');
-  return top + `<section class="panel">${planChart(A, lines, zones)}
-    <div class="legend pl">${PLAN.mode === 'custom' ? '<span><i class="sw2 entry"></i>entry</span><span><i class="sw2 tp"></i>take profit</span><span><i class="sw2 sl"></i>stop</span>' : '<span><i class="sw2 entry"></i>entry trigger</span><span><i class="sw2 tp"></i>Up ≈ 90¢</span><span><i class="sw2 sl"></i>Down ≈ 90¢</span><span><i class="sw2 zone"></i>entry window</span>'}<span><i class="sw mid"></i>target</span></div></section>` + cardsHTML +
+  return top + (PLAN.mode === 'suggested' ? bestSetupHTML(A, false) : '') + `<section class="panel">${planChart(A, lines, zones)}
+    <div class="legend pl">${(() => { const has = c_ => lines.some(l => l.cls === c_); const L = PLAN.mode === 'custom' ? '<span><i class="sw2 entry"></i>entry</span><span><i class="sw2 tp"></i>take profit</span><span><i class="sw2 sl"></i>stop</span>' :
+      (has('entry') ? '<span><i class="sw2 entry"></i>entry trigger</span>' : '') + (has('tp') ? '<span><i class="sw2 tp"></i>Up becomes favourite</span>' : '') + (has('sl') ? '<span><i class="sw2 sl"></i>Down becomes favourite</span>' : '') + (has('lvl') ? '<span><i class="sw2 lvl"></i>key level</span>' : '') + (has('rng') ? '<span><i class="sw2 rng"></i>likely close range</span>' : '') + (zones.length ? '<span><i class="sw2 zone"></i>entry window</span>' : '');
+      return L + '<span><i class="sw mid"></i>target</span>'; })()}</div></section>` + cardsHTML +
     (PLAN.mode === 'suggested' ? '<p class="muted small center">Switch to <b>Build your own</b> to plan any trade with your own entry, take profit and stop.</p>' : '');
 }
 
@@ -589,7 +637,7 @@ function viewMarket() {
     ${oddsBar(A)}
     ${M ? `<div class="chips"><span class="chip ${M.d1 < 0 ? 'd' : 'u'}">1m ${sgn(M.d1, A.px)}</span><span class="chip ${M.d3 < 0 ? 'd' : 'u'}">3m ${sgn(M.d3, A.px)}</span>${M.fast1 || M.fast3 ? '<span class="chip d">falling hard</span>' : M.up1 || M.up3 ? '<span class="chip u">rising hard</span>' : ''}<span class="chip">flow ${Math.round(S.flow * 100)}% buys</span></div>` : ''}
   </section>
-  <section class="panel callp ${A.act === 'BUY' ? (TIER[A.conf] || TIER.Low).cls : ''}">${callBlock(A, true)}</section>
+  <section class="panel callp ${A.act === 'BUY' ? (TIER[A.conf] || TIER.Low).cls : ''}">${callBlock(A, true)}${A.act !== 'BUY' ? bestSetupHTML(A, true) : ''}</section>
   ${(() => { const pr = predictionFor(A.coin, Math.max(1, Math.round(A.left / 60))); if (!pr) return ''; const b = A.best ?? A.up ?? 0.5, conf = Math.abs(b - 0.5) >= 0.08 ? 'Low' : 'Very low';
     return `<section class="panel predmini ${pstr(b).cls}"><div class="row"><b>Prediction for the close · ${etTime(A.st + A.sp)}</b>${pbadge(b)}</div><div class="row base" style="margin-top:6px"><span class="mono big2">${money(pr.mid, A.px)}</span><b class="${b >= 0.5 ? 'upc' : 'dnc'}">${b >= 0.5 ? '▲ Up' : '▼ Down'} ${c(Math.max(b, 1 - b))}%</b></div><div class="small muted">Half the time it closes between <span class="mono">${money(pr.lo50, A.px)} – ${money(pr.hi50, A.px)}</span>; 8 in 10 between <span class="mono">${money(pr.lo80, A.px)} – ${money(pr.hi80, A.px)}</span>.</div></section>`; })()}
   ${playbookHTML(A)}

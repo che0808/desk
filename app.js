@@ -215,7 +215,9 @@ async function notify(A) {
 /* ---------------- drawing ---------------- */
 const TIER = {
   Medium: { cls: 't-hi', name: 'Medium', bars: 2, note: 'Tested setup that made money in past data' },
-  Low: { cls: 't-lo', name: 'Low', bars: 1, note: 'Small edge; fees take a big share' }
+  Low: { cls: 't-lo', name: 'Low', bars: 1, note: 'Small edge; fees take a big share' },
+  'Very low': { cls: 't-vl', name: 'Very low', bars: 1, note: 'Untested here or too small to trust' },
+  Avoid: { cls: 't-av', name: 'Avoid', bars: 0, note: 'Lost money in past data' }
 };
 const meter = conf => { const T = TIER[conf]; const n = T ? T.bars : 0; return `<span class="meter ${T ? T.cls : ''}" aria-label="${T ? T.name : 'No'} confidence">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
 const tierBadge = conf => { const T = TIER[conf]; return T ? `<span class="tier ${T.cls}">${meter(conf)}${T.name}</span>` : ''; };
@@ -292,6 +294,101 @@ function head(title, sub, ticker) {
   <header class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></header>`;
 }
 
+
+/* ---------------- playbook: every strategy, live, even when there's no trade ---------------- */
+const kalshiMax = R => { let lo = 0, hi = 0.99; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (m + 0.07 * m * (1 - m) <= R) lo = m; else hi = m; } return lo; };
+function playbook(A) {
+  const out = [], S = SC[A.coin], px = A.px, u = (A.sd1 || 0.0006) * (px || 0), M = A.mom || {}, btc = A.coin === 'btc', now = nowS();
+  if (!px || A.up == null) return out;
+  const pct = x => Math.max(0, Math.min(1, x));
+  /* 1. Kalshi arb */
+  { const okK = A.coin === 'btc' || A.coin === 'eth';
+    const kUp = A.dnAsk != null ? kalshiMax(0.98 - A.dnAsk - pmFee(A.dnAsk)) : null, kDn = A.upAsk != null ? kalshiMax(0.98 - A.upAsk - pmFee(A.upAsk)) : null;
+    if (A.kind === '1h') out.push({ name: 'Kalshi arbitrage', conf: 'Very low', status: 'off', cond: "Kalshi's hourly crypto market is a ladder of price levels, not Up/Down, so a clean two-sided pair needs a Kalshi level at exactly this target. Rarely possible.", act: 'Use the 15-minute market for arbitrage.', ev: 'Tested on 15-minute markets only.', prog: null });
+    else out.push({ name: 'Kalshi arbitrage', conf: A.coin === 'btc' ? 'Medium' : okK ? 'Low' : 'Very low', status: A.left > 90 ? 'watch' : 'off',
+      cond: kUp != null ? `Look on Kalshi for <b>Up ≤ ${c(kUp)}¢</b> or <b>Down ≤ ${c(kDn)}¢</b>. Against Polymarket US now (Up ${c(A.upAsk)}¢ / Down ${c(A.dnAsk)}¢) that locks in 2¢+ a pair after fees.` : 'Waiting for Polymarket US prices.',
+      act: 'Buy that Kalshi side, then the opposite side on Polymarket US, same number of contracts. Hold both.',
+      ev: A.coin === 'btc' && A.kind === '15m' ? 'Same winner on both 100% of 5,601 windows; ~3–5 profitable gaps a day at app fees.' : 'Same mechanism, but only BTC 15-min was tested. Check the market exists on Kalshi.', prog: null }); }
+  /* 2. Near-certain side */
+  { const lead = Math.max(A.upAsk || 0, A.dnAsk || 0), side = (A.upAsk || 0) >= (A.dnAsk || 0) ? 'Up' : 'Down', inWin = A.left >= 900 && A.left <= 1740;
+    const conf = btc && A.kind === '1h' ? 'Medium' : 'Very low';
+    const st = A.kind !== '1h' ? 'off' : inWin && lead >= 0.90 && lead <= 0.98 ? 'live' : A.left > 1740 || inWin ? 'watch' : 'off';
+    out.push({ name: 'Near-certain side', conf, status: st,
+      cond: A.kind !== '1h' ? 'Only tested on hourly markets (window 29→15 min before the close).' : A.left > 1740 ? `Window opens in <b>${mm(A.left - 1740)}</b>. Then look for a side at 90–98¢ (${side} is ${c(lead)}¢ now).` : inWin ? `In the window now. ${side} at <b>${c(lead)}¢</b>; needs 90–98¢.` : 'Window has passed for this hour.',
+      act: `Buy the side at 90–98¢ and hold to the close. Don't pay 99¢.`, ev: conf === 'Medium' ? 'Won ~97%; +0.5–1.9¢ a contract in past data (fees are tiny near 95¢).' : 'Untested on this coin; small edge if any.', prog: A.kind === '1h' ? pct((lead - 0.5) / 0.4) : null }); }
+  /* 3. Breakout fade */
+  { const hi = S.cs.filter(x => x[0] >= now - 3600 && x[0] < now - 120).map(x => x[2]), h60 = hi.length >= 40 ? Math.max(...hi) : null, early = A.left > 2400;
+    const conf = btc && A.kind === '1h' ? (0.047 - pmFee(A.dnAsk || 0.5) > 0.01 ? 'Medium' : 'Low') : 'Very low';
+    out.push({ name: 'Breakout fade', conf, status: A.kind !== '1h' ? 'off' : early && h60 && px > h60 ? 'live' : early ? 'watch' : 'off',
+      cond: A.kind !== '1h' ? 'Only tested on hourly markets (first 20 minutes).' : !h60 ? 'Building the 60-minute high…' : early ? `Triggers if ${NAME[A.coin]} breaks above <b>${money(h60, px)}</b> (60-min high), <b>${money(Math.max(0, h60 - px), px)}</b> away, in the next ${mm(A.left - 2400)}.` : 'Only runs in the first 20 minutes of the hour.',
+      act: 'Buy Down, sell 3¢ higher; hold if not hit.', ev: `+4.7¢ before fees on the old hourly market (~+${c(Math.max(0, 0.047 - pmFee(A.dnAsk || 0.5)))}¢ after your fee); not yet confirmed on Polymarket US.`, prog: h60 ? pct(1 - Math.max(0, h60 - px) / Math.max(4 * u, 1e-9)) : null }); }
+  /* 4. Momentum down */
+  { const need = 1.30 * u, drop = Math.max(0, -(M.d1 || 0)), net = 0.021 - pmFee(A.dnAsk || 0.5);
+    const conf = btc && A.kind === '15m' ? (net > 0.005 ? 'Low' : 'Very low') : 'Very low';
+    out.push({ name: 'Momentum (after a hard drop)', conf, status: A.kind === '15m' && A.left > 90 ? (M.fast1 ? 'live' : 'watch') : 'off',
+      cond: A.kind !== '15m' ? 'Tested on 15-minute markets only.' : `Triggers if ${NAME[A.coin]} falls <b>${money(need, px)}</b> in one minute (now ${sgn(M.d1 || 0, px)}).`,
+      act: 'Buy Down and hold to the close (selling early lost money).', ev: `+2¢ before fees in 90 days of BTC data; after your fee ≈ ${net >= 0 ? '+' : '−'}${Math.abs(100 * net).toFixed(1)}¢.${net <= 0.005 ? ' Only worth it at API fees.' : ''}`, prog: A.kind === '15m' ? pct(drop / Math.max(need, 1e-9)) : null }); }
+  /* 5. Lean (not a trade) */
+  { const b = A.best ?? A.up, side = b >= 0.5 ? 'Up' : 'Down', edge = Math.abs(b - 0.5);
+    out.push({ name: 'Market lean', conf: 'Very low', status: 'info',
+      cond: `Best estimate <b>${side} ${c(Math.max(b, 1 - b))}%</b> (market ${c(A.up)}¢${A.mine != null && A.T && A.T.exact ? `, my model ${c(A.mine)}%` : ''}). ${edge < 0.06 ? 'Basically a coin flip.' : 'The price already reflects this.'}`,
+      act: `Not a trade on its own: you'd pay ${(100 * pmFee(side === 'Up' ? A.upAsk || 0.5 : A.dnAsk || 0.5)).toFixed(1)}¢ in fees for odds the price already includes.`, ev: 'Betting against the market price lost 0.6–5.6¢ a contract in strict tests.', prog: null }); }
+  /* 6. Final minute */
+  if (A.left < 90) out.push({ name: 'Final minute', conf: 'Avoid', status: 'avoid', cond: `Settles on the 60-second average${A.lockSecs ? `; ${A.lockSecs}s already locked at ${money(A.lockAvg, px)}` : ''}.`, act: 'Avoid new entries: last-minute bets lost 4–10¢ even acting in 2 seconds.', ev: 'Tested on 25,000+ five-minute markets.', prog: null });
+  /* 7. Traps */
+  if (M.up1 || M.up3) out.push({ name: 'Chasing a spike', conf: 'Avoid', status: 'avoid', cond: `${NAME[A.coin]} is rising fast (${sgn(M.d3 || 0, px)} in 3 min).`, act: "Don't buy Up on the spike.", ev: 'Buying Up after spikes lost 1.2–2.9¢ a contract.', prog: null });
+  if ((A.upAsk != null && A.upAsk < 0.25) || (A.dnAsk != null && A.dnAsk < 0.25)) out.push({ name: 'Cheap long-shot', conf: 'Avoid', status: 'avoid', cond: `${(A.upAsk || 1) < 0.25 ? 'Up' : 'Down'} costs under 25¢.`, act: "Don't buy it for the big payout.", ev: 'Long-shots lost about 36% of money staked on Kalshi hourly (fair sample).', prog: null });
+  const order = { live: 0, watch: 1, info: 2, avoid: 3, off: 4 }; out.sort((a, b) => order[a.status] - order[b.status]);
+  return out;
+}
+function playbookHTML(A) {
+  const items = playbook(A); if (!items.length) return '';
+  const lab = { live: 'LIVE', watch: 'WATCHING', info: 'READ', avoid: 'AVOID', off: 'NOT NOW' };
+  return `<section class="panel"><h2>Playbook <span class="muted small">every strategy for this market, live</span></h2><div class="pb">${items.map(x => { const T = TIER[x.conf] || TIER['Very low'];
+    return `<div class="pbi ${T.cls} st-${x.status}"><div class="row"><b>${esc(x.name)}</b><span class="pbs st-${x.status}"><i></i>${lab[x.status]}</span></div>
+      <div class="pbt">${x.conf === 'Avoid' ? '<span class="tier t-av">Avoid</span>' : tierBadge(x.conf)}</div>
+      <div class="pbc">${x.cond}</div>${x.prog != null ? `<div class="pbar"><span style="width:${Math.round(100 * x.prog)}%"></span></div>` : ''}
+      <div class="pba"><b>If it triggers:</b> ${esc(x.act)}</div><div class="pbe">${esc(x.ev)}</div></div>`; }).join('')}</div></section>`;
+}
+
+/* ---------------- predictions: committed, recorded and scored ---------------- */
+const pstr = p => { const q = Math.max(p, 1 - p); return q >= 0.85 ? { cls: 't-hi', name: 'Strong', bars: 3 } : q >= 0.62 ? { cls: 't-lo', name: 'Leaning', bars: 2 } : { cls: 't-vl', name: 'Toss-up', bars: 1 }; };
+const pbadge = p => { const T = pstr(p); return `<span class="tier ${T.cls}"><span class="meter ${T.cls}">${[1, 2, 3].map(i => `<i class="${i <= T.bars ? 'on' : ''}"></i>`).join('')}</span>${T.name}</span>`; };
+let PRED = ls.get('desk_pred', []);
+const HZ = [[15, '15 min'], [60, '1 hour'], [240, '4 hours'], [1440, '24 hours']];
+function predictionFor(k, H, now = nowS()) {
+  const px = price(k); if (!px || !P[k]) return null;
+  let sum = 0; for (let m = 0; m < H; m++) sum += season(k, now + 60 * m);
+  const base = forecastVar(k, Math.min(H, 60)); if (!base) return null;
+  let s60 = 0; for (let m = 0; m < Math.min(H, 60); m++) s60 += season(k, now + 60 * m);
+  const sd = Math.sqrt(base / Math.max(s60, 1e-9) * sum);
+  let mu = 0; const hid = `${k}-1h`, hst = winStart(3600, now), hev = PM[`${hid}-${hst}`];
+  if (hev && hev.up != null) { const hA = assess(hid); if (hA.T && hA.T.exact && hA.best != null && hA.left > 120) { const sdH = Math.sqrt(forecastVar(k, hA.left / 60) || 1e-8); const tilt = Math.log(hA.T.v / px) + PhiInv(Math.min(0.97, Math.max(0.03, hA.best))) * sdH; mu = tilt * Math.min(1, H / (hA.left / 60)); } }
+  const pUp = Phi(mu / sd), q = z => px * Math.exp(mu + z * sd);
+  const edge = Math.abs(pUp - 0.5), conf = edge >= 0.08 ? 'Low' : 'Very low';
+  return { k, H, t: Math.round(now), at: Math.round(now + 60 * H), px, mid: q(0), lo50: q(-0.674), hi50: q(0.674), lo80: q(-1.282), hi80: q(1.282), pUp, conf, sd };
+}
+function logPredictions() {
+  const now = nowS();
+  for (const k of CFG.coins) for (const [H] of HZ) {
+    const slot = Math.floor(now / (60 * Math.min(H, 240))), key = `${k}-${H}-${slot}`;
+    if (PRED.some(p => p.key === key)) continue;
+    const p = predictionFor(k, H, now); if (!p) continue;
+    PRED.push(Object.assign(p, { key, res: null })); if (PRED.length > 3000) PRED = PRED.slice(-2500); ls.set('desk_pred', PRED);
+  }
+}
+function scorePredictions() {
+  const now = nowS(); let changed = false;
+  for (const p of PRED) {
+    if (p.res || now < p.at + 120) continue;
+    const S = SC[p.k], arr = p.H <= 240 ? S.cs : S.c5, step = p.H <= 240 ? 60 : 300; let best = null;
+    for (const x of arr) { const t = x[0] + step; if (t <= p.at && (!best || t > best[0])) best = [t, x[4]]; }
+    if (!best || p.at - best[0] > 2 * step) { if (now > p.at + 86400) { p.res = { miss: true }; changed = true; } continue; }
+    const a = best[1]; p.res = { actual: a, dir: (a >= p.px) === (p.pUp >= 0.5), in50: a >= p.lo50 && a <= p.hi50, in80: a >= p.lo80 && a <= p.hi80 }; changed = true;
+  }
+  if (changed) ls.set('desk_pred', PRED);
+}
+
 /* ---------------- views ---------------- */
 /* ---------------- prediction: forecast cone + potential paths ---------------- */
 function rng(seed) { let x = seed % 2147483647; if (x <= 0) x += 2147483646; return () => (x = x * 16807 % 2147483647) / 2147483647; }
@@ -340,7 +437,15 @@ function viewPredict() {
   const rows = [15, 60, 240, 1440].map(m => { const v = forecastVar(k, Math.min(m, 60)) / Math.max(1, [...Array(Math.min(m, 60)).keys()].reduce((a, x) => a + season(k, now + 60 * x), 0)) * [...Array(m).keys()].reduce((a, x) => a + season(k, now + 60 * x), 0); const sd = Math.sqrt(v);
     const touch = d => Math.min(1, 2 * (1 - Phi(Math.log(1 + d) / sd)));
     return `<tr><td>${m < 60 ? m + ' min' : m / 60 + ' h'}</td><td class="mono">±${money(px * (Math.exp(0.674 * sd) - 1), px)}</td><td class="mono">±${money(px * (Math.exp(1.282 * sd) - 1), px)}</td><td>${Math.round(100 * touch(0.01))}%</td><td>${Math.round(100 * touch(0.02))}%</td></tr>`; }).join('');
-  return head('Predict', `${FULL[k]} · where it's likely to be over the next ${H < 60 ? H + ' minutes' : H / 60 + (H === 60 ? ' hour' : ' hours')}`) + seg +
+  const preds = HZ.map(([m, n]) => { const pr = predictionFor(k, m, now); if (!pr) return ''; const up = pr.pUp >= 0.5, T = pstr(pr.pUp);
+    return `<button class="pcard ${T.cls} ${m === H ? 'on' : ''}" data-ph="${m}"><div class="row"><span class="muted small">In ${n} · ${etTime(pr.at)}</span><span class="small ${T.cls}c">${T.name}</span></div>
+      <div class="mono pv">${money(pr.mid, px)}</div><div class="row small"><b class="${up ? 'upc' : 'dnc'}">${up ? '▲ Up' : '▼ Down'} ${c(Math.max(pr.pUp, 1 - pr.pUp))}%</b><span class="muted mono">±${money(pr.hi50 - pr.mid, px)}</span></div></button>`; }).join('');
+  const done = PRED.filter(p => p.res && !p.res.miss && p.k === k), recs = HZ.map(([m, n]) => { const a = done.filter(p => p.H === m); if (!a.length) return `<tr><td>${n}</td><td colspan="4" class="muted">no results yet</td></tr>`;
+    const r_ = f => Math.round(100 * a.filter(f).length / a.length) + '%'; return `<tr><td>${n}</td><td>${a.length}</td><td>${r_(p => p.res.dir)}</td><td>${r_(p => p.res.in50)}</td><td>${r_(p => p.res.in80)}</td></tr>`; }).join('');
+  const open = PRED.filter(p => !p.res && p.k === k).length;
+  return head('Predict', `${FULL[k]} · committed predictions, scored automatically`) + seg + `<div class="preds">${preds}</div>
+  <section class="panel"><h2>Track record <span class="muted small">${open} waiting to be scored</span></h2><div class="scroll"><table><tr><th>Horizon</th><th>Scored</th><th>Direction</th><th>In 50%</th><th>In 80%</th></tr>${recs}</table></div>
+    <p class="muted small">A well-calibrated forecast lands in its 50% range about half the time and its 80% range about 8 in 10. Direction near 50% is expected: that part is a coin flip. Predictions are logged while the app is open.</p></section>` +
   `<section class="panel"><div class="row base"><span class="bigpx mono ${tick(k)}">${money(px)}</span><span class="small muted">BRTI index</span></div>
     ${svg}
     <div class="legend pl"><span><i class="sw b50"></i>50% range</span><span><i class="sw b80"></i>80%</span><span><i class="sw b95"></i>95%</span><span><i class="sw simp"></i>possible paths</span><span><i class="sw mid"></i>centre</span></div></section>
@@ -391,6 +496,9 @@ function viewMarket() {
     ${M ? `<div class="chips"><span class="chip ${M.d1 < 0 ? 'd' : 'u'}">1m ${sgn(M.d1, A.px)}</span><span class="chip ${M.d3 < 0 ? 'd' : 'u'}">3m ${sgn(M.d3, A.px)}</span>${M.fast1 || M.fast3 ? '<span class="chip d">falling hard</span>' : M.up1 || M.up3 ? '<span class="chip u">rising hard</span>' : ''}<span class="chip">flow ${Math.round(S.flow * 100)}% buys</span></div>` : ''}
   </section>
   <section class="panel callp ${A.act === 'BUY' ? (TIER[A.conf] || TIER.Low).cls : ''}">${callBlock(A, true)}</section>
+  ${(() => { const pr = predictionFor(A.coin, Math.max(1, Math.round(A.left / 60))); if (!pr) return ''; const b = A.best ?? A.up ?? 0.5, conf = Math.abs(b - 0.5) >= 0.08 ? 'Low' : 'Very low';
+    return `<section class="panel predmini ${pstr(b).cls}"><div class="row"><b>Prediction for the close · ${etTime(A.st + A.sp)}</b>${pbadge(b)}</div><div class="row base" style="margin-top:6px"><span class="mono big2">${money(pr.mid, A.px)}</span><b class="${b >= 0.5 ? 'upc' : 'dnc'}">${b >= 0.5 ? '▲ Up' : '▼ Down'} ${c(Math.max(b, 1 - b))}%</b></div><div class="small muted">Half the time it closes between <span class="mono">${money(pr.lo50, A.px)} – ${money(pr.hi50, A.px)}</span>; 8 in 10 between <span class="mono">${money(pr.lo80, A.px)} – ${money(pr.hi80, A.px)}</span>.</div></section>`; })()}
+  ${playbookHTML(A)}
   <section class="panel tbox"><label for="tgt">${A.T && A.T.exact ? `Target <b class="mono">${money(A.T.v, A.px)}</b> · ${esc(A.T.src)}` : '<b class="hot">Type the Target from your app</b> for exact odds'}</label>
     <div class="row gap"><input id="tgt" type="text" inputmode="decimal" placeholder="${A.px ? (A.px * 0.999).toFixed(dp(A.px)) : 'Target'}"><button id="tgtset" class="primary">Set</button></div></section>
   <details class="panel facts" ${ls.get('desk_facts', false) ? 'open' : ''}><summary>Details</summary><dl>
@@ -521,6 +629,7 @@ function render() {
   for (const coin of COINS) { const px = price(coin), S = SC[coin]; if (px && (!S.samp.length || nowS() - S.samp[S.samp.length - 1][0] >= 1)) { S.samp.push([nowS(), px]); if (S.samp.length > 4000) S.samp = S.samp.slice(-3000); } }
   for (const id of MARKETS) { if (!CFG.coins.includes(split(id).coin)) continue; const A = assess(id); if (A.act === 'BUY' && !DEMO && record(A)) notify(A); }
   if (DEMO && !flash) { const A = assess('btc-1h'); if (A.act === 'BUY') flash = { text: 'BTC 1h · BUY UP ≤ 94¢', sub: 'Near-certain side · Medium confidence (demo)', tier: 't-hi', side: 'Up', until: nowS() + 30, id: 'btc-1h' }; }
+  try { logPredictions(); } catch (e) {}
   if (VIEW === 'settings' && shown === 'settings') return;
   const active = document.activeElement, keep = active && active.tagName === 'INPUT' && active.id ? { id: active.id, v: active.value, s: active.selectionStart } : null;
   shown = VIEW;
@@ -564,7 +673,7 @@ function wire() {
 /* ---------------- loops ---------------- */
 setInterval(fetchIndex, 2000);
 async function fastLoop() { await Promise.all(CFG.coins.map(fetchCoinFast)); await Promise.all(MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(id => fetchMarket(id).catch(() => {}))); }
-async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); }
+async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); try { scorePredictions(); } catch (e) {} }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 fetchIndex();
 app.innerHTML = `<main>${head('Up/Down Desk', 'Connecting to live prices…')}<div class="grid">${MARKETS.map(() => '<div class="card skel"></div>').join('')}</div></main>` + nav(); wire();

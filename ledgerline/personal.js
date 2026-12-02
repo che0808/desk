@@ -86,6 +86,8 @@ function loadSamplePersonal() {
     { type: 'Roth IRA', name: 'Fidelity Roth IRA', bal: 3400, contrib: 100 }, { type: 'Brokerage', name: 'Robinhood', bal: 650, contrib: 0 }
   ].map(a => Object.assign({ id: uid(), g: ACCT_TYPES[a.type] }, a));
   sp.inv.hold = sampleHoldings(); sp.inv.quiz = { h: 4, d: 3, e: 2, g: 3, s: 2 }; sp.credit = { late: 'none', oldest: 5.5, avg: 2, inq: 1, newacc: 1 };
+  sp.goals = [{ id: uid(), name: 'Emergency fund', target: 9500, saved: 2150, months: 24 }, { id: uid(), name: 'Apartment deposit + move', target: 2400, saved: 300, months: 8 }, { id: uid(), name: 'Spring break trip', target: 900, saved: 150, months: 4 }];
+  sp.ret = { age: 24, retAge: 65, spend: 4000, ss: 1800, mo: 100, rate: 4 };
 }
 
 /* ---------------- analysis ---------------- */
@@ -223,7 +225,7 @@ function actionsP(X) {
   if (subs.length >= 3) { const t = sum(subs.map(s => s.amt)); out.push(['w', `Review ${subs.length} subscriptions (${fmt(t)}/mo)`, `That's ${fmt(t * 12)} a year. Cancel one or two you don't use every week.`, 'What subscriptions do I have?']); }
   if (P && P.inc3) { const L = P.M[P.k], din = L.cats['Dining out'] ? -L.cats['Dining out'] : 0;
     if (din / P.inc3 > 0.08) out.push(['w', `Dining out was ${fmt(din)} in ${mName(P.k)}`, `That's ${pct(din / L.inc)} of what you earned. Cooking a few more meals to cut it by a third frees about ${fmt(din / 3)} a month.`, 'How can I save more money?']);
-    if (P.kept3 / P.inc3 < 0.1) out.push(['w', 'Aim to keep 10–20% of what you earn', `Lately you keep ${pct(P.kept3 / P.inc3)}. Small cuts add up: an extra ${fmt(P.inc3 * 0.05)} a month is ${fmt(P.inc3 * 0.6)} a year.`, 'How can I save more money?']); }
+    { const C = coachP(X); if (C) out.push([C[0], C[1], C[2], 'How can I save more money?']); } }
   if (!X.highDebt.some(d => d.g === 'card') && A.has && A.cash >= spend * 3 && A.invContrib === 0) out.push(['g', 'Start investing automatically', 'Your cards are clear and your cushion is solid. Even $100 a month into a low-cost index fund adds up over time.', 'Should I invest or pay off debt?']);
   if (!out.length) out.push(['g', "You're on track", 'No urgent moves. Keep paying everything on time and let your savings grow.', 'How healthy are my finances?']);
   return out.slice(0, 4);
@@ -291,9 +293,11 @@ function viewSpendP(X) {
     <div class="card"><div class="hd"><h2>Money in</h2><b class="num">${fmt(inc)}</b></div>${catRows(Object.entries(incs).sort((a, b) => b[1] - a[1]).map(([c, v]) => [c, v, null, colP(c)]), 0)}<p class="small sub" style="margin:10px 0 0">${incs['Side hustle'] ? `Your side hustle brought in ${fmt(incs['Side hustle'])}. Turn on Business mode to track it like a business, including taxes you may owe on it.` : 'Income from paychecks, side work and other deposits.'}</p></div></div>`;
 }
 function viewPlanP(X) {
-  const { sp, A, P, plan } = X, tab = sp.plan === 'afford' ? 'afford' : 'debt';
+  const { sp, A, P, plan } = X, tab = ['afford', 'goals', 'retire'].includes(sp.plan) ? sp.plan : 'debt';
   let body = '';
-  if (tab === 'debt') {
+  if (tab === 'goals') body = viewGoals(X);
+  else if (tab === 'retire') body = viewRetire(X);
+  else if (tab === 'debt') {
     if (!A.debts.length) body = `<div class="card empty"><div class="ic">${I('card')}</div><h2>Add your cards and loans</h2><p>Enter balances, rates and minimum payments, and Ledgerline builds a payoff plan and shows your debt-free date.</p><button class="btn p" data-act="addacct" data-g="card">${I('plus')}Add a card or loan</button></div>`;
     else { const base = payoff(A.debts, 0, sp.method, true), pl = plan, mins = A.mins;
       const sv = base && !base.never && !pl.never ? base.interest - pl.interest : null;
@@ -327,7 +331,7 @@ function viewPlanP(X) {
         <div class="it"><span class="pill g">2</span><div class="small">A new monthly cost should leave you keeping 10% or more of what you earn.</div></div>
         <div class="it"><span class="pill g">3</span><div class="small">If it goes on a credit card, pay it off before the due date. Otherwise the real price includes interest.</div></div></div></div></div>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Plan ahead</div><h1>${tab === 'debt' ? 'Get out of <em>debt</em>' : 'Can I <em>afford it?</em>'}</h1></div>${seg('data-ptab', tab, [['debt', 'Debt payoff'], ['afford', 'Afford it?']])}</div>${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Plan ahead</div><h1>${{ debt: 'Get out of <em>debt</em>', afford: 'Can I <em>afford it?</em>', goals: 'Save for <em>what matters</em>', retire: 'Plan your <em>retirement</em>' }[tab]}</h1></div>${seg('data-ptab', tab, [['debt', 'Debt payoff'], ['goals', 'Goals'], ['retire', 'Retirement'], ['afford', 'Afford it?']])}</div>${body}`;
 }
 function openAcctForm(id, g) {
   const sp = S.p, a = id ? sp.accts.find(x => x.id === id) : { type: g === 'card' ? 'Credit card' : g === 'loan' ? 'Student loan' : g === 'invest' ? 'Roth IRA' : 'Checking' };

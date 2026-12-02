@@ -78,5 +78,5 @@ function viewCredit(X) {
 }
 function wireCredit() {
   app.querySelectorAll('[data-cr]').forEach(s => s.onchange = () => { const k = s.dataset.cr; S.p.credit[k] = k === 'late' ? s.value : +s.value; save(); render(); });
-  app.querySelectorAll('[data-crsim]').forEach(r => { r.oninput = () => { r.nextElementSibling.textContent = r.value + '%'; }; r.onchange = () => { S.p.creditSim = +r.value; save(); render(); }; });
+  app.querySelectorAll('[data-crsim]').forEach(r => { r.oninput = () => { S.p.creditSim = +r.value; liveRender(); }; r.onchange = () => save(); });
 }

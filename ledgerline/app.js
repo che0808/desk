@@ -125,18 +125,39 @@ function goTo(view, ds = {}) {
 }
 
 /* ---------------- render & events ---------------- */
+function pageBody() {
+  const sp = SP();
+  const valid = NAV[isBiz() ? 'b' : 'p'].map(n => n[0]); if (!valid.includes(sp.view)) sp.view = 'home';
+  if (!hasData(sp)) return viewOnboard();
+  if (sp.view === 'txns') return viewTxns();
+  if (isBiz()) { const X = bizCtx();
+    return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
+  const X = perCtx();
+  return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
+}
 function render() {
   applyTheme();
   if (!hasData(S.p) && !hasData(S.b)) { app.innerHTML = viewLanding(); wire(); return; }
-  const sp = SP(); let body;
-  const valid = NAV[isBiz() ? 'b' : 'p'].map(n => n[0]); if (!valid.includes(sp.view)) sp.view = 'home';
-  if (!hasData(sp)) body = viewOnboard();
-  else if (sp.view === 'txns') body = viewTxns();
-  else if (isBiz()) { const X = bizCtx();
-    body = !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
-  else { const X = perCtx();
-    body = sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X); }
-  app.innerHTML = shell(body); if (UI.anim) countUp(); UI.anim = false; wire();
+  app.innerHTML = shell(pageBody()); if (UI.anim) countUp(); UI.anim = false; wire();
+}
+/* live update: rebuild the page off-screen and patch only what changed, so a slider keeps working mid-drag */
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.data !== b.data) a.data = b.data; return; }
+  if (a.nodeType !== 1) return;
+  const keepOpen = a.nodeName === 'DETAILS';
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value && !(keepOpen && at.name === 'open')) a.setAttribute(at.name, at.value);
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && !(keepOpen && at.name === 'open')) a.removeAttribute(at.name);
+  if (/INPUT|SELECT|TEXTAREA/.test(a.nodeName)) { if (a !== document.activeElement && b.value !== undefined && a.value !== b.value) a.value = b.value; if (a.nodeName !== 'SELECT') return; }
+  const ac = [...a.childNodes], bc = [...b.childNodes];
+  for (let i = 0; i < Math.max(ac.length, bc.length); i++) { if (!ac[i]) a.appendChild(bc[i]); else if (!bc[i]) ac[i].remove(); else morph(ac[i], bc[i]); }
+}
+let liveQ = 0;
+function liveRender() {
+  if (liveQ) return; liveQ = requestAnimationFrame(() => { liveQ = 0;
+    if (!hasData(S.p) && !hasData(S.b)) return; const t = document.createElement('div'); t.innerHTML = shell(pageBody());
+    const ac = [...app.childNodes], bc = [...t.childNodes]; for (let i = 0; i < Math.max(ac.length, bc.length); i++) { if (!ac[i]) app.appendChild(bc[i]); else if (!bc[i]) ac[i].remove(); else morph(ac[i], bc[i]); }
+    app.querySelectorAll('.fade-in').forEach(e => e.classList.remove('fade-in')); wire(); });
 }
 /* numbers count up from zero when a page opens */
 function countUp() {
@@ -175,15 +196,14 @@ function wire() {
   A('[data-growr]', b => b.onclick = () => { sp.grow.r = +b.dataset.growr; save(); render(); });
   A('[data-unc]', b => b.onclick = () => { UI.onlyUnc = b.dataset.unc === '1'; render(); });
   A('[data-affk]', b => b.onclick = () => { sp.aff.kind = b.dataset.affk; save(); render(); });
-  const aa = $('#aff_amt'); if (aa) aa.onchange = () => { sp.aff.amt = Math.max(0, +aa.value || 0); save(); render(); };
+  const aa = $('#aff_amt'); if (aa) aa.oninput = () => { sp.aff.amt = Math.max(0, +aa.value || 0); save(); liveRender(); };
   const aw = $('#aff_wk'); if (aw) aw.onchange = () => { sp.aff.wk = +aw.value; save(); render(); };
-  const live = (sel, show, set) => A(sel, r => { r.oninput = () => { r.nextElementSibling.textContent = show(+r.value); }; r.onchange = () => { set(r, +r.value); save(); render(); }; });
+  const live = (sel, show, set) => A(sel, r => { r.oninput = () => { set(r, +r.value); liveRender(); }; r.onchange = () => save(); });
   live('[data-scen]', v => (v > 0 ? '+' : '') + v + '%', (r, v) => sp.scen[r.dataset.scen] = v);
   live('[data-min]', v => fmt(v, { short: 1 }), (r, v) => sp.minCash = v);
   live('[data-extra]', v => fmt(v), (r, v) => sp.extra = v);
   live('[data-grow]', v => fmt(v), (r, v) => sp.grow[r.dataset.grow] = v);
-  A('[data-grow="yrs"]', r => r.oninput = () => { r.nextElementSibling.textContent = r.value; });
-  if (!isBiz() && sp.view === 'invest') wireInvest(); if (!isBiz() && sp.view === 'credit') wireCredit();
+  if (!isBiz() && sp.view === 'invest') wireInvest(); if (!isBiz() && sp.view === 'credit') wireCredit(); if (!isBiz() && sp.view === 'plan') wirePlanX();
   A('[data-cat]', s => s.onchange = () => { const t = sp.txns.find(x => x.id === s.dataset.cat); if (!t) return; t.cat = s.value; const key = merchantKey(t.desc);
     const same = sp.txns.filter(x => x !== t && merchantKey(x.desc) === key && x.cat !== s.value && Math.sign(x.amt) === Math.sign(t.amt));
     if (key && same.length && confirm(`Also set ${same.length} other "${key}" transaction${same.length > 1 ? 's' : ''} to ${s.value}, and remember it for future imports?`)) { same.forEach(x => x.cat = s.value); sp.rules = sp.rules.filter(r => r[0] !== key); sp.rules.unshift([key, s.value]); }

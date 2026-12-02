@@ -22,7 +22,12 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 - **Credit score estimate:** a FICO-style estimate (300–850) from your card balances, limits and loans plus five quick questions (late payments, account age, applications, new accounts). Shows what each factor is doing, how many points paying cards down would add, and a utilization what-if slider. Clearly labeled as an estimate: no credit pull.
 - **Upcoming bills:** recurring charges plus card and loan due dates.
 - **"Can I afford it?"** for a one-time purchase or a new monthly cost, judged against your cash cushion and what you actually keep each month.
+- **Evidence engine:** every projection is tested against real US market history, 1872–2025 (S&P 500 total return, 10-year Treasuries and CPI, computed from Robert Shiller's data). Plans show the worst, typical and best outcome across every historical starting year, not a single assumed return.
+- **Plan:** debt payoff, savings goals (monthly amount, where to keep the money, whether your goals fit what you keep), and a retirement planner (your number via the 4% rule, odds of reaching it historically, how much to invest to hit it in 3 of 4 periods, and how long withdrawals lasted).
+- **Coaching:** blunt when it should be, e.g. "you keep 6% of what you earn; you need $X more a month: that's about N extra hours".
 - **Invest (its own page):**
+  - **My plan:** exactly what to do with your money, in order, with specific index funds (ETFs, Fidelity or Schwab), dollars per fund per month, and setup steps.
+  - **Stocks:** the evidence on stock picking (SPIVA, Bessembinder), a "core & explore" cap, and a 9-question stock scorecard with a grade.
   - **Overview:** holdings with gain/loss, allocation, a diversification score and warnings (oversized single stocks, too much crypto, no international, cash drag), plus a "next dollar" checklist.
   - **Long-term:** a 5-question style quiz that sets a target mix, what to add to get back on target, a simple three-fund / target-date explainer, a growth projector, and real crash-and-recovery history.
   - **Short-term:** where to keep money needed within ~2 years, an honest look at trading odds, a bullish/bearish signal check (trend, moving averages, RSI, volume, news, valuation) and a trade planner (position size, stop-loss, risk/reward, break-even win rate).

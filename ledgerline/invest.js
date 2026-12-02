@@ -144,53 +144,81 @@ function tradeCalc(tp, acctDefault) {
 function viewInvest(X) {
   const sp = S.p, iv = sp.inv, P = portfolio(sp), prof = profileOf(iv.quiz), tab = iv.tab;
   const stack = P.total && P.H.length ? BUCKETS.filter(b => P.by[b[0]]).map(b => `<i style="width:${(100 * P.share(b[0])).toFixed(2)}%;background:${b[2]}" title="${b[1]} ${pct(P.share(b[0]))}"></i>`).join('') : '';
-  const yrs = 30, f30 = fv(P.total, X.A.invContrib, 7, yrs);
+  const yrs = 30, B30 = backtest(MIXES[styleOf(iv)], P.total, X.A.invContrib, yrs), f30 = B30 ? B30.med.v : fv(P.total, X.A.invContrib, 7, yrs);
   const hero = `<div class="card ihero"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">Your investments${isSample(sp) ? ' · sample prices' : ''}</div><div class="big num">${fmt(P.total)}</div>
       ${P.gain != null ? `<span class="pill ${P.gain >= 0 ? 'g' : 'r'}" style="${P.gain >= 0 ? 'background:rgba(47,214,156,.2);color:#7cf0c6' : 'background:rgba(255,107,136,.2);color:#ffb0c0'}">${P.gain >= 0 ? '▲' : '▼'} ${fmt(Math.abs(P.gain))} (${pct(Math.abs(P.gain) / (P.basis || 1), 1)}) all time</span>` : ''}</div>
-      <div class="row" style="gap:26px"><div class="stat"><b>${fmt(X.A.invContrib)}/mo</b><span>you add</span></div><div class="stat"><b>${fmt(f30, { short: 1 })}</b><span>in 30 yrs at 7%</span></div><div class="stat"><b>${prof ? prof.name : '—'}</b><span>risk profile</span></div></div></div>
+      <div class="row" style="gap:26px"><div class="stat"><b>${fmt(X.A.invContrib)}/mo</b><span>you add</span></div><div class="stat"><b>${fmt(f30, { short: 1 })}</b><span>in 30 yrs (historical median)</span></div><div class="stat"><b>${styleOf(iv)}</b><span>your mix</span></div></div></div>
     ${stack ? `<div class="stack" style="margin-top:22px">${stack}</div><div class="legend" style="color:rgba(255,255,255,.7)">${BUCKETS.filter(b => P.by[b[0]]).map(b => `<span><i style="background:${b[2]}"></i>${b[1]} ${pct(P.share(b[0]))}</span>`).join('')}</div>` : ''}
     <div class="chips" style="justify-content:flex-start">${['Should I invest or pay off debt?', 'What does bullish mean?', 'How should I invest for a few months?'].map(chipQ).join('')}</div></div>`;
   let body = '';
+  const st = styleOf(iv), W = MIXES[st];
   if (tab === 'overview') {
-    const steps = investSteps(X), now = steps.findIndex(s => !s[2]);
-    body = `<div class="grid g21 mt top"><div class="card"><div class="hd"><h2>Your holdings</h2><button class="btn ghost" data-act="addhold">${I('plus')}Add</button></div>
+    const steps = investSteps(X), now = steps.findIndex(s => !s[2]), PL = investPlan(X), F = FUNDS[iv.broker || 'etf'];
+    const split = [[F[1][0], 0.7 * W.s, '#6d5dfc'], [F[1][1], 0.3 * W.s, '#18c8b0'], [F[1][2], W.b + W.c, '#3b82f6']].filter(r => r[1] > 0);
+    const B = backtest(W, P.total, PL.mo, +sp.grow.yrs || 30), coach = typeof coachP === 'function' ? coachP(X) : null;
+    body = `<div class="card mt plan"><div class="hd"><h2>${I('ai')} Here's what I'd do with your money</h2><span class="pill ai">${st} mix · ${Math.round(100 * W.s)}% stocks</span></div>
+      ${coach ? `<div class="verdict ${coach[0]}" style="margin:0 0 14px"><div><div class="big" style="font-size:17px">${coach[1]}</div><p class="small" style="margin:6px 0 0">${coach[2]}</p></div></div>` : ''}
+      <div class="acts">${PL.out.map(([c, t, d], i) => `<div class="act ${c === 'ai' ? 'w' : c}"><span class="n">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
+      <div class="slider" style="margin-top:16px"><span class="small"><b>Invest each month</b></span><input type="range" min="25" max="3000" step="25" value="${PL.mo}" data-grow="mo" aria-label="Monthly investment"><b class="num">${fmt(PL.mo)}</b></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 8px;gap:10px"><h3 style="margin:0;font-size:16px">Buy exactly this, every month</h3>${seg('data-broker', iv.broker || 'etf', [['etf', 'Any broker'], ['fid', 'Fidelity'], ['sch', 'Schwab']])}</div>
+      <div class="buys">${split.map(([f, p, c]) => `<div class="buy"><span class="tk" style="background:${c}">${f[0]}</span><div style="min-width:0"><b>${f[1]}</b><span class="tiny sub">${Math.round(100 * p)}% of each deposit</span></div><b class="num">${fmt(PL.mo * p)}<span class="tiny sub">/mo</span></b></div>`).join('')}</div>
+      <p class="small sub" style="margin:8px 0 0">${F[2]} Prefer one fund? A target-date index fund for the year you'll retire (for example Vanguard Target Retirement 2065, VLXVX) does all of this for you. All of these charge roughly 0.02–0.10% a year.</p>
+      ${B ? `<div class="evid"><div><span class="lbl2">${I('book')} What history says</span><p>Investing ${fmt(PL.mo)}/mo in this mix for <b>${sp.grow.yrs} years</b>, starting in any year from ${HY0} to ${B.out[B.n - 1].s} (${B.n} different starting years), you'd have ended with between <b>${fmt(B.min.v, { short: 1 })}</b> (starting ${B.min.s}) and <b>${fmt(B.max.v, { short: 1 })}</b> (starting ${B.max.s}). The middle outcome was <b>${fmt(B.med.v, { short: 1 })}</b>, about ${fmt(B.medReal, { short: 1 })} in today's dollars. You'd put in ${fmt(B.put, { short: 1 })}. You came out ahead in <b>${pct(B.ahead)}</b> of those periods.</p></div>
+        <div class="slider" style="margin:0"><span class="small">Years</span><input type="range" min="5" max="45" step="1" value="${sp.grow.yrs}" data-grow="yrs" aria-label="Years"><b class="num small">${sp.grow.yrs}</b></div></div>` : ''}
+      <details class="more" style="margin-top:12px"><summary>Set it up in 15 minutes</summary><div><ol class="small" style="margin:0;padding-left:20px;line-height:1.9">
+        <li>Open a <b>Roth IRA</b> at ${iv.broker === 'sch' ? 'Schwab' : iv.broker === 'fid' ? 'Fidelity' : 'Fidelity, Schwab or Vanguard (all have no account fees)'}. You'll need your Social Security number and bank login.</li>
+        <li>Link your checking account and set an <b>automatic deposit</b> of ${fmt(PL.roth)} for the day after payday.</li>
+        <li>Set up <b>automatic investing</b> into the funds above, in those percentages. Money sitting in the account uninvested earns almost nothing.</li>
+        <li>Turn on <b>dividend reinvestment</b>.</li>
+        <li>Then leave it alone. Check once a year, rebalance if a fund drifts more than 5 points from target, and raise the amount every time you get a raise.</li></ol></div></details>
+      <p class="tiny mute" style="margin:12px 0 0">General guidance built from your numbers, not individualized advice from a licensed adviser. History is real (S&amp;P 500 and 10-year Treasuries, ${HY0}–${HY1}); the future won't repeat it exactly.</p></div>
+    <div class="grid g21 mt top"><div class="card"><div class="hd"><h2>Your holdings</h2><button class="btn ghost" data-act="addhold">${I('plus')}Add</button></div>
         ${P.H.length ? P.H.slice().sort((a, b) => b.shares * b.price - a.shares * a.price).map(h => { const v = h.shares * h.price, g = h.cost ? v - h.shares * h.cost : null, col = (ASSETS[h.cls] || ASSETS.Other)[0];
           return `<div class="hold"><span class="tk" style="background:${col}">${esc(String(h.sym || '?').slice(0, 4).toUpperCase())}</span><div style="min-width:0"><b style="font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.name || h.sym)}</b><span class="tiny sub">${esc(h.cls)} · ${+h.shares} × ${fmt2(+h.price)}</span></div><div class="gl" style="text-align:right">${g == null ? '' : `<b class="small ${g >= 0 ? 'up' : 'dn'}">${g >= 0 ? '+' : '−'}${pct(Math.abs(g) / (h.shares * h.cost || 1), 1)}</b>`}</div><button class="btn ghost" data-ehold="${h.id}" style="padding:0 8px;min-height:34px;justify-content:flex-end"><b class="num">${fmt(v)}</b></button></div>`; }).join('')
           : `<div class="empty" style="padding:20px"><p class="small">Add what you own (funds, stocks, crypto) to see your mix and get a diversification check.</p><button class="btn p" data-act="addhold">${I('plus')}Add a holding</button></div>`}
         <p class="tiny mute" style="margin:10px 0 0">You enter prices yourself for now. Live prices are planned.</p></div>
       <div class="card"><div class="hd"><h2>Portfolio check</h2>${P.div != null ? `<span class="pill ${P.div >= 80 ? 'g' : P.div >= 60 ? 'w' : 'r'}">Diversification ${P.div}/100</span>` : ''}</div>${P.H.length ? insList(P.warn) : '<p class="sub small">Add holdings to get a check.</p>'}
-        ${prof && P.H.length ? `<p class="small sub" style="margin:12px 0 0">Compared with your <b>${prof.name}</b> target, see the Long-term tab for exactly what to add.</p>` : ''}</div></div>
-      <div class="card mt"><div class="hd"><h2>What to do with your next dollar</h2><span class="pill ai">${I('ai')}You're on step ${now + 1} of 6</span></div>${steps.map((s, i) => `<div class="step ${s[2] ? 'done' : i === now ? 'now' : ''}"><span class="ck">${s[2] ? I('check') : ''}</span><div><b>${s[0]}</b><p>${s[1]}</p></div></div>`).join('')}</div>`;
+        ${P.H.length ? `<div class="scroll" style="margin-top:12px"><table><tr><th>Slice</th><th class="n">You</th><th class="n">${st}</th></tr>${[['Stocks', P.share('US') + P.share('Intl'), W.s], ['Bonds', P.share('Bonds'), W.b], ['Cash', P.share('Cash'), W.c], ['Crypto & other', P.share('Other'), 0]].map(r => `<tr><td>${r[0]}</td><td class="n">${pct(r[1])}</td><td class="n">${pct(r[2])}</td></tr>`).join('')}</table></div>` : ''}</div></div>
+    <div class="card mt"><div class="hd"><h2>The order that works</h2><span class="pill ai">${I('ai')}You're on step ${now + 1} of 6</span></div>${steps.map((s, i) => `<div class="step ${s[2] ? 'done' : i === now ? 'now' : ''}"><span class="ck">${s[2] ? I('check') : ''}</span><div><b>${s[0]}</b><p>${s[1]}</p></div></div>`).join('')}</div>`;
   } else if (tab === 'long') {
-    const g = sp.grow, pts = [], put = []; for (let y = 0; y <= g.yrs; y++) { pts.push([y, fv(P.total, +g.mo, +g.r, y)]); put.push([y, P.total + g.mo * 12 * y]); }
-    const fin = pts[pts.length - 1][1], inP = put[put.length - 1][1];
-    let profCard;
-    if (!prof) { const qi = QUIZ.findIndex(x => !iv.quiz[x[0]]);
-      profCard = `<div class="card"><div class="hd"><h2>Find your investing style</h2><span class="pill ai">Question ${qi + 1} of ${QUIZ.length}</span></div><p class="sub small" style="margin:0">Five quick questions. Your answers set a target mix of stocks, bonds and cash.</p>
-        <h3 style="margin:18px 0 0;font-size:17px;letter-spacing:-.02em">${QUIZ[qi][1]}</h3><div class="qz">${QUIZ[qi][2].map((o, i) => `<button data-quiz="${QUIZ[qi][0]}" data-v="${i + 1}">${esc(o)}</button>`).join('')}</div>
-        <div class="stack" style="height:6px">${QUIZ.map((x, i) => `<i style="flex:1;background:${i < qi ? 'var(--brand)' : 'var(--line2)'}"></i>`).join('')}</div></div>`; }
-    else { const rows = BUCKETS.map(([k, n, c]) => { const cur = P.H.length ? 100 * P.share(k) : null, t = prof.t[k], diff = cur == null ? null : t - cur;
-        return `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c};margin-right:8px"></i>${n}</td><td class="n"><b>${t}%</b></td><td class="n">${cur == null ? '—' : cur.toFixed(0) + '%'}</td><td class="n">${diff == null ? '—' : Math.abs(diff) < 5 ? '<span class="sub">On target</span>' : diff > 0 ? `<span class="up">Add ~${fmt(diff / 100 * P.total)}</span>` : `<span class="wn">Over by ${fmt(-diff / 100 * P.total)}</span>`}</td></tr>`; }).join('');
-      profCard = `<div class="card"><div class="hd"><h2>Your style: ${prof.name}</h2><button class="btn ghost" data-act="retake">Retake</button></div><p class="small" style="margin:0 0 6px">${prof.d}</p>
-        ${prof.short ? `<div class="verdict w" style="margin:10px 0"><div><div class="big" style="font-size:16px">You need this money within 3 years</div><p class="small" style="margin:4px 0 0">Money you'll need that soon usually shouldn't be in stocks at all. See the Short-term tab for safer places to keep it.</p></div></div>` : ''}
-        <div style="margin:14px 0">${donut(BUCKETS.filter(b => prof.t[b[0]]).map(b => [b[1], prof.t[b[0]], b[2]]), 'Target')}</div>
-        <div class="scroll"><table><tr><th>Asset</th><th class="n">Target</th><th class="n">You</th><th class="n">Next move</th></tr>${rows}</table></div>
-        <p class="tiny mute" style="margin:10px 0 0">Tip: fix gaps by pointing new contributions at what's under target, rather than selling (selling can trigger taxes).</p></div>`; }
-    body = `<div class="grid g2 mt top">${profCard}
-      <div class="card"><h2>Build it simply</h2><p class="small sub" style="margin:6px 0 12px">Most long-term investors need only two or three low-cost index funds, or a single target-date fund.</p>
-        <div class="slist">${[['US total stock market index fund', 'Thousands of US companies in one fund. Examples: VTI, FSKAX, SWTSX.', '#6d5dfc'], ['International stock index fund', 'Companies outside the US. Examples: VXUS, FTIHX.', '#18c8b0'], ['US bond index fund', 'Stability when stocks fall. Examples: BND, FXNAX.', '#3b82f6'], ['Or: one target-date fund', 'Pick the year you\'ll retire (e.g. 2065). It holds the whole mix and adjusts itself.', '#a855f7']].map(([t, d, c]) => `<div class="it" style="align-items:flex-start"><span style="width:10px;height:10px;border-radius:3px;background:${c};margin-top:6px;flex:none"></span><div><b style="font-size:14.5px">${t}</b><div class="small sub">${d}</div></div></div>`).join('')}</div>
-        <p class="tiny mute" style="margin:10px 0 0">Funds named only as common examples of each type, not recommendations. Look for expense ratios under 0.10%.</p></div></div>
-      <div class="grid g21 mt"><div class="card"><div class="hd"><h2>Where steady investing could take you</h2><span class="sub small">${fmt(P.total)} today</span></div>${lineChart({ series: [{ pts: put, col: 'var(--mute)', dash: true }, { pts, col: '#7c5cff', area: true, end: true }], xl: pts.filter(p => p[0] % (g.yrs > 20 ? 10 : 5) === 0).map(p => [p[0], p[0] ? p[0] + 'y' : 'now']), label: 'Investment growth' })}
-          <div class="legend"><span><i style="background:#7c5cff"></i>Projected value</span><span><i style="background:var(--mute)"></i>What you put in</span></div></div>
-        <div class="card"><h2>Try it</h2>
-          <div class="slider"><span class="small">Each month</span><input type="range" min="0" max="2000" step="25" value="${g.mo}" data-grow="mo" aria-label="Monthly investment"><b class="num small">${fmt(+g.mo)}</b></div>
-          <div class="slider"><span class="small">Years</span><input type="range" min="5" max="45" step="1" value="${g.yrs}" data-grow="yrs" aria-label="Years"><b class="num small">${g.yrs}</b></div>
-          <div style="margin:8px 0">${seg('data-growr', g.r, [[5, '5% careful'], [7, '7% typical'], [9, '9% hopeful']])}</div>
-          <div class="tout"><div><span>In ${g.yrs} years</span><b class="num">${fmt(fin, { short: 1 })}</b></div><div><span>From growth</span><b class="num up">${fmt(fin - inP, { short: 1 })}</b></div></div>
-          <p class="tiny mute" style="margin:10px 0 0">The US stock market has averaged roughly 10% a year over the long run before inflation (about 7% after), with big swings along the way. Not a promise.</p></div></div>
-      <div class="card mt"><div class="hd"><h2>When it drops (and it will)</h2><span class="pill">${I('shield')}Stay the course</span></div>
-        <div class="grid g3">${[['2008', '−37%', 'Global financial crisis. Broad index investors who held on were back to new highs within about 4 to 5 years.'], ['2020', '−34%', 'COVID crash in about a month. Recovered to its old high within about five months.'], ['2022', '−18%', 'Inflation and rising rates. Recovered and went on to new highs in 2024.']].map(([y, d, t]) => `<div><div class="row" style="gap:8px"><b style="font:800 26px 'Plus Jakarta Sans';letter-spacing:-.03em" class="dn">${d}</b><span class="pill">${y}</span></div><p class="small sub" style="margin:6px 0 0">${t}</p></div>`).join('')}</div>
-        <p class="small" style="margin:16px 0 0"><b>The plan:</b> keep investing on schedule, don't sell broad index funds in a panic, and rebalance once a year. Drops are when steady investing buys the most shares.</p></div>`;
+    const g = sp.grow, B = backtest(W, P.total, +g.mo, +g.yrs), real = iv.real !== false, stats = Object.keys(MIXES).map(k => [k, mixStats(MIXES[k])]);
+    const S1 = stats.find(s => s[0] === st)[1], qi = QUIZ.findIndex(x => !iv.quiz[x[0]]);
+    const crash = [[1931, 'Great Depression'], [1974, 'Oil shock and inflation'], [2002, 'Dot-com bust'], [2008, 'Financial crisis'], [2022, 'Inflation and rate hikes']].map(([y, n]) => [y, n, yrRet(hi(y), W), HIST.stocks[hi(y)] / 100]);
+    body = `<div class="card mt"><div class="hd"><h2>Pick your mix</h2>${prof ? `<span class="pill ai">Your quiz says ${prof.name}</span>` : ''}</div>
+        ${seg('data-style', st, Object.keys(PROFILES).map(k => [k, k]))}
+        <p class="small" style="margin:12px 0 0"><b>${st}: ${Math.round(100 * W.s)}% stocks, ${Math.round(100 * W.b)}% bonds${W.c ? `, ${Math.round(100 * W.c)}% cash` : ''}.</b> ${PROFILES[st].d}</p>
+        ${!prof ? `<details class="more" style="margin-top:12px" ${iv.quizOpen ? 'open' : ''}><summary>Not sure? Take the 1-minute quiz</summary><div>${qi >= 0 ? `<h3 style="margin:0;font-size:16px">${QUIZ[qi][1]}</h3><div class="qz">${QUIZ[qi][2].map((o, i) => `<button data-quiz="${QUIZ[qi][0]}" data-v="${i + 1}">${esc(o)}</button>`).join('')}</div>` : ''}</div></details>` : `<button class="btn ghost" data-act="retake" style="margin-top:8px">Retake the quiz</button>`}
+        ${prof && prof.short ? `<div class="verdict w" style="margin-top:12px"><div><div class="big" style="font-size:16px">You said you need this money within 3 years</div><p class="small" style="margin:4px 0 0">History is clear on this: over 3 years, even a 60/40 mix has lost money. Keep it in savings or T-bills (see Short-term).</p></div></div>` : ''}</div>
+      <div class="card mt"><div class="hd"><h2>What history says about each mix</h2><span class="sub small">${HY0}–${HY1}, every year counted</span></div>
+        <div class="scroll"><table><tr><th>Mix</th><th class="n">Avg / year</th><th class="n">After inflation</th><th class="n">Worst year</th><th class="n">Best year</th><th class="n">Losing years</th><th class="n">Worst crash</th></tr>
+        ${stats.map(([k, s]) => `<tr class="${k === st ? 'hl' : ''}"><td><b>${k}</b> <span class="tiny sub">${Math.round(100 * MIXES[k].s)}/${Math.round(100 * (MIXES[k].b + MIXES[k].c))}</span></td><td class="n">${pct(s.cagr, 1)}</td><td class="n">${pct(s.real, 1)}</td><td class="n dn">${pct(s.worst[1], 0)} <span class="tiny sub">${s.worst[0]}</span></td><td class="n up">+${pct(s.best[1], 0)} <span class="tiny sub">${s.best[0]}</span></td><td class="n">${pct(s.neg)}</td><td class="n">${pct(s.dd, 0)} <span class="tiny sub">${s.recY ? `back by ${s.recY}` : ''}</span></td></tr>`).join('')}</table></div>
+        <p class="small" style="margin:12px 0 0"><b>Read it like this:</b> the ${st} mix grew about <b>${pct(S1.cagr, 1)} a year</b> (${pct(S1.real, 1)} after inflation), lost money in <b>${Math.round(S1.neg * S1.n)} of ${S1.n} years</b>, and its worst stretch was a <b>${pct(S1.dd, 0)}</b> fall from ${S1.ddPeakY} to ${S1.ddLowY}${S1.recY ? `, fully recovered by ${S1.recY} with dividends reinvested` : ''}. More stocks means more growth and deeper drops; the right mix is the one you won't sell in a crash.</p>
+        <p class="tiny mute" style="margin:8px 0 0">Annual averages are compound (what you'd actually earn). Crashes are measured year-end to year-end, so drops within a year (like 1929–32 month to month) were deeper. Uses US stocks and 10-year Treasuries (Shiller data); international stocks are assumed to behave like US stocks here.</p></div>
+      <div class="card mt"><div class="hd"><h2>Your plan, tested on every period since ${HY0}</h2>${seg('data-real', real ? 1 : 0, [[1, "Today's dollars"], [0, 'Actual dollars']])}</div>
+        <div class="grid g2" style="gap:18px;margin-bottom:6px"><div class="slider" style="margin:0"><span class="small">Each month</span><input type="range" min="0" max="3000" step="25" value="${g.mo}" data-grow="mo" aria-label="Monthly investment"><b class="num small">${fmt(+g.mo)}</b></div>
+          <div class="slider" style="margin:0"><span class="small">Years</span><input type="range" min="5" max="45" step="1" value="${g.yrs}" data-grow="yrs" aria-label="Years"><b class="num small">${g.yrs}</b></div></div>
+        ${B ? `${histBars(B, real)}<div class="legend"><span><i style="background:#13b886"></i>2× what you put in or more</span><span><i style="background:#f59e0b"></i>Ahead, under 2×</span><span><i style="background:#ef4467"></i>Behind what you put in</span></div>
+          <div class="tout" style="grid-template-columns:repeat(4,1fr)"><div><span>Worst start (${(real ? B.minReal : B.min).s})</span><b class="num">${fmt(real ? B.minReal.real : B.min.v, { short: 1 })}</b></div><div><span>Typical (median)</span><b class="num">${fmt(real ? B.medReal : B.med.v, { short: 1 })}</b></div><div><span>Best start (${B.max.s})</span><b class="num up">${fmt(real ? Math.max(...B.out.map(o => o.real)) : B.max.v, { short: 1 })}</b></div><div><span>Came out ahead</span><b class="num">${pct(real ? B.aheadReal : B.ahead)}</b></div></div>
+          <p class="small" style="margin:12px 0 0">Each bar is one real starting year: ${fmt(P.total)} today plus ${fmt(+g.mo)}/mo for ${g.yrs} years, run through what markets actually did. ${(real ? B.aheadReal : B.ahead) === 1 ? `<b>Every single ${g.yrs}-year period ended ahead${real ? ' of inflation' : ''}.</b>` : `It ended behind in ${pct(1 - (real ? B.aheadReal : B.ahead))} of periods${+g.yrs < 15 ? ', which is why short timelines need more bonds' : ''}.`}</p>` : '<p class="sub">Not enough history for that many years.</p>'}</div>
+      <div class="card mt"><div class="hd"><h2>How the ${st} mix did in the worst years</h2><span class="pill">${I('shield')}Real data</span></div>
+        <div class="scroll"><table><tr><th>Year</th><th>What happened</th><th class="n">All stocks</th><th class="n">${st}</th></tr>${crash.map(([y, n, r, s]) => `<tr><td><b>${y}</b></td><td>${n}</td><td class="n dn">${pct(s, 0)}</td><td class="n ${r < 0 ? 'dn' : 'up'}">${r > 0 ? '+' : ''}${pct(r, 0)}</td></tr>`).join('')}</table></div>
+        <p class="small" style="margin:12px 0 0"><b>The plan when it drops:</b> keep the automatic investments running. You're buying shares on sale. Investors who sold in 2008 or March 2020 locked in losses that buyers-and-holders recovered within a few years or months.</p></div>`;
+  } else if (tab === 'stocks') {
+    const sc = iv.sc || {}, R = stockScore(sc), cap = P.total * 0.05, capAll = P.total * 0.1;
+    body = `<div class="grid g3 mt">${[['~9 in 10', 'professional large-cap fund managers trailed the S&amp;P 500 over 15 years', "S&amp;P Dow Jones Indices, SPIVA U.S. Scorecard"], ['4%', 'of all US stocks created all of the stock market\'s net wealth from 1926–2016', 'Bessembinder, Journal of Financial Economics, 2018'], ['58%', 'of individual stocks did worse than a T-bill over their lifetime', 'Bessembinder, 2018']].map(([n, t, s]) => `<div class="card kpi"><div class="v num">${n}</div><p class="small" style="margin:4px 0 6px">${t}</p><div class="tiny mute">${s}</div></div>`).join('')}</div>
+      <div class="card mt"><div class="hd"><h2>How to pick stocks without wrecking your plan</h2><span class="pill ai">Core &amp; explore</span></div>
+        <p class="small" style="margin:0">Keep about <b>90% in the index funds</b> from your plan (the "core"). Use <b>up to 10%</b> (${fmt(capAll)} of your ${fmt(P.total)}) to pick stocks you've researched, with no single stock over <b>5%</b> (${fmt(cap)}). If a pick goes to zero, your plan survives. If it soars, it matters.</p></div>
+      <div class="grid g21 mt top"><div class="card"><div class="hd"><h2>Stock scorecard</h2>${R ? `<button class="btn ghost" data-act="screset">Start over</button>` : ''}</div>
+        <p class="small sub" style="margin:0 0 6px">Researching a company? Answer what you find. Where to look: the company's annual report (10-K) on SEC.gov, the "Statistics" and "Financials" tabs on Yahoo Finance, or Morningstar.</p>
+        <input type="text" id="sc_sym" value="${esc(iv.scSym || '')}" placeholder="Company or ticker, e.g. Costco" style="margin:8px 0 4px;width:100%" aria-label="Company">
+        ${SC.map(([k, t, o]) => `<div class="sig"><div><b>${t}</b></div><div class="seg">${o.map((x, i) => `<button data-sc="${k}" data-v="${i - 1}" class="${sc[k] != null && +sc[k] === i - 1 ? 'on' : ''}">${x}</button>`).join('')}</div></div>`).join('')}</div>
+        <div class="card" style="position:sticky;top:20px">${R ? `<div class="grade ${R.g[1]}"><b>${R.g[0]}</b><div><div style="font:800 20px 'Plus Jakarta Sans'">${esc(iv.scSym ? iv.scSym + ': ' : '')}${R.g[2]}</div><span class="small sub">Score ${R.s}/100 · ${R.n} of ${SC.length} answered</span></div></div>
+          <div class="ubar fbar" style="margin:14px 0"><i style="width:${R.s}%;background:${R.g[1] === 'g' ? 'var(--acc)' : R.g[1] === 'w' ? 'var(--warn)' : 'var(--neg)'}"></i></div>
+          ${R.good.length ? `<p class="small" style="margin:0 0 8px"><b class="up">Strengths:</b> ${R.good.map(q => q[1].toLowerCase()).join('; ')}.</p>` : ''}${R.bad.length ? `<p class="small" style="margin:0 0 8px"><b class="dn">Red flags:</b> ${R.bad.map(q => q[1].toLowerCase()).join('; ')}.</p>` : ''}
+          <p class="small" style="margin:0">${R.s >= 65 ? `If you buy, cap it at <b>${fmt(cap)}</b> (5% of your portfolio), buy in 2–3 pieces over a few weeks, and write down why you bought it. Sell if that reason stops being true, not because the price dipped.` : R.s >= 50 ? 'Dig into the red flags before buying. If you can\'t explain why they\'ll improve, the index fund is the better buy.' : 'This looks like a bet, not an investment. If you still want it, keep it to money you could lose entirely.'}</p>
+          ${sc.why === -1 ? '<p class="small dn" style="margin:10px 0 0"><b>Hype is the most expensive reason to buy.</b> By the time a stock is trending online, the news is usually already in the price.</p>' : ''}
+          <div class="row" style="margin-top:14px;gap:8px"><button class="btn" data-go="invest" data-itab="short">${I('target')}Check the chart & size it</button></div>`
+          : `<div class="empty" style="padding:10px"><div class="ic">${I('target')}</div><h2 style="font-size:20px">Grade a stock</h2><p class="small">Answer the questions on the left and you'll get a grade, its strengths and red flags, and how much you could put in.</p></div>`}</div></div>`;
   } else if (tab === 'short') {
     const tp = iv.tp, T = tradeCalc(tp, Math.round(P.total) || 1000), R = signalRead(iv.sig);
     body = `<div class="grid g2 mt top"><div class="card"><div class="hd"><h2>Money you'll need soon</h2><span class="pill">${I('clock')}Under ~2 years</span></div>
@@ -231,7 +259,7 @@ function viewInvest(X) {
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
       <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'Overview'], ['long', 'Long-term'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
 const lessonCard = l => `<details class="lesson"><summary><span class="li" style="background:${l.c}">${I(l.cat === 'Risk' ? 'shield' : l.cat.startsWith('Short') ? (/^bear/i.test(l.t) ? 'bear' : 'bull') : l.cat === 'Long-term' ? 'grow' : l.cat.startsWith('Tax') ? 'doc' : 'book')}</span><div><b>${l.t}</b><span>${l.s}</span></div></summary><div class="lb"><p>${l.b}</p><div class="why"><b>Why it matters:</b> ${l.w}</div>${PRO[l.t] ? `<div class="pro"><b>Going deeper:</b> ${PRO[l.t]}</div>` : ''}<button class="chip" data-q="${esc('Explain ' + l.t.toLowerCase())}" style="margin-top:10px">${I('ai')}Ask a follow-up</button></div></details>`;
 function openHoldForm(id) {
@@ -253,20 +281,95 @@ function openHoldForm(id) {
 function wireInvest() {
   const iv = S.p.inv, A = (sel, fn) => app.querySelectorAll(sel).forEach(fn);
   A('[data-itab]', b => { if (!b.dataset.go) b.onclick = () => { iv.tab = b.dataset.itab; save(); render(); }; });
-  A('[data-quiz]', b => b.onclick = () => { iv.quiz[b.dataset.quiz] = +b.dataset.v; save(); render(); });
-  A('[data-act="retake"]', b => b.onclick = () => { iv.quiz = {}; save(); render(); });
+  A('[data-quiz]', b => b.onclick = () => { iv.quiz[b.dataset.quiz] = +b.dataset.v; if (profileOf(iv.quiz)) iv.style = profileOf(iv.quiz).name; save(); render(); });
+  A('[data-act="retake"]', b => b.onclick = () => { iv.quiz = {}; iv.quizOpen = true; save(); render(); });
   A('[data-act="addhold"]', b => b.onclick = () => openHoldForm());
   A('[data-ehold]', b => b.onclick = () => openHoldForm(b.dataset.ehold));
   A('[data-sig]', b => b.onclick = () => { const k = b.dataset.sig, v = +b.dataset.v; iv.sig[k] = iv.sig[k] === v ? null : v; save(); render(); });
   A('[data-act="sigreset"]', b => b.onclick = () => { iv.sig = {}; save(); render(); });
-  const sy = $('#sig_sym'); if (sy) sy.onchange = () => { iv.sym = sy.value.trim(); save(); render(); };
+  const sy = $('#sig_sym'); if (sy) sy.oninput = () => { iv.sym = sy.value.trim(); save(); liveRender(); };
   A('[data-tpdir]', b => b.onclick = () => { iv.tp.dir = b.dataset.tpdir; save(); render(); });
-  A('[data-tp]', i => { const k = i.dataset.tp; if (i.type === 'range') { i.oninput = () => { i.parentNode.firstChild.textContent = `Risk per trade: ${i.value}%`; }; i.onchange = () => { iv.tp.risk = +i.value; save(); render(); }; }
-    else i.onchange = () => { iv.tp[k] = i.value === '' ? null : +i.value; save(); render(); }; });
+  A('[data-tp]', i => { const k = i.dataset.tp; i.oninput = () => { iv.tp[k] = i.value === '' ? null : +i.value; save(); liveRender(); }; });
+  A('[data-style]', b => b.onclick = () => { iv.style = b.dataset.style; save(); liveRender(); });
+  A('[data-broker]', b => b.onclick = () => { iv.broker = b.dataset.broker; save(); liveRender(); });
+  A('[data-real]', b => b.onclick = () => { iv.real = b.dataset.real === '1'; save(); liveRender(); });
+  A('[data-sc]', b => b.onclick = () => { iv.sc = iv.sc || {}; const k = b.dataset.sc, v = +b.dataset.v; iv.sc[k] = iv.sc[k] === v ? null : v; save(); liveRender(); });
+  A('[data-act="screset"]', b => b.onclick = () => { iv.sc = {}; iv.scSym = ''; save(); render(); });
+  const ss = $('#sc_sym'); if (ss) ss.oninput = () => { iv.scSym = ss.value.trim(); save(); liveRender(); };
+  A('details.more', d => { if (d.querySelector('[data-quiz]')) d.ontoggle = () => { iv.quizOpen = d.open; save(); }; });
   A('[data-lcat]', b => b.onclick = () => { iv.lcat = b.dataset.lcat; save(); render(); });
-  const lq = $('#lq'); if (lq) lq.oninput = () => { iv.lq = lq.value; const p = lq.selectionStart; render(); const n = $('#lq'); n.focus(); n.setSelectionRange(p, p); };
+  const lq = $('#lq'); if (lq) lq.oninput = () => { iv.lq = lq.value; liveRender(); };
 }
 function sampleHoldings() {
   return [['VTI', 'Total US stock market ETF', 'US stocks (index fund)', 7.5, 270, 310], ['VXUS', 'International stock ETF', 'International stocks (index fund)', 10, 60, 68], ['SPAXX', 'Money market fund', 'Cash / money market', 400, 1, 1], ['NVDA', 'NVIDIA', 'Single stock', 2, 120, 180], ['BTC', 'Bitcoin', 'Crypto', 0.003, 60000, 95000]]
     .map(([sym, name, cls, shares, cost, price]) => ({ id: uid(), sym, name, cls, shares, cost, price }));
+}
+
+/* ---------------- evidence engine: real market history (data.js) ---------------- */
+const HY0 = 1928, HY1 = HIST.start + HIST.stocks.length - 1;
+const hi = y => y - HIST.start;
+const cashRet = i => Math.max(0, HIST.cpi[i]) + 0.4; // T-bill proxy: inflation + 0.4% (historical real T-bill return ≈ 0.3–0.5%)
+const yrRet = (i, w) => (w.s * HIST.stocks[i] + w.b * HIST.bonds[i] + w.c * cashRet(i)) / 100;
+const MIXES = { Conservative: { s: .4, b: .5, c: .1 }, Moderate: { s: .6, b: .35, c: .05 }, Growth: { s: .8, b: .2, c: 0 }, Aggressive: { s: .9, b: .1, c: 0 }, 'All stocks': { s: 1, b: 0, c: 0 } };
+function mixStats(w, from = HY0) {
+  const rs = []; for (let y = from; y <= HY1; y++) rs.push([y, yrRet(hi(y), w)]);
+  let g = 1, gr = 1, peak = 1, peakY = from - 1, dd = 0, ddPeakY = 0, ddLowY = 0, curPk = from - 1;
+  const path = []; for (const [y, r] of rs) { g *= 1 + r; gr *= (1 + r) / (1 + HIST.cpi[hi(y)] / 100); path.push([y, g]);
+    if (g > peak) { peak = g; curPk = y; } const d = g / peak - 1; if (d < dd) { dd = d; ddPeakY = curPk; ddLowY = y; } }
+  let recY = null; { const pv = path.find(p => p[0] === ddPeakY), base = pv ? pv[1] : 1; const rec = path.find(p => p[0] > ddLowY && p[1] >= base); recY = rec ? rec[0] : null; }
+  const worst = rs.reduce((a, b) => b[1] < a[1] ? b : a), best = rs.reduce((a, b) => b[1] > a[1] ? b : a), n = rs.length;
+  return { n, avg: sum(rs.map(r => r[1])) / n, cagr: Math.pow(g, 1 / n) - 1, real: Math.pow(gr, 1 / n) - 1, worst, best, neg: rs.filter(r => r[1] < 0).length / n, dd, ddPeakY, ddLowY, recY };
+}
+function backtest(w, bal, mo, yrs, from = HY0) {
+  const out = [];
+  for (let s = from; s + yrs - 1 <= HY1; s++) { let v = +bal || 0, defl = 1;
+    for (let k = 0; k < yrs; k++) { const i = hi(s + k), r = yrRet(i, w); v = v * (1 + r) + mo * 12 * Math.sqrt(1 + r); defl *= 1 + HIST.cpi[i] / 100; }
+    out.push({ s, v, real: v / defl }); }
+  if (!out.length) return null;
+  const put = (+bal || 0) + mo * 12 * yrs, sorted = out.slice().sort((a, b) => a.v - b.v), q = p => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+  const rs = out.slice().sort((a, b) => a.real - b.real);
+  return { out, put, n: out.length, min: sorted[0], max: sorted[sorted.length - 1], p10: q(0.1), med: q(0.5), p90: q(0.9), medReal: rs[Math.floor(rs.length / 2)].real, minReal: rs[0], ahead: out.filter(o => o.v > put).length / out.length, aheadReal: out.filter(o => o.real > put).length / out.length };
+}
+function histBars(B, real) {
+  const W = 640, H = 210, pl = 50, pb = 24, pt = 10, iw = W - pl - 8, ih = H - pb - pt, vals = B.out.map(o => real ? o.real : o.v), mx = Math.max(...vals, B.put) * 1.05;
+  const y = v => pt + ih - ih * v / mx, bw = iw / B.out.length, ticks = [0, mx / 3, 2 * mx / 3].map(v => `<line x1="${pl}" x2="${W - 8}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line2)"/><text x="${pl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" style="fill:var(--mute)">${fmt(v, { short: 1 })}</text>`).join('');
+  const bars = B.out.map((o, i) => { const v = vals[i], c = v < B.put ? '#ef4467' : v < 2 * B.put ? '#f59e0b' : '#13b886';
+    return `<rect x="${(pl + i * bw + 0.5).toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(1, bw - 1.2).toFixed(1)}" height="${(pt + ih - y(v)).toFixed(1)}" rx="1.5" style="fill:${c}"><title>Started ${o.s}: ${fmt(v)}${real ? ' in today\'s dollars' : ''}</title></rect>`; }).join('');
+  const lbl = B.out.map((o, i) => o.s % 10 === 0 ? `<text x="${(pl + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" style="fill:var(--mute)">${o.s}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Ending value for every historical start year">${ticks}${bars}<line x1="${pl}" x2="${W - 8}" y1="${y(B.put).toFixed(1)}" y2="${y(B.put).toFixed(1)}" style="stroke:var(--ink)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - 10}" y="${(y(B.put) - 6).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" style="fill:var(--ink)">You put in ${fmt(B.put, { short: 1 })}</text>${lbl}</svg>`;
+}
+const styleOf = iv => iv.style || (profileOf(iv.quiz) || {}).name || 'Growth';
+const FUNDS = {
+  etf: ['Any broker (ETFs)', [['VTI', 'Vanguard Total Stock Market ETF'], ['VXUS', 'Vanguard Total International Stock ETF'], ['BND', 'Vanguard Total Bond Market ETF']], 'Buyable at Fidelity, Schwab, Vanguard, Robinhood and most apps. Turn on fractional shares so every dollar gets invested.'],
+  fid: ['Fidelity', [['FSKAX', 'Fidelity Total Market Index'], ['FTIHX', 'Fidelity Total International Index'], ['FXNAX', 'Fidelity U.S. Bond Index']], 'Mutual funds with $0 minimums. Set up automatic investments under "Transfers".'],
+  sch: ['Schwab', [['SWTSX', 'Schwab Total Stock Market Index'], ['SWISX', 'Schwab International Index'], ['SWAGX', 'Schwab U.S. Aggregate Bond Index']], 'Schwab index mutual funds, $1 minimums. Use "Automatic Investing" to buy every month.']
+};
+const LIMITS = { year: 2026, ira: 7500, k401: 24500 };
+function investPlan(X) {
+  const sp = S.p, iv = sp.inv, st = styleOf(iv), w = MIXES[st], mo = +sp.grow.mo, A = X.A, P = X.P, out = [];
+  const cards = X.highDebt.filter(d => d.g === 'card'), spare = P ? Math.max(0, P.kept3) : 0, spend = X.spend;
+  if (!sp.accts.some(a => a.type === '401(k)')) out.push(['ai', 'If your job offers a 401(k) match, take all of it first', `A typical match is 50¢–$1 per dollar on 3–6% of pay. That's a 50–100% instant return no investment can beat. Ask HR "what's the match and how do I enroll?"`]);
+  if (cards.length) { const tot = sum(cards.map(c => c.bal)), top = cards.slice().sort((a, b) => b.apr - a.apr)[0], pl = payoff(cards, Math.max(0, spare), 'avalanche');
+    out.push(['r', `Your best "investment" right now is ${esc(top.name)}`, `Paying off ${fmt(tot)} of card debt at up to ${top.apr}% is a guaranteed ${top.apr}% return. Stocks have averaged about 10% a year, with no guarantee. Put every spare dollar${spare ? ` (about ${fmt(spare)} a month lately)` : ''} on your cards${pl && !pl.never ? `: they're gone by <b>${futMonth(pl.months)}</b>` : ''}. Keep only your current automatic investing going until then.`]); }
+  if (spend && A.cash < spend) out.push(['w', 'Build a 1-month cushion before investing more', `You have ${fmt(A.cash)} in cash, less than one month of spending (${fmt(spend)}). Park savings in a high-yield savings account first.`]);
+  const roth = Math.min(mo, Math.round(LIMITS.ira / 12)), rest = Math.max(0, mo - roth);
+  out.push(['g', `Then invest ${fmt(mo)} a month, automatically`, `Put ${fmt(roth)}/mo in a <b>Roth IRA</b> (${LIMITS.year} limit: ${fmt(LIMITS.ira)} a year, if you earn under about $150k single)${rest ? ` and the other ${fmt(rest)}/mo in your 401(k) or a regular brokerage account` : ''}. Schedule it for the day after payday so you never see the money.`]);
+  return { out, st, w, mo, roth, rest };
+}
+const SC = [
+  ['know', 'Do you understand how it makes money?', ['No', 'Roughly', 'Clearly'], 1.2],
+  ['rev', 'Revenue over the last 3–5 years', ['Shrinking', 'Flat', 'Growing 10%+/yr'], 1.2],
+  ['prof', 'Profits', ['Losing money', 'Barely profitable', 'Consistently profitable'], 1.2],
+  ['marg', 'Profit margin vs competitors', ['Lower', 'Similar', 'Higher'], 0.8],
+  ['debt', 'Debt', ['High or rising', 'Moderate', 'Little debt, lots of cash'], 1],
+  ['val', 'P/E vs peers and its own 5-year average', ['Much higher', 'Similar', 'Lower'], 0.8],
+  ['moat', 'Competitive advantage', ['None obvious', 'Some', 'Strong (brand, network, patents)'], 1],
+  ['sh', 'Share count over 3 years', ['Rising (dilution)', 'Flat', 'Falling (buybacks)'], 0.6],
+  ['why', 'Why are you looking at it?', ['A tip or hype online', 'The price just jumped', 'My own research on the business'], 1]
+];
+function stockScore(sc) {
+  const ans = SC.filter(q => sc[q[0]] != null); if (!ans.length) return null;
+  const s = Math.round(100 * sum(ans.map(q => (+sc[q[0]] + 1) / 2 * q[3])) / sum(ans.map(q => q[3])));
+  const g = s >= 80 ? ['A', 'g', 'Strong business on paper'] : s >= 65 ? ['B', 'g', 'Solid, with a few question marks'] : s >= 50 ? ['C', 'w', 'Mixed: needs a closer look'] : s >= 35 ? ['D', 'r', 'More red flags than strengths'] : ['F', 'r', 'Speculation, not investing'];
+  return { s, g, n: ans.length, good: ans.filter(q => +sc[q[0]] === 1), bad: ans.filter(q => +sc[q[0]] === -1) };
 }

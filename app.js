@@ -189,6 +189,21 @@ if (DEMO) { const real = assess; assess = id => { const A = real(id); if (!A.px)
 /* ---------------- cloud log (recorded 24/7 by the GitHub logger, data branch) ---------------- */
 const RAW = 'https://raw.githubusercontent.com/che0808/desk/data/';
 let CLOUD = null, CLOUD_AT = 0;
+let ARBLOG = null, ARBLOG_AT = 0;
+async function fetchArbLog() { if (nowS() - ARBLOG_AT < 240) return; ARBLOG_AT = nowS();
+  try { const r = await fetch(RAW + 'arb.json?_=' + Math.floor(nowS() / 300), { cache: 'no-store' }); if (r.ok) ARBLOG = await r.json(); } catch (e) {} }
+function arbLogHTML() {
+  if (!ARBLOG) return `<section class="panel"><h2>24/7 arb log</h2><p class="muted small">The recorder checks Kalshi vs Polymarket US on all 4 coins every minute. Results appear here after its first run with this feature.</p></section>`;
+  const days = Object.entries(ARBLOG.days || {}).sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 10);
+  const rows = days.map(([d, v]) => `<tr><td>${d.slice(5)}</td><td>${v.checks}</td><td class="${v.app.length ? 'upc' : ''}">${v.app.length}${v.app.length ? ` · ${(100 * v.appC / v.app.length).toFixed(1)}¢` : ''}</td><td class="${v.api.length ? 'upc' : ''}">${v.api.length}${v.api.length ? ` · ${(100 * v.apiC / v.api.length).toFixed(1)}¢` : ''}</td><td>${v.best >= 0 ? '+' : '−'}${Math.abs(100 * v.best).toFixed(1)}¢</td></tr>`).join('');
+  const rec = (ARBLOG.recent || []).slice(-12).reverse().map(o => `<tr><td>${new Date(o.t * 1000).toLocaleString('en-US', { timeZone: ET, month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td><td>${NAME[o.coin]}</td><td class="small">${esc(o.legs)}</td><td class="${o.app > 0 ? 'upc' : 'muted'}">${o.app > 0 ? '+' : '−'}${Math.abs(100 * o.app).toFixed(1)}¢</td><td class="upc">+${(100 * o.api).toFixed(1)}¢</td><td>${o.sz || '—'}</td></tr>`).join('');
+  const last = (ARBLOG.lastObs || []).map(o => `${NAME[o.coin]} ${o.app >= 0 ? '+' : '−'}${Math.abs(100 * o.app).toFixed(1)}¢`).join(' · ');
+  return `<section class="panel"><h2>24/7 arb log <span class="muted small">every minute · BTC ETH SOL XRP</span></h2>
+    <div class="scroll"><table><tr><th>Day</th><th>Checks</th><th>Windows with arb · app fees</th><th>· API fees</th><th>Best gap</th></tr>${rows || '<tr><td colspan="5" class="muted">No days yet</td></tr>'}</table></div>
+    ${last ? `<p class="muted small">Latest check (best pair, after app fees): ${last}</p>` : ''}
+    ${rec ? `<h2 style="margin-top:14px">Recent opportunities</h2><div class="scroll"><table><tr><th>When</th><th>Coin</th><th>Buy both</th><th>App fees</th><th>API fees</th><th>Size</th></tr>${rec}</table></div>` : ''}
+    <p class="muted small">Each row is a window where buying both sides cost under $1 after fees, so one side had to pay $1 whichever way the coin moved. "Size" is how many pairs were on offer at that price. With phone alerts set up (Settings), you get a buzz when an app-fee arb of 2¢+ appears.</p></section>`;
+}
 async function fetchCloud() {
   if (nowS() - CLOUD_AT < 240) return; CLOUD_AT = nowS();
   try { const r = await fetch(RAW + 'summary.json?_=' + Math.floor(nowS() / 300), { cache: 'no-store' }); if (!r.ok) throw 0; CLOUD = await r.json(); } catch (e) { CLOUD = CLOUD || { missing: true }; }
@@ -886,7 +901,7 @@ function viewArb() {
       : prof > 0 ? `<div class="call wait big">Too thin: +${(100 * prof).toFixed(1)}¢</div><p class="why">Under 2¢ a pair leaves little room if a price moves while you buy the second side. Wait for a bigger gap.</p>`
       : `<div class="call wait big">No arb: costs ${(100 * best.cost).toFixed(1)}¢</div><p class="why">The pair costs more than the $1 it pays. Real gaps opened about 3–5 times a day at app fees; check again in a minute.</p>`; }
   const inp = (key, label, ph) => `<label class="set">${label}<input id="arb_${key}" data-arb="${key}" type="text" inputmode="decimal" placeholder="${ph}" value="${esc(ARB[key])}"></label>`;
-  return head('Arb', `Kalshi vs Polymarket · ${NAME[coin]} 15-min · ${etTime(st)}–${etTime(st + 900)} · <span class="mono">${mm(left)}</span> left`) +
+  return head('Arb', `Kalshi vs Polymarket · ${NAME[coin]} 15-min · ${etTime(st)}–${etTime(st + 900)} · <span class="mono">${mm(left)}</span> left`) + arbLogHTML() +
   `<div class="seg two">${['btc', 'eth'].map(x => `<button data-arbcoin="${x}" class="${x === coin ? 'on' : ''}">${NAME[x]}${x === 'eth' ? '<em>untested</em>' : ''}</button>`).join('')}</div>
   <section class="panel"><h2>Polymarket US now <span class="muted small">(live order book)</span></h2>
     <div class="stats"><div><span class="mono upc">${live && ev.upBuy != null ? c(ev.upBuy) + '¢' : '—'}</span>Up · ${Math.round(ev.upDepth || 0).toLocaleString()} for sale</div><div><span class="mono dnc">${live && ev.dnBuy != null ? c(ev.dnBuy) + '¢' : '—'}</span>Down · ${Math.round(ev.dnDepth || 0).toLocaleString()} for sale</div></div>
@@ -1017,7 +1032,7 @@ function viewSettings() {
   <div class="row gap wrap"><button id="s_save" class="primary">Save</button><button id="s_notif">Turn on notifications</button></div>
   <p class="muted small">Notifications work after Share → Add to Home Screen, while the app is open or in the background.</p></section>
   <section class="panel"><h2>Phone alerts, even with the app closed</h2>
-  <p class="small">The 24/7 recorder checks every minute and pushes each new tested call (BTC Near-certain side, Breakout fade, Momentum) to your phone through the free <b>ntfy</b> app.</p>
+  <p class="small">The 24/7 recorder checks every minute and pushes each new tested call (BTC Near-certain side, Breakout fade, Momentum) and every Kalshi–Polymarket arb of 2¢+ to your phone through the free <b>ntfy</b> app.</p>
   <ol class="rules small"><li>Install <b>ntfy</b> from the App Store, tap <b>+</b>, and subscribe to your private topic name (long and random, like a password).</li>
   <li>On GitHub: the <b>desk</b> repo → Settings → Secrets and variables → Actions → <b>New repository secret</b>. Name <span class="mono">NTFY_TOPIC</span>, value = your topic.</li>
   <li>Type the topic below and tap <b>Send test</b> to check your phone buzzes.</li></ol>
@@ -1113,7 +1128,7 @@ function wire() {
 /* ---------------- loops ---------------- */
 setInterval(fetchIndex, 2000);
 async function fastLoop() { await Promise.all(CFG.coins.map(fetchCoinFast)); await Promise.all(MARKETS.filter(id => CFG.coins.includes(split(id).coin)).map(id => fetchMarket(id).catch(() => {}))); }
-async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); fetchCloud(); try { scorePredictions(); } catch (e) {} }
+async function slowLoop() { await Promise.all(CFG.coins.map(fetchCoinSlow)); fetchFunding(); settle(); fetchCloud(); fetchArbLog(); try { scorePredictions(); } catch (e) {} }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 fetchIndex();
 app.innerHTML = `<main>${head('Up/Down Desk', 'Connecting to live prices…')}<div class="grid">${MARKETS.map(() => '<div class="card skel"></div>').join('')}</div></main>` + nav(); wire();

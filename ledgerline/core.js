@@ -109,13 +109,13 @@ function addTxns(M, sp, rows) {
 }
 
 /* ---------------- state ---------------- */
-const blankP = () => ({ txns: [], rules: [], name: '', accts: [], view: 'home', sper: '1', method: 'avalanche', extra: 150, plan: 'debt', aff: { kind: 'one', amt: 800 }, grow: { mo: 200, yrs: 30, r: 7 }, inv: { tab: 'overview', hold: [], quiz: {}, tp: { dir: 'long', acct: null, risk: 1, entry: null, stop: null, target: null }, sig: {}, sym: '', lq: '' } });
+const blankP = () => ({ txns: [], rules: [], name: '', accts: [], view: 'home', sper: '1', method: 'avalanche', extra: 150, plan: 'debt', aff: { kind: 'one', amt: 800 }, grow: { mo: 200, yrs: 30, r: 7 }, inv: { tab: 'overview', hold: [], quiz: {}, tp: { dir: 'long', acct: null, risk: 1, entry: null, stop: null, target: null }, sig: {}, sym: '', lq: '' }, credit: { late: 'none', oldest: 3, avg: 2, inq: 1, newacc: 0 }, creditSim: null });
 const blankB = () => ({ txns: [], rules: [], open: 0, name: '', view: 'home', rep: 'sum', sper: '3', scen: { rev: 0, exp: 0 }, minCash: 5000, aff: { kind: 'hire', amt: 3000, wk: 2 } });
 let S = LS.get('ll2', null);
 if (!S) { S = { mode: 'personal', theme: 'auto', p: blankP(), b: blankB() };
   const old = LS.get('ll_state', null);
   if (old && old.txns && old.txns.length) { Object.assign(S.b, { txns: old.txns, rules: old.rules || [], open: old.open || 0, name: old.name || '', minCash: old.minCash || 5000 }); S.mode = 'business'; } }
-S.p = Object.assign(blankP(), S.p); S.p.inv = Object.assign(blankP().inv, S.p.inv || {}); S.b = Object.assign(blankB(), S.b);
+S.p = Object.assign(blankP(), S.p); S.p.inv = Object.assign(blankP().inv, S.p.inv || {}); S.p.credit = Object.assign(blankP().credit, S.p.credit || {}); S.b = Object.assign(blankB(), S.b);
 const save = () => LS.set('ll2', S);
 const UI = { q: '', onlyUnc: false, drill: null, lastView: '' };
 const isBiz = () => S.mode === 'business';

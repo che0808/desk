@@ -85,7 +85,7 @@ function loadSamplePersonal() {
     { type: 'Auto loan', name: 'Toyota auto loan', bal: 9200, apr: 7.9, min: 285, due: 15 },
     { type: 'Roth IRA', name: 'Fidelity Roth IRA', bal: 3400, contrib: 100 }, { type: 'Brokerage', name: 'Robinhood', bal: 650, contrib: 0 }
   ].map(a => Object.assign({ id: uid(), g: ACCT_TYPES[a.type] }, a));
-  sp.inv.hold = sampleHoldings(); sp.inv.quiz = { h: 4, d: 3, e: 2, g: 3, s: 2 };
+  sp.inv.hold = sampleHoldings(); sp.inv.quiz = { h: 4, d: 3, e: 2, g: 3, s: 2 }; sp.credit = { late: 'none', oldest: 5.5, avg: 2, inq: 1, newacc: 1 };
 }
 
 /* ---------------- analysis ---------------- */
@@ -240,7 +240,7 @@ function viewHomeP(X) {
   const spk = P ? P.months.map(k => P.M[k]) : [];
   const top = L ? Object.entries(catSpend(sp, [P.k])).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, v]) => [c, v, null, colP(c)]) : [];
   return `<div class="ph"><div><div class="eyebrow">${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${shortName(sp) ? ', ' + esc(shortName(sp)) : ''}</div><h1>Here's your money, <em>explained.</em></h1></div><button class="btn" data-act="addacct">${I('plus')}Add account</button></div>
-  <div class="card hello">${H ? ring(H.score, H.col, 'Money score') : ring(0, 'var(--line)', 'Money score')}<div>${H ? `<span class="pill ${H.cls}">${H.label}</span>` : ''}<h2 style="margin-top:10px">${head}</h2><p>${story || 'Add your accounts and import a bank CSV to get your money score.'}</p><div class="chips">${['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'What is APR?'].map(chipQ).join('')}</div></div></div>
+  <div class="card hello">${H ? ring(H.score, H.col, 'Money score') : ring(0, 'var(--line)', 'Money score')}<div>${H ? `<span class="pill ${H.cls}">${H.label}</span>` : ''}<h2 style="margin-top:10px">${head}</h2><p>${story || 'Add your accounts and import a bank CSV to get your money score.'}</p>${(() => { const C = creditScore(sp); return C ? `<button class="credlink" data-go="credit"><span>Estimated credit score</span><b>${C.score}</b><i style="background:${C.band[3]}">${C.band[2]}</i>→</button>` : ''; })()}<div class="chips">${['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'What is APR?'].map(chipQ).join('')}</div></div></div>
   <div class="grid g4 mt">
     ${kpi('Net worth', 'Everything you own (cash and investments) minus everything you owe (cards and loans). Negative is normal early on with student loans; the trend is what matters.', fmt(A.net), `${fmt(A.assets, { short: 1 })} owned · ${fmt(A.debt, { short: 1 })} owed`, A.net >= 0 ? 'up' : 'sub')}
     ${kpi('Cash', 'Checking plus savings.', fmt(A.cash), X.spend ? `${(A.cash / X.spend).toFixed(1)} months of spending` : 'checking + savings', X.spend && A.cash < X.spend ? 'dn' : 'sub')}

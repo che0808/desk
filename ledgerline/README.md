@@ -19,6 +19,7 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 - **Spending:**
   - categories with drill-downs and a 50/30/20 check;
   - subscription detection and income sources.
+- **Credit score estimate:** a FICO-style estimate (300–850) from your card balances, limits and loans plus five quick questions (late payments, account age, applications, new accounts). Shows what each factor is doing, how many points paying cards down would add, and a utilization what-if slider. Clearly labeled as an estimate: no credit pull.
 - **Upcoming bills:** recurring charges plus card and loan due dates.
 - **"Can I afford it?"** for a one-time purchase or a new monthly cost, judged against your cash cushion and what you actually keep each month.
 - **Invest (its own page):**

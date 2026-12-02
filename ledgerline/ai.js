@@ -4,7 +4,7 @@ const CHAT = { p: [], b: [] }; let drawer, scrim;
 const P_ = s => `<p>${s}</p>`, GO = (view, label, extra = '') => `<button class="go" data-go="${view}" ${extra}>${label} →</button>`;
 const TBL = (head, rows) => `<div class="scroll" style="margin:0;padding:0"><table><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const QCHIPS = qs => `<div class="chips" style="margin-top:8px;justify-content:flex-start">${qs.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
-const SUGG = { p: ['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'Is my portfolio diversified?', 'Should I buy Tesla stock?', 'How do I invest for a few months?', 'What does bearish mean?', 'How healthy are my finances?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
+const SUGG = { p: ['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'Is my portfolio diversified?', 'Should I buy Tesla stock?', 'How do I invest for a few months?', 'What does bearish mean?', 'How healthy are my finances?', 'How can I raise my credit score?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
   b: ['How healthy is my business?', 'Why did profit change last month?', 'Can I afford to hire at $3,000/month?', 'Where is my money going?', 'How can I cut costs?', 'What if sales drop 20%?', 'What bills are coming up?', 'What is EBITDA?', 'When do I break even?', 'How long will my cash last?'] };
 
 function parseAmt(q) { const re = /(\$)?\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b|thousand|%|percent)?/g; let m;
@@ -64,13 +64,19 @@ function welcome() {
 function answer(q0) {
   const X = aiCtx(); if (!X) return P_('Import a CSV or add an account first and I\'ll take a look.');
   const q = ' ' + q0.toLowerCase().replace(/[’']/g, "'").replace(/[?!]+/g, ' ') + ' ', amt = parseAmt(q), isDef = /what('s| is| are| does)|explain|define|meaning|mean\b|how does|how do .* work/.test(q);
-  if (isDef && !/my |i |me /.test(q.replace(/what('s| is) my/, ''))) { const d = DEFS.find(d => d[0].test(q)); if (d) return defAnswer(d, X); const l = X.mode === 'p' && LESSONS.find(l => l.re.test(q)); if (l) return lessonAnswer(l); }
+  if (isDef && !/my (credit )?score|my fico/.test(q) && !/my |i |me /.test(q.replace(/what('s| is) my/, ''))) { const d = DEFS.find(d => d[0].test(q)); if (d) return defAnswer(d, X); const l = X.mode === 'p' && LESSONS.find(l => l.re.test(q)); if (l) return lessonAnswer(l); }
   if (/^\s*(hi|hello|hey|yo|sup)\b/.test(q)) return welcome();
   return X.mode === 'b' ? answerB(q, X, amt, isDef) : answerP(q, X, amt, isDef);
 }
 const lessonAnswer = l => P_(`<b>${l.t}</b>: ${l.s}`) + P_(l.b) + P_(`<b>Why it matters:</b> ${l.w}`);
 function answerP(q, X, amt, isDef) {
   const { sp, P, A, plan } = X;
+  if (/(my|raise|improve|boost|increase|fix|build|good|estimate).*(credit|fico)|credit score.*(my|raise|improve|boost|increase|go up|good)|what('s| is) my (credit )?score/.test(q) && !/utiliz/.test(q)) { const C = creditScore(sp);
+    if (!C) return P_('Add your credit cards (with limits) and any loans, and I can estimate your credit score.') + GO('credit', 'Open Credit');
+    const T = creditTips(sp, C), weak = C.parts.slice().sort((a, b) => a[2] / a[1] - b[2] / b[1])[0];
+    return P_(`My estimate is <b>${C.score}</b> (${C.band[2].toLowerCase()}), likely somewhere between ${C.score - 25} and ${C.score + 25}. That's an estimate from your accounts, not an official score.`)
+      + P_(`What's holding it back most: <b>${weak[0].toLowerCase()}</b>. ${weak[3]}`)
+      + `<ul style="margin:0 0 8px;padding-left:18px">${T.slice(0, 3).map(t => `<li><b>${t[1]}</b>${t[0] ? ` (about +${t[0]} points)` : ''}. ${t[2]}</li>`).join('')}</ul>` + GO('credit', 'See my credit breakdown'); }
   const card = findAcct(q, sp);
   if (card && !/afford|spend|spent/.test(q)) {
     const e = explainAcct(card, X); return P_(`<b>${esc(card.name)}</b>`) + e.html.replace(/<div class="xp">|<\/div>$/g, '').replace(/<h4>/g, '<p><b>').replace(/<\/h4>/g, '</b></p>') + GO('accounts', 'See all accounts'); }

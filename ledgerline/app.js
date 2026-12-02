@@ -1,6 +1,6 @@
 /* Ledgerline app shell: landing, navigation, shared views (activity, category detail), settings, import, events. */
 const NAV = {
-  p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
+  p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['credit', 'Credit', 'shield'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
   b: [['home', 'Home', 'home'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
 };
 const MODE = () => isBiz() ? MB : MP;
@@ -135,13 +135,13 @@ function render() {
   else if (isBiz()) { const X = bizCtx();
     body = !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
   else { const X = perCtx();
-    body = sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X); }
+    body = sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X); }
   app.innerHTML = shell(body); if (UI.anim) countUp(); UI.anim = false; wire();
 }
 /* numbers count up from zero when a page opens */
 function countUp() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  app.querySelectorAll('.kpi .v, .ihero .big, .ring .in b, .tout b').forEach(el => {
+  app.querySelectorAll('.kpi .v, .ihero .big, .ring .in b, .tout b, .gnum b, .credlink b').forEach(el => {
     const txt = el.textContent, m = txt.match(/^([^\d]*?)([\d,]+(?:\.\d+)?)(.*)$/); if (!m || el.children.length) return;
     const target = parseFloat(m[2].replace(/,/g, '')), dp = (m[2].split('.')[1] || '').length, t0 = performance.now(), dur = 900;
     const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = target * e;
@@ -183,7 +183,7 @@ function wire() {
   live('[data-extra]', v => fmt(v), (r, v) => sp.extra = v);
   live('[data-grow]', v => fmt(v), (r, v) => sp.grow[r.dataset.grow] = v);
   A('[data-grow="yrs"]', r => r.oninput = () => { r.nextElementSibling.textContent = r.value; });
-  if (!isBiz() && sp.view === 'invest') wireInvest();
+  if (!isBiz() && sp.view === 'invest') wireInvest(); if (!isBiz() && sp.view === 'credit') wireCredit();
   A('[data-cat]', s => s.onchange = () => { const t = sp.txns.find(x => x.id === s.dataset.cat); if (!t) return; t.cat = s.value; const key = merchantKey(t.desc);
     const same = sp.txns.filter(x => x !== t && merchantKey(x.desc) === key && x.cat !== s.value && Math.sign(x.amt) === Math.sign(t.amt));
     if (key && same.length && confirm(`Also set ${same.length} other "${key}" transaction${same.length > 1 ? 's' : ''} to ${s.value}, and remember it for future imports?`)) { same.forEach(x => x.cat = s.value); sp.rules = sp.rules.filter(r => r[0] !== key); sp.rules.unshift([key, s.value]); }

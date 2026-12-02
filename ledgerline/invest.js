@@ -203,9 +203,11 @@ function viewInvest(X) {
       <div class="card mt"><div class="hd"><h2>How the ${st} mix did in the worst years</h2><span class="pill">${I('shield')}Real data</span></div>
         <div class="scroll"><table><tr><th>Year</th><th>What happened</th><th class="n">All stocks</th><th class="n">${st}</th></tr>${crash.map(([y, n, r, s]) => `<tr><td><b>${y}</b></td><td>${n}</td><td class="n dn">${pct(s, 0)}</td><td class="n ${r < 0 ? 'dn' : 'up'}">${r > 0 ? '+' : ''}${pct(r, 0)}</td></tr>`).join('')}</table></div>
         <p class="small" style="margin:12px 0 0"><b>The plan when it drops:</b> keep the automatic investments running. You're buying shares on sale. Investors who sold in 2008 or March 2020 locked in losses that buyers-and-holders recovered within a few years or months.</p></div>`;
+  } else if (tab === 'ports') {
+    body = viewPorts(X);
   } else if (tab === 'stocks') {
     const sc = iv.sc || {}, R = stockScore(sc), cap = P.total * 0.05, capAll = P.total * 0.1;
-    body = `<div class="grid g3 mt">${[['~9 in 10', 'professional large-cap fund managers trailed the S&amp;P 500 over 15 years', "S&amp;P Dow Jones Indices, SPIVA U.S. Scorecard"], ['4%', 'of all US stocks created all of the stock market\'s net wealth from 1926–2016', 'Bessembinder, Journal of Financial Economics, 2018'], ['58%', 'of individual stocks did worse than a T-bill over their lifetime', 'Bessembinder, 2018']].map(([n, t, s]) => `<div class="card kpi"><div class="v num">${n}</div><p class="small" style="margin:4px 0 6px">${t}</p><div class="tiny mute">${s}</div></div>`).join('')}</div>
+    body = viewIdeas(X) + `<div class="grid g3 mt">${[['~9 in 10', 'professional large-cap fund managers trailed the S&amp;P 500 over 15 years', "S&amp;P Dow Jones Indices, SPIVA U.S. Scorecard"], ['4%', 'of all US stocks created all of the stock market\'s net wealth from 1926–2016', 'Bessembinder, Journal of Financial Economics, 2018'], ['58%', 'of individual stocks did worse than a T-bill over their lifetime', 'Bessembinder, 2018']].map(([n, t, s]) => `<div class="card kpi"><div class="v num">${n}</div><p class="small" style="margin:4px 0 6px">${t}</p><div class="tiny mute">${s}</div></div>`).join('')}</div>
       <div class="card mt"><div class="hd"><h2>How to pick stocks without wrecking your plan</h2><span class="pill ai">Core &amp; explore</span></div>
         <p class="small" style="margin:0">Keep about <b>90% in the index funds</b> from your plan (the "core"). Use <b>up to 10%</b> (${fmt(capAll)} of your ${fmt(P.total)}) to pick stocks you've researched, with no single stock over <b>5%</b> (${fmt(cap)}). If a pick goes to zero, your plan survives. If it soars, it matters.</p></div>
       <div class="grid g21 mt top"><div class="card"><div class="hd"><h2>Stock scorecard</h2>${R ? `<button class="btn ghost" data-act="screset">Start over</button>` : ''}</div>
@@ -259,7 +261,7 @@ function viewInvest(X) {
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
       <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['ports', 'Portfolios'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
 const lessonCard = l => `<details class="lesson"><summary><span class="li" style="background:${l.c}">${I(l.cat === 'Risk' ? 'shield' : l.cat.startsWith('Short') ? (/^bear/i.test(l.t) ? 'bear' : 'bull') : l.cat === 'Long-term' ? 'grow' : l.cat.startsWith('Tax') ? 'doc' : 'book')}</span><div><b>${l.t}</b><span>${l.s}</span></div></summary><div class="lb"><p>${l.b}</p><div class="why"><b>Why it matters:</b> ${l.w}</div>${PRO[l.t] ? `<div class="pro"><b>Going deeper:</b> ${PRO[l.t]}</div>` : ''}<button class="chip" data-q="${esc('Explain ' + l.t.toLowerCase())}" style="margin-top:10px">${I('ai')}Ask a follow-up</button></div></details>`;
 function openHoldForm(id) {
@@ -298,6 +300,9 @@ function wireInvest() {
   const ss = $('#sc_sym'); if (ss) ss.oninput = () => { iv.scSym = ss.value.trim(); save(); liveRender(); };
   A('details.more', d => { if (d.querySelector('[data-quiz]')) d.ontoggle = () => { iv.quizOpen = d.open; save(); }; });
   A('[data-lcat]', b => b.onclick = () => { iv.lcat = b.dataset.lcat; save(); render(); });
+  A('[data-port]', b => b.onclick = () => { iv.port = b.dataset.port; save(); liveRender(); });
+  A('[data-ith]', b => b.onclick = () => { iv.ith = +b.dataset.ith; save(); liveRender(); });
+  A('[data-scgo]', b => b.onclick = () => { iv.scSym = b.dataset.scgo; iv.sc = {}; save(); render(); const el = $('#sc_sym'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   const lq = $('#lq'); if (lq) lq.oninput = () => { iv.lq = lq.value; liveRender(); };
 }
 function sampleHoldings() {
@@ -372,4 +377,114 @@ function stockScore(sc) {
   const s = Math.round(100 * sum(ans.map(q => (+sc[q[0]] + 1) / 2 * q[3])) / sum(ans.map(q => q[3])));
   const g = s >= 80 ? ['A', 'g', 'Strong business on paper'] : s >= 65 ? ['B', 'g', 'Solid, with a few question marks'] : s >= 50 ? ['C', 'w', 'Mixed: needs a closer look'] : s >= 35 ? ['D', 'r', 'More red flags than strengths'] : ['F', 'r', 'Speculation, not investing'];
   return { s, g, n: ans.length, good: ans.filter(q => +sc[q[0]] === 1), bad: ans.filter(q => +sc[q[0]] === -1) };
+}
+
+/* ---------------- named portfolio setups ----------------
+   Real, widely used allocations. Expense ratios are approximate (check the fund page).
+   History uses a proxy: our data has US stocks, US 10-yr bonds and cash only, so international,
+   small-value, dividend and tech funds are counted as "stocks" and gold/commodities as cash. */
+const PORTS = [
+  { id: 'one', name: 'One-fund world', tag: 'Simplest', fit: ['Aggressive', 'All stocks'], w: { s: 1, b: 0, c: 0 },
+    h: [['VT', 'Vanguard Total World Stock ETF', 100, 0.06]],
+    who: 'You want one thing to buy, forever, and you won\'t need the money for 10+ years.',
+    why: 'About 9,000 companies in 50 countries in one fund. It rebalances itself between US and international, so there is nothing to manage.',
+    risk: 'All stocks: expect a year like −30% to −50% at some point. No bonds to cushion it.' },
+  { id: 'tdf', name: 'Target-date, hands-off', tag: 'Best for a 401(k)', fit: ['Growth', 'Moderate'], w: { s: .9, b: .1, c: 0 },
+    h: [['VSVNX', 'Vanguard Target Retirement 2070 (pick the year you turn ~65)', 100, 0.08]],
+    who: 'You want it done for you. Most 401(k) plans have one of these as the default.',
+    why: 'Starts ~90% stocks and slowly shifts toward bonds as your year approaches. Fidelity Freedom Index and Schwab Target Index funds are near-identical.',
+    risk: 'Pick the <b>Index</b> version: active target-date funds can charge 0.5%+. Don\'t pair it with other funds or you undo its balancing.' },
+  { id: 'three', name: 'Three-fund (Bogleheads)', tag: 'The classic', fit: ['Growth', 'Moderate'], w: { s: .8, b: .2, c: 0 },
+    h: [['VTI', 'Total US stock market', 50, 0.03], ['VXUS', 'Total international stocks', 30, 0.05], ['BND', 'Total US bond market', 20, 0.03]],
+    who: 'You want control of your stock/bond split for a few minutes of work a year.',
+    why: 'Owns basically every public company and investment-grade bond. Rebalance once a year back to these percentages. The most-recommended DIY portfolio for 20+ years.',
+    risk: 'You have to rebalance yourself, including buying stocks after they fall, which feels wrong in the moment.' },
+  { id: 'buffett', name: 'Buffett 90/10', tag: 'S&P 500 + T-bills', fit: ['Aggressive'], w: { s: .9, b: 0, c: .1 },
+    h: [['VOO', 'Vanguard S&P 500 ETF', 90, 0.03], ['SGOV', 'iShares 0–3 Month Treasury Bond ETF', 10, 0.09]],
+    who: 'You believe in big US companies and want a small, boring cash buffer.',
+    why: 'Straight from Warren Buffett\'s 2013 shareholder letter: what he told his trustee to do with his wife\'s inheritance. The 10% in T-bills is dry powder for crashes.',
+    risk: 'All-US and large-company only. The 2000–2009 "lost decade" was rough for exactly this mix.' },
+  { id: 'div', name: 'Dividend growth', tag: 'Income-focused', fit: ['Moderate'], w: { s: .85, b: .15, c: 0 },
+    h: [['SCHD', 'Schwab US Dividend Equity ETF', 40, 0.06], ['VIG', 'Vanguard Dividend Appreciation ETF', 30, 0.05], ['VXUS', 'Total international stocks', 15, 0.05], ['BND', 'Total US bond market', 15, 0.03]],
+    who: 'You like seeing cash payments and want steadier, more mature companies.',
+    why: 'Companies that keep raising dividends tend to be profitable and disciplined. Payments arrive quarterly and can be reinvested.',
+    risk: 'Dividends aren\'t free money: the share price drops by the payout, and in a taxable account you owe tax every year. Underweights tech, so it can lag in strong markets.' },
+  { id: 'tilt', name: 'Growth tilt', tag: 'More tech', fit: ['All stocks', 'Aggressive'], w: { s: 1, b: 0, c: 0 },
+    h: [['VTI', 'Total US stock market', 55, 0.03], ['QQQM', 'Invesco Nasdaq-100 ETF', 25, 0.15], ['VXUS', 'Total international stocks', 20, 0.05]],
+    who: 'You\'re young, have a long horizon, and can sit through big swings.',
+    why: 'Adds extra weight to the largest tech and growth companies, which have led the market for most of the last 15 years.',
+    risk: 'You\'re doubling down on what already did well. The Nasdaq-100 fell about 83% from 2000 to 2002 and took ~15 years to recover.' },
+  { id: 'scv', name: 'Small-cap value tilt', tag: 'Evidence-based factor', fit: ['Growth'], w: { s: .85, b: .15, c: 0 },
+    h: [['VTI', 'Total US stock market', 45, 0.03], ['AVUV', 'Avantis US Small Cap Value ETF', 15, 0.25], ['VXUS', 'Total international stocks', 25, 0.05], ['BND', 'Total US bond market', 15, 0.03]],
+    who: 'You\'ve read the research and can stick with something that may lag for a decade.',
+    why: 'Fama and French (1992) found small, cheap ("value") stocks earned more over long periods. AVUV screens for profitable ones.',
+    risk: 'The premium can vanish for long stretches: small value badly lagged from about 2007–2020. Only works if you hold on.' },
+  { id: 'aw', name: 'All-weather style', tag: 'Smaller drops', fit: ['Conservative'], w: { s: .3, b: .55, c: .15 },
+    h: [['VTI', 'Total US stock market', 30, 0.03], ['TLT', 'iShares 20+ Year Treasury Bond ETF', 40, 0.15], ['IEF', 'iShares 7–10 Year Treasury Bond ETF', 15, 0.15], ['GLDM', 'SPDR Gold MiniShares', 7.5, 0.10], ['PDBC', 'Invesco Optimum Yield Diversified Commodity', 7.5, 0.59]],
+    who: 'You care more about smaller drops than maximum growth.',
+    why: 'Inspired by Ray Dalio\'s idea of balancing assets that do well in different economies (growth, recession, inflation).',
+    risk: 'Lower long-run returns. Long bonds are not safe either: TLT fell about 30% in 2022 when rates jumped.' },
+  { id: 'cons', name: 'Steady & conservative', tag: 'Money needed in 3–7 yrs', fit: ['Conservative'], w: { s: .4, b: .5, c: .1 },
+    h: [['VTI', 'Total US stock market', 30, 0.03], ['VXUS', 'Total international stocks', 10, 0.05], ['BND', 'Total US bond market', 40, 0.03], ['VTIP', 'Vanguard Short-Term Inflation-Protected', 10, 0.04], ['SGOV', '0–3 Month Treasury ETF', 10, 0.09]],
+    who: 'You\'re closer to needing the money, or big drops would make you sell.',
+    why: 'Mostly bonds and cash with enough stocks to beat inflation over time.',
+    risk: 'Grows slowly. In a high-inflation year, even bonds can lose value.' }
+];
+const PCOL = ['#6d5dfc', '#18c8b0', '#3b82f6', '#f59e0b', '#ef4467', '#0ea5a4'];
+const portER = p => sum(p.h.map(x => x[2] * x[3])) / 100;
+function viewPorts(X) {
+  const sp = S.p, iv = sp.inv, st = styleOf(iv), P = portfolio(sp), mo = +sp.grow.mo || 0, sel = PORTS.find(p => p.id === iv.port) || PORTS.find(p => p.fit.includes(st) && p.id !== 'one') || PORTS[2];
+  const S0 = mixStats(sel.w), B = backtest(sel.w, P.total, mo, 30);
+  const bar = p => `<div class="stack" style="height:10px">${p.h.map((x, i) => `<i style="width:${x[2]}%;background:${PCOL[i]}" title="${x[0]} ${x[2]}%"></i>`).join('')}</div>`;
+  const cards = PORTS.map(p => { const s = mixStats(p.w), fit = p.fit.includes(st);
+    return `<button class="port ${p.id === sel.id ? 'on' : ''}" data-port="${p.id}"><div class="row" style="justify-content:space-between;gap:6px"><b>${p.name}</b>${fit ? '<span class="pill g">Fits you</span>' : `<span class="pill">${p.tag}</span>`}</div>
+      ${bar(p)}<div class="tk">${p.h.map((x, i) => `<span><i style="background:${PCOL[i]}"></i>${x[0]} ${x[2]}%</span>`).join('')}</div>
+      <div class="row tiny sub" style="gap:12px"><span>~${pct(s.cagr, 1)}/yr</span><span class="dn">worst ${pct(s.worst[1], 0)}</span><span>fees ${portER(p).toFixed(2)}%</span></div></button>`; }).join('');
+  const fee = portER(sel), feeCost = B ? B.med.v * fee / 100 : 0;
+  return `<div class="card mt"><div class="hd"><h2>Proven portfolio setups</h2><span class="pill ai">Your style: ${st}</span></div>
+    <p class="small sub" style="margin:0 0 14px">Real allocations investors actually use, with the exact funds and percentages. Tap one to see how it would have done and what to buy with your ${fmt(mo)}/month. The ones marked <b>Fits you</b> match your ${st.toLowerCase()} style.</p>
+    <div class="ports">${cards}</div></div>
+  <div class="grid g21 mt top"><div class="card plan"><div class="hd"><h2>${sel.name}</h2><span class="pill">${sel.tag}</span></div>
+    <p class="small" style="margin:0 0 10px"><b>Who it's for:</b> ${sel.who}</p><p class="small" style="margin:0 0 10px"><b>Why it works:</b> ${sel.why}</p><p class="small" style="margin:0 0 14px"><b class="dn">The catch:</b> ${sel.risk}</p>
+    <div class="lbl2">What to buy with ${fmt(mo)} a month</div><div class="buys">${sel.h.map((x, i) => `<div class="buy"><span class="tk" style="background:${PCOL[i]}">${x[0]}</span><div style="min-width:0"><b>${esc(x[1])}</b><span class="tiny sub">${x[2]}% of each deposit · ${x[3].toFixed(2)}% yearly fee</span></div><b class="num">${fmt(mo * x[2] / 100)}<span class="tiny sub">/mo</span></b></div>`).join('')}</div>
+    <p class="tiny mute" style="margin:12px 0 0">Change the monthly amount on the <b>My plan</b> tab. Most brokers let you buy fractional shares, so even $5 splits cleanly.</p></div>
+  <div class="card"><div class="hd"><h2>What history says</h2><span class="pill">1928–${HY1}</span></div>
+    <div class="grid g2" style="gap:10px">${[['Avg. yearly growth', pct(S0.cagr, 1), 'up'], ['After inflation', pct(S0.real, 1), ''], ['Worst year', `${pct(S0.worst[1], 0)} (${S0.worst[0]})`, 'dn'], ['Down years', pct(S0.neg), ''], ['Biggest drop', pct(S0.dd, 0), 'dn'], ['Recovered by', S0.recY || '—', '']].map(([l, v, c]) => `<div><div class="tiny sub">${l}</div><b class="num ${c}" style="font-size:18px">${v}</b></div>`).join('')}</div>
+    ${B ? `<p class="small" style="margin:14px 0 0">Putting in ${fmt(mo)}/mo for 30 years, starting from ${fmt(P.total)}: the middle outcome across ${B.n} historical starts was <b>${fmt(B.med.v, { short: 1 })}</b>, the worst <b>${fmt(B.min.v, { short: 1 })}</b> (starting ${B.min.s}). Fees of ${fee.toFixed(2)}% would cost about ${fmt(feeCost, { short: 1 })} of that${fee < 0.1 ? ', which is about as cheap as investing gets' : ''}.</p>` : ''}
+    <p class="tiny mute" style="margin:10px 0 0">History uses US stocks, US 10-year Treasuries and T-bills as stand-ins (international, dividend, tech and small-value funds counted as stocks; gold and commodities as cash), so treat it as a rough guide, not a promise.</p></div></div>`;
+}
+
+/* ---------------- stock ideas: researched starting points, not buy calls ---------------- */
+const IDEAS = [
+  ['Giants you already own', 'These are the biggest weights in the S&P 500 and in VTI. If you own an index fund, a few percent of every dollar is already here. Buying one directly is a bet it beats the rest.', [
+    ['MSFT', 'Microsoft', 'Windows, Office, and Azure, the #2 cloud platform; a major AI partner.', 'Recurring subscription revenue and some of the highest profit margins of any giant.', 'Huge AI data-center spending has to pay off; growth is already expected in the price.'],
+    ['AAPL', 'Apple', 'iPhone, Mac, and a fast-growing services business (App Store, iCloud, Apple Pay).', '1B+ active iPhones keep buying services; buys back huge amounts of its own stock.', 'Relies on iPhone upgrades and China, and regulators keep targeting App Store fees.'],
+    ['NVDA', 'NVIDIA', 'Makes the chips (GPUs) that train and run most AI models.', 'Dominant in AI chips with software (CUDA) that keeps customers locked in.', 'Very cyclical: chip stocks have fallen 50%+ when demand cooled. Big customers are designing their own chips.'],
+    ['AMZN', 'Amazon', 'Online retail plus AWS, the largest cloud platform, and a growing ad business.', 'AWS and ads earn most of the profit; retail scale is very hard to copy.', 'Low-margin retail, heavy spending, and antitrust pressure.'],
+    ['GOOGL', 'Alphabet', 'Google Search, YouTube, Android, Google Cloud and Waymo.', 'Search ads are a cash machine funding big bets; cheaper than most giants on earnings.', 'AI chatbots could change how people search; US antitrust cases.']]],
+  ['Dividend Kings', '50+ years of raising their dividend in a row, through recessions, wars and inflation. Slow and steady.', [
+    ['KO', 'Coca-Cola', 'Drinks sold in 200+ countries; bottlers do the heavy lifting.', 'One of the strongest brands on earth and pricing power. Buffett has owned it since 1988.', 'Slow growth and health trends away from sugar.'],
+    ['PG', 'Procter & Gamble', 'Tide, Pampers, Gillette, Charmin, Crest.', 'People buy these in every economy; very steady sales.', 'Store brands and cost inflation can squeeze margins; low growth.'],
+    ['JNJ', 'Johnson & Johnson', 'Prescription drugs and medical devices.', 'AAA-rated balance sheet (one of only two US companies) and a long drug pipeline.', 'Patent expirations and ongoing talc lawsuits.']]],
+  ['Quality compounders', 'Companies with durable advantages that have grown earnings for decades. Great businesses, usually not cheap.', [
+    ['COST', 'Costco', 'Membership warehouse stores.', 'Memberships renew ~90% of the time, and fees are most of its profit.', 'Usually priced at a high multiple of earnings, so a slowdown can hit the stock hard.'],
+    ['V', 'Visa', 'Runs the network that card payments travel on (it doesn\'t lend money).', 'A toll on global spending with ~50%+ profit margins.', 'Regulators and lawsuits over swipe fees; new payment rails.'],
+    ['BRK.B', 'Berkshire Hathaway', 'Owns GEICO, BNSF railroad, utilities, and a big stock portfolio.', 'A diversified conglomerate in one stock with a huge cash pile.', 'Warren Buffett has stepped back as CEO; its size makes beating the market harder.'],
+    ['SPGI', 'S&P Global', 'Credit ratings and the S&P 500 index itself.', 'Very few rivals, and index funds pay it licensing fees.', 'Ratings revenue drops when companies issue less debt.']]],
+  ['High risk, high hype', 'Popular, volatile, and priced for a lot of future success. Small positions only, and only if you can stomach −50%.', [
+    ['TSLA', 'Tesla', 'Electric cars, batteries and energy storage, plus self-driving and robot ambitions.', 'Investors are paying for robotaxis and robots, not just cars.', 'Priced far above other carmakers; car sales and margins have been under pressure.'],
+    ['PLTR', 'Palantir', 'Data and AI software for governments and companies.', 'Fast growth in US commercial AI deals.', 'One of the most expensive large stocks by sales; heavy government reliance.'],
+    ['AMD', 'AMD', 'CPUs and AI chips competing with Intel and NVIDIA.', 'A credible #2 in AI chips if demand keeps growing.', 'Has to win share from a dominant NVIDIA; very cyclical.']]]
+];
+function viewIdeas(X) {
+  const iv = S.p.inv, P = portfolio(S.p), cap = P.total * 0.05, owned = new Set((iv.hold || []).map(h => (h.sym || '').toUpperCase())), hasIdx = ['VTI', 'VOO', 'VT', 'FSKAX', 'SWTSX', 'FXAIX', 'SPY'].some(s => owned.has(s));
+  const th = iv.ith || 0, [name, desc, list] = IDEAS[th];
+  return `<div class="card mt"><div class="hd"><h2>Stock ideas to research</h2><span class="pill w">Ideas, not buy calls</span></div>
+    <p class="small sub" style="margin:0 0 12px">Real companies people actually own, grouped by what kind of bet they are. For each: what it does, why investors like it, and what could go wrong. ${hasIdx ? 'You already own an index fund, so you own a slice of most of these already.' : ''} If one interests you, grade it with the scorecard below and keep it under <b>${fmt(cap)}</b> (5% of your portfolio).</p>
+    ${seg('data-ith', String(th), IDEAS.map((g, i) => [String(i), g[0]]))}
+    <p class="small" style="margin:12px 0">${desc}</p>
+    <div class="ideas">${list.map(([t, n, what, why, risk]) => `<div class="idea"><div class="row" style="gap:10px"><span class="tkr">${t}</span><b>${n}</b>${owned.has(t) ? '<span class="pill g">You own it</span>' : ''}</div>
+      <p class="small"><b>What it does:</b> ${what}</p><p class="small"><b class="up">Why investors own it:</b> ${why}</p><p class="small"><b class="dn">Main risk:</b> ${risk}</p>
+      <div class="row" style="gap:6px;margin-top:auto"><button class="chip" data-scgo="${t}">${I('target')}Grade it</button><button class="chip" data-q="${esc('Should I buy ' + n + ' stock?')}">${I('ai')}Ask</button></div></div>`).join('')}</div>
+    <p class="tiny mute" style="margin:12px 0 0">Descriptions reflect each company's business as of late 2026 and are educational, not advice. Prices and results change: check the latest 10-K on SEC.gov before buying anything.</p></div>`;
 }

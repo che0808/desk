@@ -90,6 +90,9 @@ function openSettings() {
   <div class="grid" style="gap:14px"><label class="field">${isBiz() ? 'Business name' : 'Your name'}<input type="text" id="s_name" value="${esc(shortName(sp))}"></label>
   ${isBiz() ? `<label class="field">Opening cash balance<input type="number" id="s_open" value="${sp.open}"><span class="tiny mute" style="font-weight:500">The bank balance the day before your first transaction. Filled in automatically when your CSV has a balance column.</span></label>
   <label class="field">Minimum cash to keep<input type="number" id="s_min" value="${sp.minCash}" step="500"></label>` : ''}
+  <div class="field aikey">Claude AI assistant <span class="pill ${aiKey() ? 'g' : ''}" style="margin-left:4px">${aiKey() ? 'Connected' : 'Off'}</span>
+    <span class="tiny mute" style="font-weight:500">Paste an Anthropic API key to have Claude answer your questions with your real numbers. Get one at console.anthropic.com (usage is billed to your Anthropic account, typically a few cents per question). The key is saved <b>only in this browser</b>, is never included in exports, and is sent only to Anthropic.</span>
+    <div class="row" style="gap:8px"><input type="password" id="s_key" placeholder="${aiKey() ? '•••••••• saved' : 'sk-ant-…'}" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-s="key">${aiKey() ? 'Replace' : 'Save'}</button>${aiKey() ? '<button class="btn" data-s="nokey" style="color:var(--neg)">Remove</button>' : ''}</div></div>
   <div class="field">Appearance${seg('data-theme-set', S.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
   <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn" data-s="sample">Load sample data</button><button class="btn" data-s="clear" style="color:var(--neg)">Delete ${isBiz() ? 'business' : 'personal'} data</button></div>
   <p class="tiny mute" style="margin:0">Everything is stored in this browser only. Clearing your browser data removes it.</p>
@@ -101,6 +104,8 @@ function openSettings() {
   const so = d.querySelector('#s_open'); if (so) so.onchange = e => { sp.open = +e.target.value || 0; save(); };
   const sm = d.querySelector('#s_min'); if (sm) sm.onchange = e => { sp.minCash = +e.target.value || 0; save(); };
   d.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { S.theme = b.dataset.themeSet; save(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x => x.classList.toggle('on', x === b)); });
+  d.querySelector('[data-s="key"]').onclick = () => { const v = d.querySelector('#s_key').value.trim(); if (!v) return; if (!/^sk-ant-/.test(v) && !confirm("That doesn't look like an Anthropic key (they start with sk-ant-). Save it anyway?")) return; setAiKey(v); d.remove(); openSettings(); toast('Claude connected. Open the assistant and ask anything.'); };
+  const nk = d.querySelector('[data-s="nokey"]'); if (nk) nk.onclick = () => { setAiKey(''); d.remove(); openSettings(); toast('Claude key removed from this browser.'); };
   d.querySelector('[data-s="sample"]').onclick = () => { d.remove(); loadSamples(isBiz() ? 'b' : 'p'); };
   d.querySelector('[data-s="clear"]').onclick = () => { if (confirm(`Delete all ${isBiz() ? 'business' : 'personal'} data from this device?`)) { if (isBiz()) S.b = blankB(); else S.p = blankP(); CHAT[isBiz() ? 'b' : 'p'].length = 0; save(); close(); } };
 }

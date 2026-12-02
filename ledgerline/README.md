@@ -13,6 +13,7 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 - **Money score (0–100):** built from saving rate, emergency fund, credit card use, debt load and investing.
 - **Accounts in one place:** checking, savings, credit cards, student, auto and other loans, 401(k), IRA, brokerage, crypto.
   Every account has a plain-English "What's going on?" explainer and a recommendation.
+  Cards and loans also show **how they affect your credit score**: the points you'd gain paying a card to 30%, 10% and 1–2%, the statement-closing date to pay before, what a 30-day late payment would cost, what closing the card would do, and how loans help payment history and credit mix.
 - **Debt payoff planner:**
   - avalanche or snowball, with an extra-payment slider;
   - shows the debt-free date, interest saved vs minimums, payoff order and this month's payment for each debt.
@@ -27,12 +28,13 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 - **Coaching:** blunt when it should be, e.g. "you keep 6% of what you earn; you need $X more a month: that's about N extra hours".
 - **Invest (its own page):**
   - **My plan:** exactly what to do with your money, in order, with specific index funds (ETFs, Fidelity or Schwab), dollars per fund per month, and setup steps.
-  - **Stocks:** the evidence on stock picking (SPIVA, Bessembinder), a "core & explore" cap, and a 9-question stock scorecard with a grade.
+  - **Portfolios:** 9 proven setups with exact tickers and percentages (one-fund VT, target-date, Bogleheads three-fund, Buffett 90/10, dividend growth, growth tilt, small-cap value tilt, all-weather style, conservative), who each is for, the catch, fees, dollars per fund from your monthly amount, and how a historical proxy of each did since 1928. The ones that fit your style are marked.
+  - **Stocks:** 15 real companies to research, grouped as giants you already own via index funds, Dividend Kings, quality compounders, and high-risk/high-hype names. Each has what it does, why investors own it, and the main risk, with one tap to grade it on the scorecard. Plus the evidence on stock picking (SPIVA, Bessembinder), a "core & explore" cap, and a 9-question stock scorecard with a grade.
   - **Overview:** holdings with gain/loss, allocation, a diversification score and warnings (oversized single stocks, too much crypto, no international, cash drag), plus a "next dollar" checklist.
   - **Long-term:** a 5-question style quiz that sets a target mix, what to add to get back on target, a simple three-fund / target-date explainer, a growth projector, and real crash-and-recovery history.
   - **Short-term:** where to keep money needed within ~2 years, an honest look at trading odds, a bullish/bearish signal check (trend, moving averages, RSI, volume, news, valuation) and a trade planner (position size, stop-loss, risk/reward, break-even win rate).
   - **Learn:** 35 searchable plain-English lessons, with "going deeper" notes for experienced investors.
-  - It never says "buy this stock". It teaches the frameworks and does the math. Prices are entered by hand for now.
+  - Stock and portfolio ideas are labeled as ideas to research, not buy calls. No live prices: they're entered by hand for now.
 
 ## Business side
 
@@ -57,14 +59,17 @@ Ask in plain English, for example:
 - "What is APR?"
 - "Is my portfolio diversified?"
 - "How do I invest for a few months?"
+- "How am I doing, honestly?" (a graded, blunt review of everything)
 
 It answers from your own numbers and shows the reasoning, so you learn as you go.
 
-Today it runs entirely on the device, using intent matching over the app's calculations. The plan is to route questions to a hosted Claude model through a small backend once the app has its own domain. The calculations stay the source of truth.
+**Two engines:**
+- **Claude (optional, real AI).** Paste your own Anthropic API key in Settings. Questions then go to Claude (`claude-opus-5-5`, adaptive thinking, streamed) with a snapshot of your numbers computed by the app: cards, loans, spending, credit estimate, holdings, goals, retirement inputs. It's instructed to be honest and direct, tie every answer to your numbers, and give concrete next steps. Server-side fallbacks are enabled: if the request is declined, the API retries on a fallback model. The key is stored only in this browser (never in exports or the repo) and is sent only to Anthropic, via the official TypeScript SDK. Usage is billed to your Anthropic account.
+- **Built-in engine (default).** Runs entirely on the device using intent matching over the app's calculations. Also used automatically if Claude can't be reached.
 
 ## Privacy
 
-Everything runs in the browser. Data is saved only on this device. Nothing is uploaded.
+Everything runs in the browser. Data is saved only on this device. Nothing is uploaded, except that if you connect Claude, your question and a text summary of your numbers are sent to Anthropic's API to answer it.
 
 ## Accounting and math notes
 
@@ -94,7 +99,7 @@ Everything runs in the browser. Data is saved only on this device. Nothing is up
 
 ## Roadmap
 
-- **Hosted AI:** Claude via a small backend.
+- **Hosted AI:** Claude via a small backend, so no personal API key is needed.
 - **Own domain and accounts:** sync across devices.
 - **Automatic bank connections** through an aggregator such as Plaid.
 - **Mobile app.**

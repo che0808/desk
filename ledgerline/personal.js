@@ -164,6 +164,34 @@ function perCtx() {
   return { sp, P, A, plan, score, spend, bills: bl, spare, highDebt };
 }
 const xp = (status, parts) => `<div class="xp">${parts.filter(Boolean).map(([h, b]) => `${h === 'rec' ? `<h4>What I'd do</h4><div class="rec">${b}</div>` : `<h4>${h}</h4><p>${b}</p>`}`).join('')}</div>`;
+/* credit-score what-ifs for one account: re-run the estimate with this account changed */
+function scoreWith(sp, id, patch) { const sp2 = Object.assign({}, sp, { accts: patch === null ? sp.accts.filter(a => a.id !== id) : sp.accts.map(a => a.id === id ? Object.assign({}, a, patch) : a) }); const r = creditScore(sp2); return r ? r.score : null; }
+const ptsTxt = d => d > 0 ? `<b class="up">+${d} pts</b>` : d < 0 ? `<b class="dn">${d} pts</b>` : '<b>about 0 pts</b>';
+function cardCredit(c, X) {
+  const sp = X.sp, R = creditScore(sp); if (!R) return null;
+  const bal = +c.bal || 0, lim = +c.limit || 0, u = lim ? bal / lim : null, due = +c.due || 1, close = ((due - 22 + 60) % 30) + 1;
+  const rows = [];
+  const A0 = R.A; let lastS = R.score;
+  if (lim) for (const [t, lbl] of [[0.29, 'under 30%'], [0.09, 'under 10%'], [0.02, 'to 1–2%']]) if (u > t + 0.005) { const nb = Math.round(t * lim), s2 = scoreWith(sp, c.id, { bal: nb }), tot = A0.cardLim ? (A0.cardBal - bal + nb) / A0.cardLim : null;
+    rows.push([`Pay ${fmt(bal - nb)} <span class="tiny sub">→ ${fmt(nb)} left, ${lbl}</span>`, null, tot == null ? '—' : pct(tot), s2 - R.score, s2 > lastS]); lastS = Math.max(lastS, s2); }
+  const late = creditScore(sp, { late: sp.credit.late === 'none' || sp.credit.late === 'old' ? 'one' : 'many' }).score - R.score;
+  const closed = scoreWith(sp, c.id, { limit: 0 });
+  let h = `Your estimated score is <b>${R.score}</b>. This card shows the bureaus a <b>${u == null ? 'balance with no limit on file' : pct(u) + ' utilization'}</b>${R.util != null ? `, and together your cards are at <b>${pct(R.util)}</b>` : ''}. Scores look at both numbers, so ${u > 0.9 ? 'a nearly maxed-out card costs extra points on its own, even if your total is fine.' : u > 0.3 ? 'this card is dragging your score down right now.' : 'this card is helping, not hurting.'}`;
+  if (rows.length) { h += `</p>${TBL(['If you…', 'All cards', 'Score'], rows.map(r => [r[0], r[2], r[4] ? ptsTxt(r[3]) : `${ptsTxt(r[3])} <span class="tiny mute">(no extra)</span>`]))}<p>`;
+    if (rows.some(r => !r[4])) h += `<span class="small sub">Why some rows add nothing extra: scores mostly react to <i>thresholds</i> (30%, 10%) on your <b>total</b> across all cards, and your other cards keep the total above the next one. Lowering your total is what moves the score, so any card you pay down counts; paying the highest-rate one first also saves the most interest.</span>`; }
+  h += `</p><p><b>Timing matters:</b> the balance that gets reported is the one on your <i>statement closing date</i>, usually about 3 weeks before the due date (so around the <b>${ord(close)}</b> for a card due on the ${ord(due)}; check your statement). Pay before that date and the lower balance is what the bureaus see, often within 30 days. Utilization has no memory: once the balance drops, the points come back.`;
+  h += ` <br><br><b>The one thing to never do:</b> pay 30+ days late. That's reported for 7 years and would cost about ${ptsTxt(late)} on your estimate. A payment 1–29 days late usually only costs a fee, not points, so if you slip, pay before day 30.`;
+  if (lim && closed != null && closed < R.score) h += ` <br><br><b>Thinking of closing it?</b> You'd lose its ${fmt(lim)} limit, so your total utilization would jump and your estimate would drop about ${ptsTxt(closed - R.score)}. If it has no annual fee, keep it open and put one small bill on it.`;
+  return h;
+}
+function loanCredit(l, X) {
+  const sp = X.sp, R = creditScore(sp); if (!R) return null;
+  const late = creditScore(sp, { late: sp.credit.late === 'none' || sp.credit.late === 'old' ? 'one' : 'many' }).score - R.score, gone = scoreWith(sp, l.id, null);
+  let h = `Every on-time payment on this loan adds to your <b>payment history</b>, the biggest part of your score (35%). It's also an <i>installment</i> loan, which gives you a healthier <b>credit mix</b> next to your cards. A payment 30+ days late would cost about ${ptsTxt(late)} on your estimate (estimated score ${R.score}) and stays for 7 years, so autopay is worth it.`;
+  if (gone != null && gone < R.score) h += ` <br><br><b>A quirk worth knowing:</b> paying this off can dip your score a little (about ${ptsTxt(gone - R.score)} here) because it's your only installment loan. That's normal and temporary. Never keep paying interest just to protect a few points.`;
+  else h += ` <br><br>Paying it off early won't hurt: the closed account stays on your report, in good standing, for up to 10 years.`;
+  return h;
+}
 function explainCard(c, X) {
   const bal = +c.bal || 0, lim = +c.limit || 0, apr = +c.apr || 0, min = +c.min || 0, util = lim ? bal / lim : null, mi = bal * apr / 100 / 12, mo = minOnly(bal, apr, min);
   if (!bal) return { status: 'g', html: xp('g', [["What's going on", `Nothing owed. Using this card for a small bill and paying it in full each month is one of the easiest ways to build credit.`]]) };
@@ -176,6 +204,7 @@ function explainCard(c, X) {
     ["What's going on", `You owe <b>${fmt2(bal)}</b>${lim ? ` on a <b>${fmt(lim)}</b> limit, so you're using <b>${pct(util)}</b> of it.` : '.'} ${util == null ? '' : util > 0.3 ? 'Card companies report this to the credit bureaus, and using more than 30% can pull your score down. Under 10% is best.' : `That's ${util <= 0.1 ? 'excellent' : 'healthy'} for your credit score: under 30% is good and under 10% is best.`}`],
     ['What it costs you', `At <b>${apr}% APR</b>, carrying this balance costs about <b>${fmt2(mi)} in interest every month</b>, roughly ${fmt(mi * 12)} a year. Interest only applies when you don't pay the full statement balance.`],
     ['If you only pay the minimum', mo.never ? `The ${fmt(min)} minimum barely covers the interest, so the balance would never go down.` : `Paying just ${fmt(min)} a month, it would take <b>${yrsMo(mo.months)}</b> and cost <b>${fmt(mo.interest)}</b> in interest${mo.interest > bal * 0.4 ? `, on top of the ${fmt(bal)} you already owe` : ''}.`],
+    (h => h && ['How it affects your credit score', h])(cardCredit(c, X)),
     ['rec', rec]]) };
 }
 function explainLoan(l, X) {
@@ -188,6 +217,7 @@ function explainLoan(l, X) {
   return { status: apr >= 8 ? 'w' : 'g', html: xp('', [
     ["What's going on", `Of your <b>${fmt(min)}</b> monthly payment, about <b>${fmt(mi)}</b> goes to interest and <b>${fmt(Math.max(0, min - mi))}</b> actually pays down the ${fmt(bal)} you owe.`],
     ['Your timeline', mo.never ? `The payment doesn't cover the interest, so the balance is growing. Call your lender.` : `At this pace you're done in <b>${yrsMo(mo.months)}</b> (around ${futMonth(mo.months)}), paying about <b>${fmt(mo.interest)}</b> in interest along the way.`],
+    (h => h && ['How it affects your credit score', h])(loanCredit(l, X)),
     !mo.never && !mo2.never ? ['One small change', `Add just $50 a month and you'd be done <b>${yrsMo(mo.months - mo2.months)} sooner</b> and save about <b>${fmt(mo.interest - mo2.interest)}</b> in interest.`] : null,
     ['rec', rec]]) };
 }
@@ -258,7 +288,7 @@ function viewHomeP(X) {
 function acctCard(a, X, open) {
   const [, icon, col] = GROUP[a.g], e = explainAcct(a, X), bal = +a.bal || 0;
   let sub = a.type, facts = '';
-  if (a.g === 'card') { const u = +a.limit ? bal / +a.limit : 0; facts = `<div><div class="ubar"><i style="width:${Math.min(100, 100 * u).toFixed(1)}%;background:${u > 0.5 ? 'var(--neg)' : u > 0.3 ? 'var(--warn)' : 'var(--acc)'}"></i></div><div class="row tiny sub" style="justify-content:space-between;margin-top:5px"><span>${pct(u)} used</span><span>${fmt(+a.limit)} limit</span></div></div><div class="facts"><span>APR <b>${+a.apr || 0}%</b></span><span>Minimum <b>${fmt(+a.min || 0)}</b></span><span>Due <b>${a.due ? ord(+a.due) : '—'}</b></span><span>Interest <b>${fmt(bal * (+a.apr || 0) / 1200)}/mo</b></span></div>`; }
+  if (a.g === 'card') { const u = +a.limit ? bal / +a.limit : 0; facts = `<div><div class="ubar"><i style="width:${Math.min(100, 100 * u).toFixed(1)}%;background:${u > 0.5 ? 'var(--neg)' : u > 0.3 ? 'var(--warn)' : 'var(--acc)'}"></i></div><div class="row tiny sub" style="justify-content:space-between;margin-top:5px"><span>${pct(u)} used</span><span>${fmt(+a.limit)} limit</span></div></div><div class="facts"><span>APR <b>${+a.apr || 0}%</b></span><span>Minimum <b>${fmt(+a.min || 0)}</b></span><span>Due <b>${a.due ? ord(+a.due) : '—'}</b></span><span>Interest <b>${fmt(bal * (+a.apr || 0) / 1200)}/mo</b></span>${(() => { const R = creditScore(X.sp), s0 = R && bal > 0 && +a.limit ? scoreWith(X.sp, a.id, { bal: Math.round(0.02 * +a.limit) }) : null; return s0 != null && s0 > R.score ? `<span>Paid down <b class="up">+${s0 - R.score} pts</b></span>` : ''; })()}</div>`; }
   if (a.g === 'loan') { const mo = minOnly(bal, +a.apr || 0, +a.min || 0); facts = `<div class="facts"><span>APR <b>${+a.apr || 0}%</b></span><span>Payment <b>${fmt(+a.min || 0)}</b></span><span>Due <b>${a.due ? ord(+a.due) : '—'}</b></span><span>Paid off <b>${mo.never ? 'never at this rate' : futMonth(mo.months)}</b></span></div>`; }
   if (a.g === 'invest') facts = `<div class="facts"><span>Adding <b>${fmt(+a.contrib || 0)}/mo</b></span><span>In 30 yrs <b>${fmt(fv(bal, +a.contrib || 0, 7, 30), { short: 1 })}</b></span></div>`;
   return `<div class="card acct"><div class="top"><div class="ic" style="background:${col}">${I(icon)}</div><div class="nm" style="min-width:0"><b>${esc(a.name)}</b><span>${esc(sub)}</span></div><div class="bal"><b class="num ${a.g === 'card' || a.g === 'loan' ? '' : ''}">${fmt2(bal)}</b><span>${a.g === 'card' || a.g === 'loan' ? 'owed' : 'balance'}</span></div><button class="btn ghost" data-edit="${a.id}" aria-label="Edit ${esc(a.name)}" style="padding:0 8px;min-height:34px">${I('edit')}</button></div>

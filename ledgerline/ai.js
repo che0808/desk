@@ -1,10 +1,10 @@
-/* Ledgerline assistant. Runs locally: reads your numbers and answers in plain English.
-   A hosted Claude model can replace answer() later, once there is a backend to hold the API key. */
+/* Ledgerline assistant. With a Claude API key (Settings), questions go to Claude with a snapshot of your numbers (claude.js).
+   Without one, this local engine reads your numbers and answers in plain English. */
 const CHAT = { p: [], b: [] }; let drawer, scrim;
 const P_ = s => `<p>${s}</p>`, GO = (view, label, extra = '') => `<button class="go" data-go="${view}" ${extra}>${label} →</button>`;
 const TBL = (head, rows) => `<div class="scroll" style="margin:0;padding:0"><table><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const QCHIPS = qs => `<div class="chips" style="margin-top:8px;justify-content:flex-start">${qs.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
-const SUGG = { p: ['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'Is my portfolio diversified?', 'What should I invest in?', 'How much do I need to retire?', 'Should I buy Tesla stock?', 'How do I invest for a few months?', 'What does bearish mean?', 'How healthy are my finances?', 'How can I raise my credit score?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
+const SUGG = { p: ['How am I doing, honestly?', 'What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'Is my portfolio diversified?', 'What should I invest in?', 'How much do I need to retire?', 'Should I buy Tesla stock?', 'How do I invest for a few months?', 'What does bearish mean?', 'How healthy are my finances?', 'How can I raise my credit score?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
   b: ['How healthy is my business?', 'Why did profit change last month?', 'Can I afford to hire at $3,000/month?', 'Where is my money going?', 'How can I cut costs?', 'What if sales drop 20%?', 'What bills are coming up?', 'What is EBITDA?', 'When do I break even?', 'How long will my cash last?'] };
 
 function parseAmt(q) { const re = /(\$)?\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b|thousand|%|percent)?/g; let m;
@@ -77,6 +77,7 @@ function answerP(q, X, amt, isDef) {
     return P_(`My estimate is <b>${C.score}</b> (${C.band[2].toLowerCase()}), likely somewhere between ${C.score - 25} and ${C.score + 25}. That's an estimate from your accounts, not an official score.`)
       + P_(`What's holding it back most: <b>${weak[0].toLowerCase()}</b>. ${weak[3]}`)
       + `<ul style="margin:0 0 8px;padding-left:18px">${T.slice(0, 3).map(t => `<li><b>${t[1]}</b>${t[0] ? ` (about +${t[0]} points)` : ''}. ${t[2]}</li>`).join('')}</ul>` + GO('credit', 'See my credit breakdown'); }
+  if (/honest|be real|real talk|straight|roast|how am i doing|am i doing (ok|okay|good|well|bad)|grade me|rate my|judge|reality check|assessment/.test(q)) return honestP(X);
   const card = findAcct(q, sp);
   if (card && !/afford|spend|spent/.test(q)) {
     const e = explainAcct(card, X); return P_(`<b>${esc(card.name)}</b>`) + e.html.replace(/<div class="xp">|<\/div>$/g, '').replace(/<h4>/g, '<p><b>').replace(/<\/h4>/g, '</b></p>') + GO('accounts', 'See all accounts'); }
@@ -204,6 +205,20 @@ function findAcct(q, sp) {
   if (!best && /student loan/.test(q)) best = sp.accts.find(a => a.type === 'Student loan'); if (!best && /(car|auto) loan/.test(q)) best = sp.accts.find(a => a.type === 'Auto loan');
   return best;
 }
+/* blunt, numbers-first review of everything */
+function honestP(X) {
+  const { sp, P, A } = X, good = [], bad = [], C = creditScore(sp), inc = P ? P.inc3 : 0, rate = P && inc ? P.kept3 / inc : null, emM = P && P.spend3 ? A.cash / P.spend3 : null, hd = X.highDebt.filter(d => d.g === 'card' || d.apr >= 15);
+  if (rate != null) (rate >= 0.15 ? good : bad).push(rate < 0 ? `You're spending <b>${fmt(-P.kept3)} a month more than you earn</b>. That's the first thing to fix: nothing else works until this does.` : rate < 0.1 ? `You keep only <b>${pct(rate)}</b> of your income (${fmt(P.kept3)}/mo). The usual target is 15–20%, which for you is ${fmt(0.15 * inc)}–${fmt(0.2 * inc)}.` : `You keep <b>${pct(rate)}</b> of what you earn. That's ${rate >= 0.2 ? 'excellent' : 'solid'}.`);
+  if (emM != null) (emM >= 3 ? good : bad).push(emM >= 3 ? `Your cash covers <b>${emM.toFixed(1)} months</b> of spending. A real cushion.` : `Your cash only covers <b>${emM.toFixed(1)} months</b> of spending. One surprise bill and it goes on a card. Aim for 3 months (${fmt(3 * P.spend3)}).`);
+  if (hd.length) bad.push(`You're carrying <b>${fmt(sum(hd.map(d => d.bal)))}</b> at ${hd.map(d => d.apr + '%').join(' / ')}. That's costing about <b>${fmt(sum(hd.map(d => d.bal * d.apr / 1200)))} a month</b> in interest, more than almost any investment earns.${A.invContrib > 0 ? ` You're also investing ${fmt(A.invContrib)}/mo; beyond any 401(k) match, that money does more paying the card.` : ''}`);
+  else if (A.cards.length) good.push('No expensive card debt. That alone puts you ahead of most people.');
+  if (C) (C.score >= 700 ? good : bad).push(`Estimated credit score <b>${C.score}</b> (${C.band[2].toLowerCase()}). ${C.score >= 740 ? 'You\'ll get the best rates.' : `Biggest drag: ${C.parts.slice().sort((a, b) => a[2] / a[1] - b[2] / b[1])[0][0].toLowerCase()}.`}`);
+  const r = sp.ret, need = Math.max(0, (r.spend - r.ss) * 12) / (r.rate / 100), B = backtest(MIXES[styleOf(sp.inv)], A.invest, +r.mo, Math.min(Math.max(1, r.retAge - r.age), HY1 - HY0)), hit = B ? B.out.filter(o => o.real >= need).length / B.n : null;
+  if (hit != null) (hit >= 0.75 ? good : bad).push(`Retirement: at ${fmt(+r.mo)}/mo you'd have hit your ${fmt(need, { short: 1 })} goal in <b>${pct(hit)}</b> of historical periods.${hit < 0.75 ? ' The Plan tab shows exactly what monthly amount gets you to 75%.' : ''}`);
+  const nb = Math.max(0, bad.length - (rate != null && rate >= 0.2 ? 1 : 0)), g = nb === 0 ? ['A', bad.length ? 'Strong habits, a couple of loose ends.' : "Honestly? You're doing great."] : nb === 1 ? ['B', 'Good, with one real problem.'] : nb === 2 ? ['C', `Okay. Your habits are better than your situation, and ${bad.length} things are holding you back.`] : ['D', "Real talk: you're stretched, and it's fixable."];
+  const fix = rate != null && rate < 0.1 && inc ? P_(`<b>The honest fix:</b> cutting alone rarely closes a gap this size. ${fmt(Math.max(0, 0.15 * inc - P.kept3))} more a month is about <b>${Math.ceil(Math.max(0, 0.15 * inc - P.kept3) / (inc / 173))} extra hours</b> at your pay rate, or one raise conversation. Do both: trim the top category and earn a bit more.`) : '';
+  return P_(`<b>Grade: ${g[0]}.</b> ${g[1]}`) + (bad.length ? `<p class="small" style="margin:6px 0 2px"><b class="dn">What's hurting you</b></p><ul style="margin:0 0 8px;padding-left:18px">${bad.map(b => `<li>${b}</li>`).join('')}</ul>` : '') + (good.length ? `<p class="small" style="margin:6px 0 2px"><b class="up">What's working</b></p><ul style="margin:0 0 8px;padding-left:18px">${good.map(b => `<li>${b}</li>`).join('')}</ul>` : '') + fix + QCHIPS(['What should I pay on my cards?', 'How can I raise my credit score?', 'What should I invest in?']);
+}
 const STOP = new Set(['much', 'spend', 'spent', 'what', 'when', 'have', 'with', 'from', 'that', 'this', 'last', 'month', 'months', 'year', 'does', 'about', 'money', 'paid', 'many', 'show', 'tell', 'give', 'total', 'since', 'business', 'week', 'weeks', 'cost', 'costs', 'should', 'could', 'would', 'there', 'their', 'your', 'mine', 'make', 'help', 'please', 'want', 'need', 'know', 'they', 'were', 'them', 'over', 'into', 'more', 'less', 'like', 'just', 'good', 'well']);
 
 /* ---------- drawer ---------- */
@@ -211,7 +226,7 @@ function ensureDrawer() {
   if (drawer) return;
   scrim = document.createElement('div'); scrim.className = 'scrim';
   drawer = document.createElement('aside'); drawer.className = 'drawer'; drawer.setAttribute('aria-label', 'Ledgerline assistant');
-  drawer.innerHTML = `<div class="dh"><div class="av">${I('ai')}</div><div style="flex:1;min-width:0"><b>Ledgerline Assistant</b><span>Answers from your numbers · private, on this device</span></div><button class="btn ghost" data-x aria-label="Close assistant" style="padding:0 10px">${I('x')}</button></div>
+  drawer.innerHTML = `<div class="dh"><div class="av">${I('ai')}</div><div style="flex:1;min-width:0"><b>Ledgerline Assistant</b><span class="dsub"></span></div><button class="btn ghost" data-x aria-label="Close assistant" style="padding:0 10px">${I('x')}</button></div>
     <div class="msgs" aria-live="polite"></div><div class="dchips"></div><form class="din"><input type="text" placeholder="Ask anything about your money…" aria-label="Ask a question" autocomplete="off" enterkeyhint="send"><button aria-label="Send">${I('send')}</button></form>`;
   document.body.append(scrim, drawer);
   scrim.onclick = closeDrawer; drawer.querySelector('[data-x]').onclick = closeDrawer;
@@ -219,12 +234,15 @@ function ensureDrawer() {
   drawer.addEventListener('click', e => { const c = e.target.closest('[data-q]'); if (c) { ask(c.dataset.q); return; } const g = e.target.closest('[data-go]'); if (g) { closeDrawer(); goTo(g.dataset.go, g.dataset); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 }
-function openDrawer() { ensureDrawer(); const log = CHAT[S.mode === 'business' ? 'b' : 'p']; if (!log.length) log.push({ who: 'bot', html: welcome() }); paintChat(); drawer.classList.add('on'); scrim.classList.add('on'); if (window.innerWidth > 900) setTimeout(() => drawer.querySelector('input').focus({ preventScroll: true }), 300); }
+function aiSub() { const on = typeof aiKey === 'function' && aiKey(); drawer.querySelector('.dsub').innerHTML = on ? '<span class="live">Claude AI · reads your numbers, honest answers</span>' : 'Built-in engine · <button class="linkb" data-act-ai>connect Claude for real AI</button>'; const b = drawer.querySelector('[data-act-ai]'); if (b) b.onclick = () => { closeDrawer(); openSettings(); }; }
+function openDrawer() { ensureDrawer(); aiSub(); const log = CHAT[S.mode === 'business' ? 'b' : 'p']; if (!log.length) log.push({ who: 'bot', html: welcome() }); paintChat(); drawer.classList.add('on'); scrim.classList.add('on'); if (window.innerWidth > 900) setTimeout(() => drawer.querySelector('input').focus({ preventScroll: true }), 300); }
 function closeDrawer() { if (!drawer) return; drawer.classList.remove('on'); scrim.classList.remove('on'); }
 function paintChat(typing) {
   const key = isBiz() ? 'b' : 'p', log = CHAT[key], m = drawer.querySelector('.msgs'), asked = new Set(log.filter(c => c.who === 'me').map(c => c.text));
   m.innerHTML = log.map(c => `<div class="msg ${c.who}">${c.who === 'me' ? esc(c.text) : c.html}</div>`).join('') + (typing ? '<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>' : '');
   m.scrollTop = m.scrollHeight; drawer.querySelector('.dchips').innerHTML = SUGG[key].filter(q => !asked.has(q)).slice(0, 6).map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
 }
-function ask(q) { openDrawer(); const log = CHAT[isBiz() ? 'b' : 'p']; log.push({ who: 'me', text: q }); paintChat(true);
+function ask(q) { openDrawer(); const log = CHAT[isBiz() ? 'b' : 'p']; log.push({ who: 'me', text: q });
+  if (typeof aiKey === 'function' && aiKey()) { askClaude(q, log); return; }
+  paintChat(true);
   setTimeout(() => { let html; try { html = answer(q); } catch (e) { console.error(e); html = P_('Sorry, I tripped over that one. Try asking it a different way.'); } log.push({ who: 'bot', html }); paintChat(); }, 450 + Math.random() * 350); }

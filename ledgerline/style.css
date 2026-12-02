@@ -360,3 +360,19 @@ tr.hl td{background:var(--ai-soft)}tr.hl td:first-child{box-shadow:inset 3px 0 0
 .slider.col{grid-template-columns:1fr 70px;row-gap:2px}.slider.col span{grid-column:1/-1}
 .retgoal{background:linear-gradient(160deg,#f6f4ff,#fff 50%,#effbf7);border:1px solid #e2defe}:root[data-theme="dark"] .retgoal{background:var(--surface);border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v5: portfolio setups, stock ideas */
+.ports{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.port{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);transition:transform .2s,box-shadow .2s,border-color .2s}
+.port:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.port.on{border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-soft)}
+.port .tk{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:650}.port .tk i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
+.port:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.idea{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);transition:transform .2s,box-shadow .2s}
+.idea:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.idea p{margin:4px 0}
+.tkr{font:800 12.5px "Plus Jakarta Sans";padding:5px 9px;border-radius:9px;background:var(--ai-soft);color:var(--ai);letter-spacing:.02em}
+.idea .row b{font-size:15px}
+.dsub .live::before{width:7px;height:7px}.linkb{all:unset;cursor:pointer;text-decoration:underline;color:#fff;font-weight:600}
+.msg ul{margin:4px 0 8px;padding-left:18px}.msg li{margin:3px 0}.msg code{font-size:12px;background:var(--line2);padding:1px 5px;border-radius:5px}
+.aitag{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--mute)}.aitag svg{width:13px;height:13px}
+.aikey .row input{min-height:40px}
+.xp td:first-child{white-space:normal}.xp td,.xp th{padding:8px 6px}.xp td .tiny{display:block}

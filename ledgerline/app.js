@@ -1,6 +1,6 @@
 /* Ledgerline app shell: landing, navigation, shared views (activity, category detail), settings, import, events. */
 const NAV = {
-  p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['credit', 'Credit', 'shield'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
+  p: [['home', 'Home', 'home'], ['checkup', 'Checkup', 'target'], ['accounts', 'Accounts', 'wallet'], ['credit', 'Credit', 'shield'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
   b: [['home', 'Home', 'home'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
 };
 const MODE = () => isBiz() ? MB : MP;
@@ -17,7 +17,7 @@ function shell(body) {
     <div class="row" style="gap:6px"><label class="btn ghost" style="flex:1;justify-content:flex-start">${I('up')}Import CSV${fileInput()}</label><button class="btn ghost" data-act="settings" aria-label="Settings" style="padding:0 10px">${I('gear')}</button></div></div></aside>
   <header class="mtop">${sw}<span class="sp"></span><label class="btn ghost" aria-label="Import CSV" style="padding:0 10px">${I('up')}${fileInput()}</label><button class="btn ghost" data-act="settings" aria-label="Settings" style="padding:0 10px">${I('gear')}</button></header>
   <main class="main"><div class="wrap${UI.anim ? ' fade-in' : ''}">${isSample(sp) ? `<div class="row small" style="justify-content:space-between;background:var(--ai-soft);color:var(--ai);border-radius:12px;padding:9px 14px;margin-bottom:18px;font-weight:600"><span>${I('ai')} You're exploring sample data${isBiz() ? ' for a fictional café' : ' for a fictional person'}.</span><label style="cursor:pointer;text-decoration:underline">Use my own data${fileInput()}</label></div>` : ''}${body}</div></main>
-  <nav class="bnav" aria-label="Main" style="grid-template-columns:repeat(${NAV[key].length},1fr)">${NAV[key].map(([k, n, i]) => `<button data-go="${k}" class="${sp.view === k ? 'on' : ''}">${I(i)}${n}</button>`).join('')}</nav>
+  <nav class="bnav" aria-label="Main" style="grid-template-columns:repeat(${NAV[key].filter(n => key === 'b' || n[0] !== 'txns').length},1fr)">${NAV[key].filter(n => key === 'b' || n[0] !== 'txns').map(([k, n, i]) => `<button data-go="${k}" class="${sp.view === k ? 'on' : ''}">${I(i)}${n}</button>`).join('')}</nav>
   <button class="fab" data-act="ask" aria-label="Ask Ledgerline">${I('ai')}<span>Ask Ledgerline</span></button>`;
 }
 function viewLanding() {
@@ -138,7 +138,7 @@ function pageBody() {
   if (isBiz()) { const X = bizCtx();
     return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
   const X = perCtx();
-  return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
+  return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'checkup' ? viewCheckup(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
 }
 function render() {
   applyTheme();

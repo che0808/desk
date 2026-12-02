@@ -203,6 +203,8 @@ function viewInvest(X) {
       <div class="card mt"><div class="hd"><h2>How the ${st} mix did in the worst years</h2><span class="pill">${I('shield')}Real data</span></div>
         <div class="scroll"><table><tr><th>Year</th><th>What happened</th><th class="n">All stocks</th><th class="n">${st}</th></tr>${crash.map(([y, n, r, s]) => `<tr><td><b>${y}</b></td><td>${n}</td><td class="n dn">${pct(s, 0)}</td><td class="n ${r < 0 ? 'dn' : 'up'}">${r > 0 ? '+' : ''}${pct(r, 0)}</td></tr>`).join('')}</table></div>
         <p class="small" style="margin:12px 0 0"><b>The plan when it drops:</b> keep the automatic investments running. You're buying shares on sale. Investors who sold in 2008 or March 2020 locked in losses that buyers-and-holders recovered within a few years or months.</p></div>`;
+  } else if (tab === 'lab') {
+    body = viewLab(X);
   } else if (tab === 'ports') {
     body = viewPorts(X);
   } else if (tab === 'stocks') {
@@ -261,7 +263,7 @@ function viewInvest(X) {
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
       <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['ports', 'Portfolios'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
 const lessonCard = l => `<details class="lesson"><summary><span class="li" style="background:${l.c}">${I(l.cat === 'Risk' ? 'shield' : l.cat.startsWith('Short') ? (/^bear/i.test(l.t) ? 'bear' : 'bull') : l.cat === 'Long-term' ? 'grow' : l.cat.startsWith('Tax') ? 'doc' : 'book')}</span><div><b>${l.t}</b><span>${l.s}</span></div></summary><div class="lb"><p>${l.b}</p><div class="why"><b>Why it matters:</b> ${l.w}</div>${PRO[l.t] ? `<div class="pro"><b>Going deeper:</b> ${PRO[l.t]}</div>` : ''}<button class="chip" data-q="${esc('Explain ' + l.t.toLowerCase())}" style="margin-top:10px">${I('ai')}Ask a follow-up</button></div></details>`;
 function openHoldForm(id) {
@@ -301,8 +303,11 @@ function wireInvest() {
   A('details.more', d => { if (d.querySelector('[data-quiz]')) d.ontoggle = () => { iv.quizOpen = d.open; save(); }; });
   A('[data-lcat]', b => b.onclick = () => { iv.lcat = b.dataset.lcat; save(); render(); });
   A('[data-port]', b => b.onclick = () => { iv.port = b.dataset.port; save(); liveRender(); });
-  A('[data-ith]', b => b.onclick = () => { iv.ith = +b.dataset.ith; save(); liveRender(); });
+  A('[data-ith]', b => b.onclick = () => { iv.ith = b.dataset.ith; save(); liveRender(); });
+  A('[data-irk]', b => b.onclick = () => { iv.irk = +b.dataset.irk; save(); liveRender(); });
+  A('[data-bsk]', b => b.onclick = () => { iv.bsk = b.dataset.bsk; save(); liveRender(); });
   A('[data-scgo]', b => b.onclick = () => { iv.scSym = b.dataset.scgo; iv.sc = {}; save(); render(); const el = $('#sc_sym'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  if (typeof wireLab === 'function') wireLab();
   const lq = $('#lq'); if (lq) lq.oninput = () => { iv.lq = lq.value; liveRender(); };
 }
 function sampleHoldings() {
@@ -454,37 +459,72 @@ function viewPorts(X) {
     <p class="tiny mute" style="margin:10px 0 0">History uses US stocks, US 10-year Treasuries and T-bills as stand-ins (international, dividend, tech and small-value funds counted as stocks; gold and commodities as cash), so treat it as a rough guide, not a promise.</p></div></div>`;
 }
 
-/* ---------------- stock ideas: researched starting points, not buy calls ---------------- */
-const IDEAS = [
-  ['Giants you already own', 'These are the biggest weights in the S&P 500 and in VTI. If you own an index fund, a few percent of every dollar is already here. Buying one directly is a bet it beats the rest.', [
-    ['MSFT', 'Microsoft', 'Windows, Office, and Azure, the #2 cloud platform; a major AI partner.', 'Recurring subscription revenue and some of the highest profit margins of any giant.', 'Huge AI data-center spending has to pay off; growth is already expected in the price.'],
-    ['AAPL', 'Apple', 'iPhone, Mac, and a fast-growing services business (App Store, iCloud, Apple Pay).', '1B+ active iPhones keep buying services; buys back huge amounts of its own stock.', 'Relies on iPhone upgrades and China, and regulators keep targeting App Store fees.'],
-    ['NVDA', 'NVIDIA', 'Makes the chips (GPUs) that train and run most AI models.', 'Dominant in AI chips with software (CUDA) that keeps customers locked in.', 'Very cyclical: chip stocks have fallen 50%+ when demand cooled. Big customers are designing their own chips.'],
-    ['AMZN', 'Amazon', 'Online retail plus AWS, the largest cloud platform, and a growing ad business.', 'AWS and ads earn most of the profit; retail scale is very hard to copy.', 'Low-margin retail, heavy spending, and antitrust pressure.'],
-    ['GOOGL', 'Alphabet', 'Google Search, YouTube, Android, Google Cloud and Waymo.', 'Search ads are a cash machine funding big bets; cheaper than most giants on earnings.', 'AI chatbots could change how people search; US antitrust cases.']]],
-  ['Dividend Kings', '50+ years of raising their dividend in a row, through recessions, wars and inflation. Slow and steady.', [
-    ['KO', 'Coca-Cola', 'Drinks sold in 200+ countries; bottlers do the heavy lifting.', 'One of the strongest brands on earth and pricing power. Buffett has owned it since 1988.', 'Slow growth and health trends away from sugar.'],
-    ['PG', 'Procter & Gamble', 'Tide, Pampers, Gillette, Charmin, Crest.', 'People buy these in every economy; very steady sales.', 'Store brands and cost inflation can squeeze margins; low growth.'],
-    ['JNJ', 'Johnson & Johnson', 'Prescription drugs and medical devices.', 'AAA-rated balance sheet (one of only two US companies) and a long drug pipeline.', 'Patent expirations and ongoing talc lawsuits.']]],
-  ['Quality compounders', 'Companies with durable advantages that have grown earnings for decades. Great businesses, usually not cheap.', [
-    ['COST', 'Costco', 'Membership warehouse stores.', 'Memberships renew ~90% of the time, and fees are most of its profit.', 'Usually priced at a high multiple of earnings, so a slowdown can hit the stock hard.'],
-    ['V', 'Visa', 'Runs the network that card payments travel on (it doesn\'t lend money).', 'A toll on global spending with ~50%+ profit margins.', 'Regulators and lawsuits over swipe fees; new payment rails.'],
-    ['BRK.B', 'Berkshire Hathaway', 'Owns GEICO, BNSF railroad, utilities, and a big stock portfolio.', 'A diversified conglomerate in one stock with a huge cash pile.', 'Warren Buffett has stepped back as CEO; its size makes beating the market harder.'],
-    ['SPGI', 'S&P Global', 'Credit ratings and the S&P 500 index itself.', 'Very few rivals, and index funds pay it licensing fees.', 'Ratings revenue drops when companies issue less debt.']]],
-  ['High risk, high hype', 'Popular, volatile, and priced for a lot of future success. Small positions only, and only if you can stomach −50%.', [
-    ['TSLA', 'Tesla', 'Electric cars, batteries and energy storage, plus self-driving and robot ambitions.', 'Investors are paying for robotaxis and robots, not just cars.', 'Priced far above other carmakers; car sales and margins have been under pressure.'],
-    ['PLTR', 'Palantir', 'Data and AI software for governments and companies.', 'Fast growth in US commercial AI deals.', 'One of the most expensive large stocks by sales; heavy government reliance.'],
-    ['AMD', 'AMD', 'CPUs and AI chips competing with Intel and NVIDIA.', 'A credible #2 in AI chips if demand keeps growing.', 'Has to win share from a dominant NVIDIA; very cyclical.']]]
+/* ---------------- stock ideas: researched starting points, not buy calls ----------------
+   Chosen by: (1) a business you can explain in a sentence, (2) a durable advantage (brand, network, patents, scale, switching costs),
+   (3) profitable for years or with a clear path, (4) large and liquid. Each also gets an honest risk level. Educational, not advice. */
+const STK = [
+  // [ticker, name, sector, risk 1-3, tags, what, why, risk]
+  ['MSFT', 'Microsoft', 'Tech', 1, ['giant', 'quality', 'ai'], 'Windows, Office 365, LinkedIn, and Azure, the #2 cloud platform; a major AI partner.', 'Subscription revenue that renews every year and some of the highest margins of any giant.', 'Enormous AI data-center spending has to pay off; a lot of growth is already in the price.'],
+  ['AAPL', 'Apple', 'Tech', 1, ['giant', 'quality'], 'iPhone, Mac, and a fast-growing services business (App Store, iCloud, Apple Pay).', '1B+ active iPhones keep buying services; returns huge amounts of cash through buybacks.', 'Depends on iPhone upgrades and China; regulators keep targeting App Store fees.'],
+  ['NVDA', 'NVIDIA', 'Tech', 3, ['giant', 'ai'], 'Designs the GPUs that train and run most AI models.', 'Dominant in AI chips, with software (CUDA) that keeps customers locked in.', 'Very cyclical: it has fallen 50%+ several times when demand cooled. Big customers are building their own chips.'],
+  ['AMZN', 'Amazon', 'Consumer', 2, ['giant', 'ai'], 'Online retail plus AWS (the largest cloud) and a fast-growing ad business.', 'AWS and ads earn most of the profit; its delivery network is very hard to copy.', 'Low-margin retail, heavy spending, antitrust pressure.'],
+  ['GOOGL', 'Alphabet', 'Tech', 2, ['giant', 'ai', 'value'], 'Google Search, YouTube, Android, Google Cloud, Waymo.', 'Search ads fund huge bets; usually cheaper than other giants on earnings.', 'AI chatbots could change how people search; US antitrust cases.'],
+  ['META', 'Meta Platforms', 'Tech', 2, ['giant', 'ai'], 'Facebook, Instagram, WhatsApp; ~3B+ daily users.', 'Ad machine with very high margins and huge free cash flow.', 'Spends tens of billions on AI and VR with uncertain payoff; regulation and teen-safety lawsuits.'],
+  ['AVGO', 'Broadcom', 'Tech', 2, ['ai', 'dividend'], 'Networking and custom AI chips, plus VMware software.', 'Builds custom AI chips for the biggest cloud companies; growing dividend.', 'Customer concentration and a lot of debt from the VMware deal.'],
+  ['TSM', 'Taiwan Semiconductor', 'Tech', 2, ['ai', 'intl'], 'Manufactures most of the world\'s advanced chips (for Apple, NVIDIA, AMD).', 'Near-monopoly on leading-edge manufacturing; everyone\'s chips depend on it.', 'Geopolitical risk around Taiwan; very expensive factories.'],
+  ['ASML', 'ASML', 'Tech', 2, ['ai', 'intl', 'quality'], 'Dutch maker of the only machines (EUV) that can print the most advanced chips.', 'A true monopoly on a critical tool.', 'Export limits to China and lumpy orders make results swing.'],
+  ['AMD', 'AMD', 'Tech', 3, ['ai', 'spec'], 'CPUs and AI chips competing with Intel and NVIDIA.', 'A credible #2 in AI chips if demand keeps growing.', 'Has to win share from a dominant NVIDIA; very cyclical.'],
+  ['CRWD', 'CrowdStrike', 'Tech', 3, ['growth', 'spec'], 'Cybersecurity software that protects company computers and cloud systems.', 'Fast subscription growth; security budgets rarely get cut.', 'Priced for a lot of growth; its 2024 global outage showed how much can go wrong.'],
+  ['NOW', 'ServiceNow', 'Tech', 2, ['growth', 'quality'], 'Software big companies use to run IT and workflows.', 'Very sticky: once it runs a company\'s processes, switching is painful.', 'Usually expensive relative to earnings.'],
+  ['KO', 'Coca-Cola', 'Consumer staples', 1, ['dividend', 'king'], 'Drinks sold in 200+ countries; bottlers do the heavy lifting.', '60+ years of dividend raises; one of the strongest brands on earth. Buffett has owned it since 1988.', 'Slow growth and health trends away from sugar.'],
+  ['PG', 'Procter & Gamble', 'Consumer staples', 1, ['dividend', 'king'], 'Tide, Pampers, Gillette, Charmin, Crest.', 'People buy these in every economy; 65+ years of dividend raises.', 'Store brands and costs squeeze margins; low growth.'],
+  ['JNJ', 'Johnson & Johnson', 'Healthcare', 1, ['dividend', 'king'], 'Prescription drugs and medical devices.', 'AAA-rated balance sheet and 60+ years of dividend raises.', 'Patent expirations and ongoing talc lawsuits.'],
+  ['PEP', 'PepsiCo', 'Consumer staples', 1, ['dividend', 'king'], 'Pepsi plus Frito-Lay snacks (Doritos, Lay\'s) and Quaker.', 'Snacks are a steadier business than soda alone; 50+ years of dividend raises.', 'Weight-loss drugs and price pushback have slowed volume.'],
+  ['COST', 'Costco', 'Consumer staples', 1, ['quality'], 'Membership warehouse stores.', 'Memberships renew ~90% of the time and fees are most of its profit.', 'Usually priced at a high multiple of earnings.'],
+  ['WMT', 'Walmart', 'Consumer staples', 1, ['quality', 'dividend'], 'Largest US retailer, plus Sam\'s Club and a growing ad and delivery business.', 'Gains share when budgets get tight; 50+ years of dividend raises.', 'Thin margins; the stock got expensive after a big run.'],
+  ['MCD', 'McDonald\'s', 'Consumer', 1, ['dividend', 'quality'], 'Mostly a landlord and franchisor: owners run the restaurants and pay rent and royalties.', 'Very predictable cash flow; 45+ years of dividend raises.', 'Low-income customers pulling back; menu price backlash.'],
+  ['V', 'Visa', 'Financials', 1, ['quality'], 'Runs the network card payments travel on; it doesn\'t lend money.', 'A toll on global spending with ~50%+ profit margins.', 'Swipe-fee regulation and lawsuits; new payment rails.'],
+  ['MA', 'Mastercard', 'Financials', 1, ['quality'], 'The #2 card network, same toll-road model as Visa.', 'Grows with every shift from cash to cards worldwide.', 'Same regulatory risks as Visa.'],
+  ['JPM', 'JPMorgan Chase', 'Financials', 2, ['value', 'dividend'], 'Largest US bank: consumer banking, cards, investment banking, wealth.', 'Best-run big bank by most measures; strong through 2008 and 2023 bank scares.', 'Banks fall hard in recessions when loans go bad.'],
+  ['BRK.B', 'Berkshire Hathaway', 'Financials', 1, ['quality', 'value'], 'Owns GEICO, BNSF railroad, utilities, and a big stock portfolio.', 'A diversified conglomerate in one stock with a huge cash pile.', 'Warren Buffett has stepped back as CEO; its size makes beating the market harder.'],
+  ['SPGI', 'S&P Global', 'Financials', 1, ['quality'], 'Credit ratings and the S&P 500 index itself.', 'Few rivals; index funds pay it licensing fees.', 'Ratings revenue drops when companies issue less debt.'],
+  ['LLY', 'Eli Lilly', 'Healthcare', 2, ['growth'], 'Drugmaker behind Mounjaro and Zepbound (GLP-1 weight-loss and diabetes drugs).', 'Weight-loss drugs may be one of the biggest drug markets ever.', 'Priced for huge success; competition and drug-price politics.'],
+  ['NVO', 'Novo Nordisk', 'Healthcare', 2, ['intl', 'value'], 'Danish maker of Ozempic and Wegovy.', 'A GLP-1 leader, now far cheaper than Lilly after a big fall.', 'Losing share to Lilly; cheaper compounded copies; US price pressure.'],
+  ['UNH', 'UnitedHealth', 'Healthcare', 2, ['value'], 'Largest US health insurer plus Optum (clinics, pharmacy benefits).', 'Huge scale; a turnaround story after a rough 2025.', 'Rising medical costs, government investigations, Medicare rate changes.'],
+  ['CAT', 'Caterpillar', 'Industrials', 2, ['dividend', 'value'], 'Construction and mining equipment and engines, including power for data centers.', 'Global brand with a big, profitable parts-and-service business.', 'Cyclical: sales drop when construction and mining slow.'],
+  ['GE', 'GE Aerospace', 'Industrials', 2, ['quality'], 'Jet engines (its own and, via CFM with Safran, the best-selling narrow-body engines) plus decades of service.', 'Each engine sold brings ~30 years of high-margin parts and service.', 'Air travel downturns; supply-chain problems.'],
+  ['XOM', 'ExxonMobil', 'Energy', 2, ['dividend', 'value'], 'The largest US oil and gas company.', 'Low-cost oil fields and 40+ years of dividend raises; a hedge if oil prices spike.', 'Oil prices swing wildly; long-term shift away from fossil fuels.'],
+  ['NEE', 'NextEra Energy', 'Utilities', 1, ['dividend'], 'Florida\'s biggest utility plus the largest wind and solar developer in the US.', 'Steady regulated income plus growing demand for power (data centers).', 'Rate-sensitive: falls when interest rates rise; policy changes on renewables.'],
+  ['TSLA', 'Tesla', 'Consumer', 3, ['spec', 'growth'], 'EVs, batteries and energy storage, plus self-driving and robot ambitions.', 'Investors are paying for robotaxis and robots, not just cars.', 'Priced far above other carmakers; car sales and margins under pressure.'],
+  ['PLTR', 'Palantir', 'Tech', 3, ['spec', 'growth', 'ai'], 'Data and AI software for governments and companies.', 'Fast growth in US commercial AI deals.', 'One of the most expensive large stocks by sales; relies heavily on government.'],
+  ['SHOP', 'Shopify', 'Tech', 3, ['spec', 'growth', 'intl'], 'Runs online stores for millions of merchants.', 'Growing share of US e-commerce behind the scenes.', 'Swings hard with consumer spending; expensive.'],
+  ['COIN', 'Coinbase', 'Financials', 3, ['spec'], 'Largest US crypto exchange.', 'A bet on crypto adoption without holding coins directly.', 'Revenue rises and falls with crypto prices; regulation.']
 ];
+const STK_THEMES = [['all', 'All'], ['giant', 'Giants'], ['dividend', 'Dividend payers'], ['king', 'Dividend Kings'], ['quality', 'Quality compounders'], ['ai', 'AI & chips'], ['value', 'Value'], ['growth', 'Growth'], ['intl', 'International'], ['spec', 'Speculative']];
+const BASKETS = [
+  ['steady', 'Steady', 'Low risk: brands people buy in every economy, plus payment networks.', ['KO', 'PG', 'JNJ', 'COST', 'V']],
+  ['balanced', 'Balanced', 'Quality across sectors: tech, payments, banks, healthcare, retail.', ['MSFT', 'GOOGL', 'V', 'JPM', 'LLY', 'COST']],
+  ['ai', 'AI build-out', 'The companies selling the picks and shovels of AI. Higher risk.', ['NVDA', 'AVGO', 'TSM', 'ASML', 'MSFT']],
+  ['income', 'Income', 'Dividend payers from different sectors.', ['PEP', 'JNJ', 'XOM', 'NEE', 'MCD', 'JPM']]
+];
+const riskLbl = r => r === 1 ? ['g', 'Lower risk'] : r === 2 ? ['w', 'Medium risk'] : ['r', 'High risk'];
 function viewIdeas(X) {
-  const iv = S.p.inv, P = portfolio(S.p), cap = P.total * 0.05, owned = new Set((iv.hold || []).map(h => (h.sym || '').toUpperCase())), hasIdx = ['VTI', 'VOO', 'VT', 'FSKAX', 'SWTSX', 'FXAIX', 'SPY'].some(s => owned.has(s));
-  const th = iv.ith || 0, [name, desc, list] = IDEAS[th];
-  return `<div class="card mt"><div class="hd"><h2>Stock ideas to research</h2><span class="pill w">Ideas, not buy calls</span></div>
-    <p class="small sub" style="margin:0 0 12px">Real companies people actually own, grouped by what kind of bet they are. For each: what it does, why investors like it, and what could go wrong. ${hasIdx ? 'You already own an index fund, so you own a slice of most of these already.' : ''} If one interests you, grade it with the scorecard below and keep it under <b>${fmt(cap)}</b> (5% of your portfolio).</p>
-    ${seg('data-ith', String(th), IDEAS.map((g, i) => [String(i), g[0]]))}
-    <p class="small" style="margin:12px 0">${desc}</p>
-    <div class="ideas">${list.map(([t, n, what, why, risk]) => `<div class="idea"><div class="row" style="gap:10px"><span class="tkr">${t}</span><b>${n}</b>${owned.has(t) ? '<span class="pill g">You own it</span>' : ''}</div>
+  const iv = S.p.inv, P = portfolio(S.p), cap = P.total * 0.05, explore = P.total * 0.1, owned = new Set((iv.hold || []).map(h => (h.sym || '').toUpperCase())), hasIdx = ['VTI', 'VOO', 'VT', 'FSKAX', 'SWTSX', 'FXAIX', 'SPY'].some(s => owned.has(s));
+  const th = STK_THEMES.some(t => t[0] === iv.ith) ? iv.ith : 'all', rk = +iv.irk || 0;
+  const list = STK.filter(x => (th === 'all' || x[4].includes(th)) && (!rk || x[3] === rk));
+  const bk = BASKETS.find(b => b[0] === iv.bsk) || BASKETS[1], per = bk[3].length ? Math.min(cap, explore / bk[3].length) : 0;
+  return `<div class="card mt plan"><div class="hd"><h2>${I('target')} Stock ideas, picked with a method</h2><span class="pill w">Ideas to research, not buy calls</span></div>
+    <div class="grid g4 crit">${[['1', 'You can explain it', 'What it sells and who pays, in one sentence.'], ['2', 'A real advantage', 'Brand, network, patents, scale or switching costs that rivals can\'t copy.'], ['3', 'It makes money', 'Profitable for years, or a clear path there (marked high risk if not).'], ['4', 'An honest risk', 'Every idea shows the main way it could go wrong.']].map(([n, t, d]) => `<div><b>${n}</b><div><strong>${t}</strong><span>${d}</span></div></div>`).join('')}</div>
+    <div class="row" style="gap:10px;margin:14px 0 6px;flex-wrap:wrap">${seg('data-ith', th, STK_THEMES)}</div>
+    <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="tiny sub">Risk:</span>${seg('data-irk', String(rk), [['0', 'Any'], ['1', 'Lower'], ['2', 'Medium'], ['3', 'High']])}<span class="tiny sub">${list.length} of ${STK.length} companies${hasIdx ? ' · you already own most of these through your index fund' : ''}</span></div>
+    <div class="ideas">${list.map(([t, n, sec, r, tags, what, why, risk]) => { const R = riskLbl(r); return `<div class="idea"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="tkr">${t}</span><b>${n}</b>${owned.has(t) ? '<span class="pill g">You own it</span>' : ''}</div>
+      <div class="row" style="gap:6px;margin:4px 0"><span class="pill ${R[0]}">${R[1]}</span><span class="pill">${sec}</span></div>
       <p class="small"><b>What it does:</b> ${what}</p><p class="small"><b class="up">Why investors own it:</b> ${why}</p><p class="small"><b class="dn">Main risk:</b> ${risk}</p>
-      <div class="row" style="gap:6px;margin-top:auto"><button class="chip" data-scgo="${t}">${I('target')}Grade it</button><button class="chip" data-q="${esc('Should I buy ' + n + ' stock?')}">${I('ai')}Ask</button></div></div>`).join('')}</div>
-    <p class="tiny mute" style="margin:12px 0 0">Descriptions reflect each company's business as of late 2026 and are educational, not advice. Prices and results change: check the latest 10-K on SEC.gov before buying anything.</p></div>`;
+      <div class="row" style="gap:6px;margin-top:auto;padding-top:6px"><button class="chip" data-scgo="${t}">${I('target')}Grade it</button><button class="chip" data-q="${esc('Should I buy ' + n + ' stock?')}">${I('ai')}Ask</button></div></div>`; }).join('') || '<p class="sub small">No companies match those filters.</p>'}</div></div>
+  <div class="card mt"><div class="hd"><h2>Ready-made baskets, sized to your money</h2><span class="pill ai">Explore budget ${fmt(explore)}</span></div>
+    <p class="small sub" style="margin:0 0 12px">Owning 5–6 picks across sectors beats betting on one. Sized from your ${fmt(P.total)} portfolio: up to 10% for picks (${fmt(explore)}), no single stock over 5% (${fmt(cap)}). The other 90% stays in your index funds.</p>
+    ${seg('data-bsk', bk[0], BASKETS.map(b => [b[0], b[1]]))}
+    <p class="small" style="margin:12px 0">${bk[2]}</p>
+    <div class="buys">${bk[3].map((t, i) => { const x = STK.find(s => s[0] === t), R = riskLbl(x[3]); return `<div class="buy"><span class="tk" style="background:${PCOL[i % PCOL.length]}">${t}</span><div style="min-width:0"><b>${x[1]}</b><span class="tiny sub">${x[2]} · ${R[1].toLowerCase()}</span></div><b class="num">${fmt(per)}</b></div>`; }).join('')}</div>
+    <p class="tiny mute" style="margin:12px 0 0">Buy in 2–3 pieces over a few weeks rather than all at once. Write down why you bought each one; sell when that reason stops being true, not because the price dipped. Descriptions reflect each company as of late 2026 and are educational, not advice. Check the latest 10-K on SEC.gov before buying.</p></div>`;
 }

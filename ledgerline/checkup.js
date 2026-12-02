@@ -1,0 +1,115 @@
+/* Ledgerline Checkup: one full diagnostic of everything (cash flow, spending, cash, cards, loans, credit,
+   investments, accounts & taxes, retirement), each with a status, the numbers, and a fix priced in dollars per year. */
+const HYSA = 3.5; // typical high-yield savings APY, late 2026 (check current rates)
+const CAT_BENCH = { Housing: [0.30, 'Rent or mortgage under ~30% of take-home pay leaves room for everything else.'], Transportation: [0.15, 'Car payment, gas, insurance and transit under ~15%.'], Groceries: [0.12, 'Around 10–12% is typical for one person.'],
+  'Dining out': [0.06, 'Eating out is the most common budget leak; ~5% is a comfortable cap.'], Shopping: [0.07, 'Clothes, Amazon and the like.'], Subscriptions: [0.02, 'Streaming, apps and memberships add up quietly.'], Entertainment: [0.05, ''], Travel: [0.06, ''], 'Personal care': [0.03, ''] };
+function checkup(X) {
+  const { sp, P, A } = X, out = [], acts = [];
+  const sec = (id, title, icon, status, summary, rows, finds, go) => out.push({ id, title, icon, status, summary, rows, finds, go });
+  const act = (impact, title, how, go) => acts.push({ impact, title, how, go });
+  const inc = P ? P.inc3 : 0, spend = P ? P.spend3 : 0, kept = P ? P.kept3 : 0, rate = inc ? kept / inc : null;
+  /* 1. cash flow */
+  if (P) { const ms = P.months, cur = ms.slice(-3), prev = ms.slice(-6, -3), avgS = ks => ks.length ? avg(ks.map(k => P.M[k].spend)) : null, chg = prev.length ? avgS(cur) / avgS(prev) - 1 : null;
+    const L = cur.map(k => P.M[k]), sh = t => inc ? avg(L.map(m => m[t])) / inc : 0, need = sh('need'), want = sh('want'), save = rate;
+    const st = rate == null ? 'w' : rate < 0 ? 'r' : rate < 0.1 ? 'w' : 'g';
+    sec('flow', 'Cash flow', 'grow', st, rate == null ? 'Add income to see this.' : rate < 0 ? `You spend ${fmt(-kept)} a month more than you earn.` : `You keep ${pct(rate)} of what you earn (${fmt(kept)}/mo).`,
+      [['Take-home income', fmt(inc) + '/mo'], ['Spending', fmt(spend) + '/mo'], ['Kept', fmt(kept) + '/mo', kept >= 0 ? 'up' : 'dn'], ['Spending trend', chg == null ? 'n/a' : (chg >= 0 ? '+' : '') + pct(chg) + ' vs prior 3 mo', chg > 0.05 ? 'dn' : chg < -0.05 ? 'up' : ''],
+       ['Needs / wants / saved', `${pct(need, 0)} / ${pct(want, 0)} / ${pct(Math.max(0, save), 0)}`]],
+      [need > 0.5 ? `Needs take ${pct(need, 0)} of income (50% is the classic guide). Housing and transport are usually the lever.` : `Needs are ${pct(need, 0)} of income: within the 50/30/20 guide.`,
+       want > 0.3 ? `Wants are ${pct(want, 0)}; 30% is the guide. Trimming to 30% frees ${fmt((want - 0.3) * inc)}/mo.` : `Wants are ${pct(want, 0)}, under the 30% guide.`,
+       chg != null && chg > 0.05 ? `Spending is up ${pct(chg)} versus the 3 months before. Check what changed.` : null].filter(Boolean), 'spend');
+    if (rate != null && rate < 0.15) { const gap = 0.15 * inc - kept; act(gap * 12, `Close the savings gap: ${fmt(gap)}/mo`, `Reaching a 15% saving rate takes ${fmt(gap)} more a month: about ${Math.ceil(gap / (inc / 173))} extra hours at your pay, or cuts from the categories flagged below.`, 'spend'); }
+    /* 2. spending categories vs benchmarks */
+    const cats = {}; for (const k of cur) for (const [c, v] of Object.entries(P.M[k].cats)) if (v < 0) cats[c] = (cats[c] || 0) - v / cur.length;
+    const over = Object.entries(CAT_BENCH).map(([c, [b, why]]) => [c, cats[c] || 0, b * inc, why]).filter(x => x[1] > 0).map(x => x.concat([x[1] - x[2]]));
+    const bad = over.filter(x => x[4] > 15).sort((a, b) => b[4] - a[4]), subs = recurringP(sp).filter(r => r.cat === 'Subscriptions'), subT = sum(subs.map(s => s.amt));
+    sec('spend', 'Spending by category', 'pie', bad.length >= 2 ? 'w' : 'g', bad.length ? `${bad.length} categor${bad.length > 1 ? 'ies are' : 'y is'} above typical, ${fmt(sum(bad.map(b => b[4])))}/mo over.` : 'Every category is within typical ranges.',
+      over.sort((a, b) => b[1] - a[1]).map(([c, v, cap]) => [c, `${fmt(v)}/mo · ${pct(v / inc, 0)}`, v > cap + 15 ? 'dn' : '', `guide ≤ ${fmt(cap)}`]),
+      bad.map(([c, v, cap, why, o]) => `<b>${c}</b>: ${fmt(v)}/mo is ${fmt(o)} over a typical ${fmt(cap)}. ${why}`).concat(subs.length ? [`<b>${subs.length} subscriptions</b> cost ${fmt(subT)}/mo (${fmt(subT * 12)}/yr): ${subs.slice(0, 6).map(s => `${esc(s.name)} ${fmt(s.amt)}`).join(', ')}.`] : []), 'spend');
+    if (bad[0]) act(bad[0][4] * 12, `Trim ${bad[0][0].toLowerCase()} by ${fmt(bad[0][4])}/mo`, `It's your biggest overspend vs. typical. Even halfway there is ${fmt(bad[0][4] * 6)} a year.`, 'spend');
+    if (subT > 40) act(subT * 12 * 0.3, 'Cancel the subscriptions you forgot about', `You pay ${fmt(subT)}/mo across ${subs.length}. Most people cancel about a third once they see the list.`, 'spend');
+  }
+  /* 3. cash & emergency fund */
+  const cashA = sp.accts.filter(a => a.g === 'cash'), chk = sum(cashA.filter(a => a.type === 'Checking').map(a => +a.bal || 0)), sav = cashA.filter(a => a.type === 'Savings'), hy = sav.filter(a => /high|hys|ally|marcus|sofi|wealthfront|capital one 360|amex|discover/i.test(a.name));
+  const em = spend ? A.cash / spend : null, extraChk = spend ? Math.max(0, chk - 1.2 * spend) : 0, savLow = sum(sav.filter(a => !hy.includes(a)).map(a => +a.bal || 0));
+  sec('cash', 'Cash & emergency fund', 'wallet', em == null ? 'w' : em >= 3 ? 'g' : em >= 1 ? 'w' : 'r', em == null ? 'Add your checking and savings.' : `Your cash covers ${em.toFixed(1)} months of spending.`,
+    [['Cash total', fmt(A.cash)], ['Months covered', em == null ? 'n/a' : em.toFixed(1), em >= 3 ? 'up' : 'dn', 'goal 3–6'], ['In checking', fmt(chk)], ['In savings', fmt(sum(sav.map(a => +a.bal || 0))), '', hy.length ? 'high-yield ✓' : '']],
+    [em != null && em < 3 ? `To reach 3 months you need ${fmt(3 * spend - A.cash)} more. At ${fmt(Math.max(50, kept * 0.5))}/mo that's ${Math.ceil((3 * spend - A.cash) / Math.max(50, kept * 0.5))} months.` : null,
+     extraChk > 200 ? `${fmt(extraChk)} is sitting in checking beyond what you need for a month of bills. In a high-yield savings account at ~${HYSA}% that earns about ${fmt(extraChk * HYSA / 100)} a year.` : null,
+     savLow > 500 ? `${fmt(savLow)} is in a savings account that may pay near 0%. High-yield accounts pay ~${HYSA}% (${fmt(savLow * HYSA / 100)}/yr).` : null,
+     hy.length && extraChk <= 200 ? 'Your savings is in a high-yield account. Good.' : null].filter(Boolean), 'accounts');
+  if (extraChk > 200 || savLow > 500) act((extraChk + savLow) * HYSA / 100, `Move ${fmt(extraChk + savLow)} into high-yield savings`, `Earns ~${HYSA}% instead of ~0%. Takes 10 minutes and is FDIC-insured.`, 'accounts');
+  if (em != null && em < 3) act(null, 'Build the emergency fund to 3 months', `${fmt(3 * spend - A.cash)} to go. It's what keeps a surprise bill off a 25% card.`, 'plan');
+  /* 4. cards */
+  if (A.cards.length) { const R = creditScore(sp), cardInt = sum(A.cards.map(c => (+c.bal || 0) * (+c.apr || 0) / 100)), bal = A.cardBal, avgApr = bal ? cardInt / bal * 100 : 0;
+    const btM = Math.min(15, X.plan ? X.plan.months : 15), bt = bal > 1000 && R && R.score >= 670 ? bal * 0.55 * avgApr / 100 * btM / 12 - 0.03 * bal : 0;
+    sec('cards', 'Credit cards', 'card', bal === 0 ? 'g' : avgApr > 15 ? 'r' : 'w', bal ? `${fmt(bal)} owed, costing about ${fmt(cardInt)} a year in interest.` : 'No card balances. Perfect.',
+      A.cards.map(c => { const u = +c.limit ? +c.bal / +c.limit : null; return [esc(c.name), `${fmt(+c.bal || 0)} · ${+c.apr || 0}%`, u > 0.3 ? 'dn' : '', u == null ? '' : `${pct(u, 0)} used · ${fmt((+c.bal || 0) * (+c.apr || 0) / 1200)}/mo interest`]; }),
+      [bal && X.plan ? `Pay order (highest rate first): ${X.plan.order.filter(d => d.g === 'card').map(d => esc(d.name)).join(' → ')}. With ${fmt(+sp.extra || 0)}/mo extra you're debt-free by ${futMonth(X.plan.months)}.` : null,
+       bt > 50 ? `<b>Balance transfer:</b> with an estimated ${R.score} score you'd likely qualify for a 0% transfer card (15–21 months, ~3% fee = ${fmt(0.03 * bal)}). That would save roughly <b>${fmt(bt)}</b> in interest if you pay it off during the promo.` : null,
+       R && R.util > 0.3 ? `Total card use is ${pct(R.util)}, costing points on your credit estimate. See each card's "What's going on?" for exact score gains.` : null].filter(Boolean), 'accounts');
+    if (bal) act(cardInt, `Pay down ${fmt(bal)} of card debt`, `It's a guaranteed ${avgApr.toFixed(1)}% return: better than any investment. Avalanche order, autopay the minimums.`, 'plan');
+    if (bt > 50) act(bt, 'Consider a 0% balance transfer', `Could save ~${fmt(bt)} net of the fee. Only if you stop using the old card and pay it off before the promo ends.`, 'accounts');
+  }
+  /* 5. loans */
+  if (A.loans.length) { const rows = A.loans.map(l => { const apr = +l.apr || 0, b = +l.bal || 0; return [esc(l.name), `${fmt(b)} · ${apr}%`, apr >= 8 ? 'dn' : '', `${fmt(+l.min || 0)}/mo · ${fmt(b * apr / 1200)} interest/mo`]; });
+    const finds = A.loans.map(l => { const apr = +l.apr || 0, b = +l.bal || 0;
+      if (l.type === 'Student loan') return `<b>${esc(l.name)}</b>: if federal, keep it federal (income-driven plans, forgiveness options). At ${apr}% it's cheaper than card debt; don't rush extra payments while cards carry 18%+.`;
+      if (l.type === 'Auto loan' && apr >= 6.5) { const s = b * 0.02 * 0.6; act(s, `Shop a refinance on ${esc(l.name)}`, `At ${apr}%, a rate ~2 points lower (common with a ${(creditScore(sp) || { score: 700 }).score}+ score through a credit union) saves about ${fmt(s)}/yr. Rate-shopping within 14 days counts as one inquiry.`, 'accounts'); return `<b>${esc(l.name)}</b>: ${apr}% is above what good-credit borrowers often get from credit unions. A refinance could save ~${fmt(s)}/yr.`; }
+      if (l.type === 'Mortgage') return `<b>${esc(l.name)}</b>: refinancing usually pays when you can drop the rate ~1 point and will stay 3+ years past the closing costs.`;
+      return apr >= 10 ? `<b>${esc(l.name)}</b>: ${apr}% is expensive; pay it right after cards.` : `<b>${esc(l.name)}</b>: ${apr}% is reasonable. Pay on schedule.`; });
+    finds.push(`Extra money rule: debt over ~7% → pay it down; under ~5% → investing usually wins over time; in between, either is fine.`);
+    sec('loans', 'Loans', 'loan', A.loans.some(l => +l.apr >= 10) ? 'r' : A.loans.some(l => +l.apr >= 7) ? 'w' : 'g', `${fmt(A.loanBal)} across ${A.loans.length} loan${A.loans.length > 1 ? 's' : ''}, ${fmt(sum(A.loans.map(l => +l.min || 0)))}/mo in payments.`, rows, finds, 'accounts'); }
+  /* 6. credit */
+  const CR = creditScore(sp); if (CR) { const T = creditTips(sp, CR);
+    sec('credit', 'Credit score (estimate)', 'shield', CR.score >= 740 ? 'g' : CR.score >= 670 ? 'w' : 'r', `Estimated ${CR.score} (${CR.band[2].toLowerCase()}).`, CR.parts.map(p => [p[0], p[2] ? p[2] + ' pts' : 'full marks', p[2] < -20 ? 'dn' : p[2] === 0 ? 'up' : '', `${p[1]}% of score`]),
+      T.slice(0, 3).map(t => `<b>${t[1]}</b>${t[0] ? ` (+${t[0]} pts)` : ''}: ${t[2]}`), 'credit');
+    if (CR.score < 740) act(null, T[0] ? T[0][1] : 'Raise your credit score', `Every tier up (670 → 740 → 800) means cheaper car loans, mortgages and insurance. ${T[0] && T[0][0] ? `Worth about +${T[0][0]} points.` : ''}`, 'credit'); }
+  /* 7. investments: allocation drift, concentration */
+  const PF = portfolio(sp), st = styleOf(sp.inv), tgt = (PROFILES[st] || PROFILES.Growth).t;
+  if (PF.total > 0) { const drift = BUCKETS.map(([k, n, c]) => [k, n, c, PF.H.length ? PF.share(k) : null, tgt[k] / 100]);
+    const trades = PF.H.length ? drift.map(d => [d[1], (d[4] - d[3]) * PF.total]).filter(d => Math.abs(d[1]) > Math.max(25, PF.total * 0.02)) : [], big = drift.filter(d => d[3] != null && Math.abs(d[3] - d[4]) > 0.05);
+    const singles = PF.H.filter(h => h.cls === 'Single stock'), crypto = PF.H.filter(h => h.cls === 'Crypto'), val = h => (+h.shares || 0) * (+h.price || 0);
+    sec('inv', 'Investments & diversification', 'grow', !PF.H.length ? 'w' : big.length >= 2 || PF.warn.length >= 2 ? 'w' : 'g', PF.H.length ? `${fmt(PF.total)} invested · ${big.length ? `${big.length} part${big.length > 1 ? 's are' : ' is'} more than 5 points off your ${st.toLowerCase()} target` : `on target for a ${st.toLowerCase()} mix`}.` : 'Add your holdings to check diversification.',
+      drift.filter(d => d[3] != null && (d[3] > 0 || d[4] > 0)).map(([k, n, c, a, t]) => [n, `${pct(a, 0)} now`, Math.abs(a - t) > 0.05 ? 'dn' : 'up', `target ${pct(t, 0)}`]),
+      [trades.length ? `<b>To rebalance</b> (${st}): ${trades.map(([n, d]) => `${d > 0 ? 'add' : 'trim'} ${fmt(Math.abs(d))} ${n.toLowerCase()}`).join(', ')}. Easiest way: point new contributions at what's under target instead of selling (no taxes).` : null,
+       singles.length ? `Single stocks are ${pct(sum(singles.map(val)) / PF.total)} of the portfolio (${singles.map(h => esc(h.sym)).join(', ')}). Keep each under 5% and all of them under ~10%.` : null,
+       crypto.length ? `Crypto is ${pct(sum(crypto.map(val)) / PF.total)}. Fine at ≤5% if you can watch it drop 70%.` : null].concat(PF.warn.filter(w => w[0] !== 'g').map(w => w[1])).filter(Boolean), 'invest');
+    if (trades.length) act(null, 'Rebalance your portfolio', `Direct your next deposits to: ${trades.filter(t => t[1] > 0).map(t => t[0].toLowerCase()).join(', ') || 'your index funds'}.`, 'invest'); }
+  /* 8. accounts & taxes */
+  const roth = sp.accts.filter(a => a.type === 'Roth IRA'), k401 = sp.accts.filter(a => a.type === '401(k)'), brk = sp.accts.filter(a => a.type === 'Brokerage'), hsa = sp.accts.filter(a => a.type === 'HSA');
+  const iraIn = sum(roth.map(a => (+a.contrib || 0) * 12)), iraRoom = Math.max(0, LIMITS.ira - iraIn), brkIn = sum(brk.map(a => (+a.contrib || 0) * 12));
+  sec('tax', 'Accounts & taxes', 'doc', !roth.length && !k401.length ? 'w' : iraRoom > 0 && brkIn > 0 ? 'w' : 'g', `Using ${roth.length + k401.length + hsa.length} tax-advantaged account${roth.length + k401.length + hsa.length === 1 ? '' : 's'}.`,
+    [['Roth IRA', roth.length ? `${fmt(iraIn)}/yr in` : 'none', '', `${LIMITS.year} limit ${fmt(LIMITS.ira)}`], ['401(k)', k401.length ? `${fmt(sum(k401.map(a => (+a.contrib || 0) * 12)))}/yr in` : 'none on file', '', `limit ${fmt(LIMITS.k401)}`], ['Taxable brokerage', brk.length ? `${fmt(brkIn)}/yr in` : 'none'], ['HSA', hsa.length ? 'yes' : 'none on file']],
+    [!k401.length ? 'No 401(k) on file. If your job offers one with a match, contribute at least enough to get the full match: it\'s an instant 50–100% return.' : null,
+     roth.length && iraRoom > 0 ? `You have ${fmt(iraRoom)} of Roth IRA room left this year. Growth in a Roth is never taxed, so it's the best place for long-term money after any 401(k) match.` : !roth.length ? `No Roth IRA. At your income it's usually the best account for long-term investing (${fmt(LIMITS.ira)}/yr limit).` : null,
+     brkIn > 0 && iraRoom > 0 ? `You're adding to a taxable brokerage while your Roth IRA has room. Redirect that ${fmt(brkIn)}/yr to the Roth first.` : null,
+     'Where to hold what: bonds and trend/trading strategies inside IRAs or 401(k)s (their income and frequent sales are taxed otherwise); broad stock index funds work fine in a taxable account.'].filter(Boolean), 'invest');
+  if (roth.length && iraRoom > 600 && kept > 0) act(null, `Fill more of your Roth IRA (${fmt(iraRoom)} room)`, `Even ${fmt(Math.min(iraRoom / 12, Math.max(50, kept * 0.25)))}/mo more gets you closer, tax-free forever.`, 'invest');
+  /* 9. retirement */
+  const r = sp.ret, need = Math.max(0, (r.spend - r.ss) * 12) / (r.rate / 100), B = backtest(MIXES[st], A.invest, +r.mo, Math.min(Math.max(1, r.retAge - r.age), HY1 - HY0)), hit = B ? B.out.filter(o => o.real >= need).length / B.n : null;
+  if (hit != null) { sec('ret', 'Retirement', 'target', hit >= 0.75 ? 'g' : hit >= 0.4 ? 'w' : 'r', `At ${fmt(+r.mo)}/mo you'd reach your ${fmt(need, { short: 1 })} goal in ${pct(hit)} of historical periods.`,
+    [['Goal (today\'s $)', fmt(need, { short: 1 })], ['Have now', fmt(A.invest)], ['Saving', fmt(+r.mo) + '/mo'], ['Typical outcome', B ? fmt(B.med.real, { short: 1 }) : '—', '', 'in today\'s dollars']],
+    [hit < 0.75 ? 'The Plan → Retirement tab finds the exact monthly amount that worked in 3 of 4 historical periods. Starting at 24 instead of 34 roughly halves what you need to save each month.' : 'On track historically. Increase contributions with each raise to stay there.'], 'plan');
+    if (hit < 0.5) act(null, 'Raise retirement saving', 'See Plan → Retirement for the monthly amount that historically worked.', 'plan'); }
+  /* overall */
+  const w = { g: 100, w: 60, r: 20 }, score = Math.round(avg(out.map(s => w[s.status])));
+  acts.sort((a, b) => (b.impact || 0) - (a.impact || 0));
+  return { out, acts, score, worth: sum(acts.map(a => a.impact || 0)) };
+}
+function viewCheckup(X) {
+  const C = checkup(X), lbl = { g: 'Good', w: 'Worth a look', r: 'Needs attention' }, cnt = s => C.out.filter(o => o.status === s).length;
+  return `<div class="ph"><div><div class="eyebrow">Full diagnostic · everything in one place</div><h1>Your money <em>checkup</em></h1></div><button class="btn" data-act="print">${I('doc')}Print</button></div>
+  <div class="card hello ckhero"><div class="row" style="gap:22px;align-items:center;flex-wrap:wrap">${ring(C.score, C.score >= 75 ? '#2fd69c' : C.score >= 55 ? '#ffb547' : '#ff6b88', 'Checkup score')}
+    <div style="flex:1;min-width:220px"><div class="big" style="font-size:22px">${C.score >= 80 ? 'Strong overall.' : C.score >= 60 ? 'Solid, with clear fixes.' : 'Some real problems, all fixable.'}</div><p style="margin:8px 0 12px;opacity:.85">I checked ${C.out.length} areas: <b>${cnt('g')}</b> good, <b>${cnt('w')}</b> worth a look, <b>${cnt('r')}</b> need attention.${C.worth > 0 ? ` The fixes below are worth about <b>${fmt(C.worth)} a year</b>.` : ''}</p>
+    <div class="chips" style="justify-content:flex-start">${C.out.map(o => `<a class="pill ${o.status}" href="#ck-${o.id}">${o.title}</a>`).join('')}</div></div></div></div>
+  <div class="card mt plan"><div class="hd"><h2>${I('ai')} Do these, in this order</h2><span class="pill ai">${C.acts.length} actions</span></div>
+    <ol class="cklist">${C.acts.map(a => `<li><div><b>${a.title}</b><p class="small sub" style="margin:3px 0 0">${a.how}</p></div><div class="n">${a.impact ? `<b class="up num">+${fmt(a.impact)}</b><span class="tiny sub">per year</span>` : '<span class="tiny sub">long-term</span>'}${a.go ? `<button class="go" data-go="${a.go}">Open →</button>` : ''}</div></li>`).join('')}</ol></div>
+  <div class="ckgrid mt">${C.out.map(s => `<div class="card ck" id="ck-${s.id}"><div class="hd"><h2>${I(s.icon)} ${s.title}</h2><span class="pill ${s.status}">${lbl[s.status]}</span></div>
+    <p style="margin:0 0 12px;font-weight:600">${s.summary}</p>
+    <div class="ckrows">${s.rows.map(([k, v, c, sub]) => `<div><span>${k}</span><b class="num ${c || ''}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`).join('')}</div>
+    ${s.finds.length ? `<ul class="ckfind">${s.finds.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+    ${s.go ? `<button class="go" data-go="${s.go}" style="margin-top:8px">Open ${({ spend: 'Spending', accounts: 'Accounts', credit: 'Credit', invest: 'Invest', plan: 'Plan' })[s.go] || s.go} →</button>` : ''}</div>`).join('')}</div>
+  <div class="row mt" style="gap:8px"><button class="btn" data-go="txns">${I('list')}All activity</button><button class="btn" data-go="accounts">${I('wallet')}Accounts</button></div>
+  <p class="disc">This checkup uses the balances and transactions you've entered. Guides (30% housing, 50/30/20, 3-month emergency fund) are common planning rules of thumb, not laws. Rates for savings, refinancing and balance transfers vary; check current offers.</p>`;
+}

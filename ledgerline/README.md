@@ -21,9 +21,12 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
   - subscription detection and income sources.
 - **Upcoming bills:** recurring charges plus card and loan due dates.
 - **"Can I afford it?"** for a one-time purchase or a new monthly cost, judged against your cash cushion and what you actually keep each month.
-- **Investing:**
-  - growth projections;
-  - a personalized "what to do with your next dollar" checklist: emergency fund, employer match, high-interest debt, Roth IRA.
+- **Invest (its own page):**
+  - **Overview:** holdings with gain/loss, allocation, a diversification score and warnings (oversized single stocks, too much crypto, no international, cash drag), plus a "next dollar" checklist.
+  - **Long-term:** a 5-question style quiz that sets a target mix, what to add to get back on target, a simple three-fund / target-date explainer, a growth projector, and real crash-and-recovery history.
+  - **Short-term:** where to keep money needed within ~2 years, an honest look at trading odds, a bullish/bearish signal check (trend, moving averages, RSI, volume, news, valuation) and a trade planner (position size, stop-loss, risk/reward, break-even win rate).
+  - **Learn:** 35 searchable plain-English lessons, with "going deeper" notes for experienced investors.
+  - It never says "buy this stock". It teaches the frameworks and does the math. Prices are entered by hand for now.
 
 ## Business side
 
@@ -46,6 +49,8 @@ Ask in plain English, for example:
 - "Why did profit drop?"
 - "Can I afford a $1,200 laptop?"
 - "What is APR?"
+- "Is my portfolio diversified?"
+- "How do I invest for a few months?"
 
 It answers from your own numbers and shows the reasoning, so you learn as you go.
 

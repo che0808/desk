@@ -41,10 +41,11 @@ const IC = {
   x: '<path d="M6 6l12 12M18 6L6 18"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   back: '<path d="M15 18l-6-6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13v4H6a2 2 0 0 1-2-2z"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', bull: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', bear: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   store: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
 };
 const I = n => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
-const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" style="fill:var(--acc)"/><path d="M8 21l5-5 4 3 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".5" stop-color="#5b6cff"/><stop offset="1" stop-color="#18c8b0"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M8 21l5-5 4 3 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ---------------- CSV import ---------------- */
 function parseCSV(text) {
@@ -108,13 +109,13 @@ function addTxns(M, sp, rows) {
 }
 
 /* ---------------- state ---------------- */
-const blankP = () => ({ txns: [], rules: [], name: '', accts: [], view: 'home', sper: '1', method: 'avalanche', extra: 150, plan: 'debt', aff: { kind: 'one', amt: 800 }, grow: { mo: 200, yrs: 30, r: 7 } });
+const blankP = () => ({ txns: [], rules: [], name: '', accts: [], view: 'home', sper: '1', method: 'avalanche', extra: 150, plan: 'debt', aff: { kind: 'one', amt: 800 }, grow: { mo: 200, yrs: 30, r: 7 }, inv: { tab: 'overview', hold: [], quiz: {}, tp: { dir: 'long', acct: null, risk: 1, entry: null, stop: null, target: null }, sig: {}, sym: '', lq: '' } });
 const blankB = () => ({ txns: [], rules: [], open: 0, name: '', view: 'home', rep: 'sum', sper: '3', scen: { rev: 0, exp: 0 }, minCash: 5000, aff: { kind: 'hire', amt: 3000, wk: 2 } });
 let S = LS.get('ll2', null);
 if (!S) { S = { mode: 'personal', theme: 'auto', p: blankP(), b: blankB() };
   const old = LS.get('ll_state', null);
   if (old && old.txns && old.txns.length) { Object.assign(S.b, { txns: old.txns, rules: old.rules || [], open: old.open || 0, name: old.name || '', minCash: old.minCash || 5000 }); S.mode = 'business'; } }
-S.p = Object.assign(blankP(), S.p); S.b = Object.assign(blankB(), S.b);
+S.p = Object.assign(blankP(), S.p); S.p.inv = Object.assign(blankP().inv, S.p.inv || {}); S.b = Object.assign(blankB(), S.b);
 const save = () => LS.set('ll2', S);
 const UI = { q: '', onlyUnc: false, drill: null, lastView: '' };
 const isBiz = () => S.mode === 'business';
@@ -129,7 +130,7 @@ let gid = 0;
 const spark = (vals, col = 'var(--acc)', style = '') => { vals = vals.filter(v => isFinite(v)); if (vals.length < 2) return ''; const W = 84, H = 34, lo = Math.min(...vals), hi = Math.max(...vals), r = hi - lo || 1;
   const pts = vals.map((v, i) => (i * W / (vals.length - 1)).toFixed(1) + ',' + (H - 4 - (H - 8) * (v - lo) / r).toFixed(1));
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="${style}" aria-hidden="true"><path d="M${pts.join('L')}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; };
-const ring = (score, col, label) => { const C = 2 * Math.PI * 62; return `<div class="ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="62" fill="none" style="stroke:var(--line2)" stroke-width="13"/><circle cx="74" cy="74" r="62" fill="none" style="stroke:${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - score / 100)).toFixed(1)}"/></svg><div class="in"><div><b>${score}</b><span>${label}</span></div></div></div>`; };
+const ring = (score, col, label) => { const C = 2 * Math.PI * 62; return `<div class="ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="62" fill="none" style="stroke:rgba(255,255,255,.1)" stroke-width="13"/><circle class="arc" cx="74" cy="74" r="62" fill="none" style="stroke:${col};color:${col};--c:${C.toFixed(1)}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - score / 100)).toFixed(1)}"/></svg><div class="in"><div><b>${score}</b><span>${label}</span></div></div></div>`; };
 function lineChart(o) {
   const W = 640, H = o.h || 230, pl = 54, pb = 26, pt = 14, iw = W - pl - 14, ih = H - pb - pt;
   const all = o.series.flatMap(s => s.pts); if (!all.length) return '';
@@ -143,7 +144,7 @@ function lineChart(o) {
   const base = Y(Math.max(lo, 0));
   for (const s of o.series) { if (!s.pts.length) continue; const d = s.pts.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
     if (s.area) { const id = 'ga' + (++gid); g += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${s.col};stop-opacity:.22"/><stop offset="1" style="stop-color:${s.col};stop-opacity:0"/></linearGradient></defs><path d="${d} L${X(s.pts[s.pts.length - 1][0]).toFixed(1)},${base} L${X(s.pts[0][0]).toFixed(1)},${base} Z" style="fill:url(#${id})"/>`; }
-    g += `<path d="${d}" fill="none" style="stroke:${s.col}" stroke-width="${s.w || 2.2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<path d="${d}" fill="none" style="stroke:${s.col}" stroke-width="${s.w || 2.6}" ${s.dash ? 'stroke-dasharray="5 4"' : 'class="ln" pathLength="1"'} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (s.end) { const p = s.pts[s.pts.length - 1]; g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" style="fill:${s.col};stroke:var(--surface)" stroke-width="2"/>`; } }
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || 'Chart')}">${g}</svg>`;
 }
@@ -174,7 +175,7 @@ function donut(items, centerLabel) {
     return `<path d="M${x0},${y0} A${R},${R} 0 ${la} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${la} 0 ${x3},${y3} Z" style="fill:${col};stroke:var(--surface)" stroke-width="2"><title>${esc(n)} ${fmt(v)}</title></path>`; }).join('');
   return `<svg viewBox="0 0 180 180" style="width:170px;max-width:100%;display:block;margin:0 auto" role="img" aria-label="Spending breakdown">${arcs}<text x="90" y="85" text-anchor="middle" style="font:600 12px Inter;fill:var(--sub)">${centerLabel}</text><text x="90" y="105" text-anchor="middle" style="font:700 17px Inter;fill:var(--ink)">${fmt(tot, { short: 1 })}</text></svg>`;
 }
-const PAL = ['#0e7a5f', '#e08a1e', '#5b4ff5', '#d94f70', '#2f80c0', '#b7791f', '#0d9488', '#9333ea', '#64748b', '#c2410c', '#65a30d', '#0891b2', '#be185d', '#4f46e5'];
+const PAL = ['#13b886', '#f59e0b', '#6d5dfc', '#ec4899', '#3b82f6', '#f97316', '#14b8a6', '#a855f7', '#64748b', '#ef4467', '#84cc16', '#06b6d4', '#d946ef', '#4f46e5'];
 const ini = c => c.split(/[\s&]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 /* category rows: items [[cat, amount, change|null, color]] */
 const catRows = (items, base, baseLabel) => { const mx = Math.max(1, ...items.map(i => i[1]));

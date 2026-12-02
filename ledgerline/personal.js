@@ -85,6 +85,7 @@ function loadSamplePersonal() {
     { type: 'Auto loan', name: 'Toyota auto loan', bal: 9200, apr: 7.9, min: 285, due: 15 },
     { type: 'Roth IRA', name: 'Fidelity Roth IRA', bal: 3400, contrib: 100 }, { type: 'Brokerage', name: 'Robinhood', bal: 650, contrib: 0 }
   ].map(a => Object.assign({ id: uid(), g: ACCT_TYPES[a.type] }, a));
+  sp.inv.hold = sampleHoldings(); sp.inv.quiz = { h: 4, d: 3, e: 2, g: 3, s: 2 };
 }
 
 /* ---------------- analysis ---------------- */
@@ -290,7 +291,7 @@ function viewSpendP(X) {
     <div class="card"><div class="hd"><h2>Money in</h2><b class="num">${fmt(inc)}</b></div>${catRows(Object.entries(incs).sort((a, b) => b[1] - a[1]).map(([c, v]) => [c, v, null, colP(c)]), 0)}<p class="small sub" style="margin:10px 0 0">${incs['Side hustle'] ? `Your side hustle brought in ${fmt(incs['Side hustle'])}. Turn on Business mode to track it like a business, including taxes you may owe on it.` : 'Income from paychecks, side work and other deposits.'}</p></div></div>`;
 }
 function viewPlanP(X) {
-  const { sp, A, P, plan } = X, tab = sp.plan;
+  const { sp, A, P, plan } = X, tab = sp.plan === 'afford' ? 'afford' : 'debt';
   let body = '';
   if (tab === 'debt') {
     if (!A.debts.length) body = `<div class="card empty"><div class="ic">${I('card')}</div><h2>Add your cards and loans</h2><p>Enter balances, rates and minimum payments, and Ledgerline builds a payoff plan and shows your debt-free date.</p><button class="btn p" data-act="addacct" data-g="card">${I('plus')}Add a card or loan</button></div>`;
@@ -325,28 +326,8 @@ function viewPlanP(X) {
         <div class="it"><span class="pill g">1</span><div class="small">Keep at least one month of spending (${fmt(spend)}) in cash, and ideally three.</div></div>
         <div class="it"><span class="pill g">2</span><div class="small">A new monthly cost should leave you keeping 10% or more of what you earn.</div></div>
         <div class="it"><span class="pill g">3</span><div class="small">If it goes on a credit card, pay it off before the due date. Otherwise the real price includes interest.</div></div></div></div></div>`;
-  } else {
-    const g = sp.grow, start = A.invest, pts = [], put = []; for (let y = 0; y <= g.yrs; y++) { pts.push([y, fv(start, +g.mo, +g.r, y)]); put.push([y, start + g.mo * 12 * y]); }
-    const fin = pts[pts.length - 1][1], inP = put[put.length - 1][1], cash = A.cash, spend = X.spend;
-    const steps = [
-      ['Starter emergency fund ($1,000)', 'Keeps small surprises off your credit card.', cash >= 1000],
-      ['Get your full employer 401(k) match', "If your job matches, it's an instant 50–100% return. Check with HR if you're not sure.", sp.accts.some(a => a.type === '401(k)' && +a.contrib > 0)],
-      ['Pay off high-interest debt', 'Credit cards and anything above about 8%. A guaranteed return, no risk.', !X.highDebt.length],
-      ['Emergency fund of 3–6 months', spend ? `For you that's ${fmt(3 * spend)} to ${fmt(6 * spend)}.` : 'Three to six months of spending.', spend ? cash >= 3 * spend : false],
-      ['Fund a Roth IRA', 'Tax-free growth for retirement. Low-cost index funds are the usual pick.', sp.accts.some(a => a.type === 'Roth IRA' && +a.contrib > 0)],
-      ['Invest more for later', 'Raise your 401(k), open a brokerage account, or save for a home.', false]];
-    const now = steps.findIndex(s => !s[2]);
-    body = `<div class="grid g21"><div class="card"><div class="hd"><h2>Where your investing could go</h2><span class="sub small">${fmt(start)} today</span></div>${lineChart({ series: [{ pts: put, col: 'var(--mute)', dash: true }, { pts, col: 'var(--ai)', area: true, end: true }], xl: pts.filter(p => p[0] % (g.yrs > 20 ? 10 : 5) === 0).map(p => [p[0], p[0] ? p[0] + 'y' : 'now']), label: 'Investment growth' })}
-        <div class="legend"><span><i style="background:var(--ai)"></i>Projected value</span><span><i style="background:var(--mute)"></i>What you put in</span></div></div>
-      <div class="card"><h2>Try it</h2>
-        <div class="slider"><span class="small">Each month</span><input type="range" min="0" max="2000" step="25" value="${g.mo}" data-grow="mo" aria-label="Monthly investment"><b class="num small">${fmt(+g.mo)}</b></div>
-        <div class="slider"><span class="small">Years</span><input type="range" min="5" max="45" step="1" value="${g.yrs}" data-grow="yrs" aria-label="Years"><b class="num small">${g.yrs}</b></div>
-        <div style="margin:8px 0">${seg('data-growr', g.r, [[5, '5% careful'], [7, '7% typical'], [9, '9% hopeful']])}</div>
-        <div class="grid g2" style="gap:10px;margin-top:12px"><div><div class="sub tiny">In ${g.yrs} years</div><div class="num" style="font-size:22px;font-weight:700">${fmt(fin, { short: 1 })}</div></div><div><div class="sub tiny">From growth</div><div class="num up" style="font-size:22px;font-weight:700">${fmt(fin - inP, { short: 1 })}</div></div></div>
-        <p class="tiny mute" style="margin:10px 0 0">Assumes a steady average return. Real returns vary year to year. Education, not investment advice.</p></div></div>
-      <div class="card mt"><div class="hd"><h2>What to do with your next dollar</h2><span class="pill ai">${I('ai')}Your step: ${now + 1} of 6</span></div>${steps.map((s, i) => `<div class="step ${s[2] ? 'done' : i === now ? 'now' : ''}"><span class="ck">${s[2] ? I('check') : ''}</span><div><b>${s[0]}</b><p>${s[1]}</p></div></div>`).join('')}</div>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Plan ahead</div><h1>${tab === 'debt' ? 'Get out of <em>debt</em>' : tab === 'afford' ? 'Can I <em>afford it?</em>' : 'Grow your <em>money</em>'}</h1></div>${seg('data-ptab', tab, [['debt', 'Debt payoff'], ['afford', 'Afford it?'], ['grow', 'Investing']])}</div>${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Plan ahead</div><h1>${tab === 'debt' ? 'Get out of <em>debt</em>' : 'Can I <em>afford it?</em>'}</h1></div>${seg('data-ptab', tab, [['debt', 'Debt payoff'], ['afford', 'Afford it?']])}</div>${body}`;
 }
 function openAcctForm(id, g) {
   const sp = S.p, a = id ? sp.accts.find(x => x.id === id) : { type: g === 'card' ? 'Credit card' : g === 'loan' ? 'Student loan' : g === 'invest' ? 'Roth IRA' : 'Checking' };

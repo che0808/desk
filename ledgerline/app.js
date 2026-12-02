@@ -1,6 +1,6 @@
 /* Ledgerline app shell: landing, navigation, shared views (activity, category detail), settings, import, events. */
 const NAV = {
-  p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
+  p: [['home', 'Home', 'home'], ['accounts', 'Accounts', 'wallet'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
   b: [['home', 'Home', 'home'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
 };
 const MODE = () => isBiz() ? MB : MP;
@@ -17,22 +17,25 @@ function shell(body) {
     <div class="row" style="gap:6px"><label class="btn ghost" style="flex:1;justify-content:flex-start">${I('up')}Import CSV${fileInput()}</label><button class="btn ghost" data-act="settings" aria-label="Settings" style="padding:0 10px">${I('gear')}</button></div></div></aside>
   <header class="mtop">${sw}<span class="sp"></span><label class="btn ghost" aria-label="Import CSV" style="padding:0 10px">${I('up')}${fileInput()}</label><button class="btn ghost" data-act="settings" aria-label="Settings" style="padding:0 10px">${I('gear')}</button></header>
   <main class="main"><div class="wrap${UI.anim ? ' fade-in' : ''}">${isSample(sp) ? `<div class="row small" style="justify-content:space-between;background:var(--ai-soft);color:var(--ai);border-radius:12px;padding:9px 14px;margin-bottom:18px;font-weight:600"><span>${I('ai')} You're exploring sample data${isBiz() ? ' for a fictional café' : ' for a fictional person'}.</span><label style="cursor:pointer;text-decoration:underline">Use my own data${fileInput()}</label></div>` : ''}${body}</div></main>
-  <nav class="bnav" aria-label="Main">${NAV[key].map(([k, n, i]) => `<button data-go="${k}" class="${sp.view === k ? 'on' : ''}">${I(i)}${n}</button>`).join('')}</nav>
+  <nav class="bnav" aria-label="Main" style="grid-template-columns:repeat(${NAV[key].length},1fr)">${NAV[key].map(([k, n, i]) => `<button data-go="${k}" class="${sp.view === k ? 'on' : ''}">${I(i)}${n}</button>`).join('')}</nav>
   <button class="fab" data-act="ask" aria-label="Ask Ledgerline">${I('ai')}<span>Ask Ledgerline</span></button>`;
 }
 function viewLanding() {
   const tick = t => `<li>${I('check')}<span>${t}</span></li>`;
-  return `<div class="land"><nav class="lnav"><a class="brand" href="#">${LOGO}Ledgerline</a><div class="row" style="gap:6px"><button class="btn ghost" data-act="sample">Try the demo</button><label class="btn p">${I('up')}<span>Import</span>${fileInput()}</label></div></nav>
+  return `<div class="ltop"><div class="land"><nav class="lnav"><a class="brand" href="#">${LOGO}Ledgerline</a><div class="row" style="gap:6px"><button class="btn ghost" data-act="sample">Try the demo</button><label class="btn p">${I('up')}<span>Import</span>${fileInput()}</label></div></nav>
   <section class="lhero"><span class="pill g">${I('lock')} Free · private · no sign-up</span>
     <h1>All your money.<br><em>Finally explained.</em></h1>
     <p>Cards, loans, spending, investments and your side business in one place, with an assistant that tells you what's going on and what to do next, in plain English.</p>
     <div class="row"><button class="btn p lg" data-act="sample">See it with sample data</button><label class="btn lg">${I('up')}Import a bank CSV${fileInput()}</label></div>
     <div class="trust"><span>${I('lock')}Your data never leaves your device</span><span>${I('check')}Works with any bank's CSV</span><span>${I('check')}Personal and business</span></div>
-    <div class="shotwrap"><img src="img/hero.png" alt="The Ledgerline home screen: a money score, net worth, cash, spending and debt, with personalized next steps" onerror="this.parentNode.style.display='none'"></div></section>
-  <section class="lmodes"><div class="card"><span class="pill ai">${I('user')} Personal</span><h3>See everything. <em class="serif" style="color:var(--ai)">Know what to do.</em></h3><p class="sub" style="margin:0">Not just "you owe $1,850, minimum $57." Ledgerline tells you what that balance costs, what to pay, and why.</p>
-      <ul>${tick('Every card, loan and account in one view')}${tick('Debt payoff plan with your debt-free date')}${tick('Spending, subscriptions and upcoming bills')}${tick('"Can I afford it?" in one tap')}${tick('Investing basics, matched to where you are')}</ul></div>
+    <div class="shotwrap"><img src="img/hero.png" alt="The Ledgerline home screen: a money score, net worth, cash, spending and debt, with personalized next steps" onerror="this.parentNode.style.display='none'"></div></section></div></div>
+  <div class="land"><section class="lmodes"><div class="card"><span class="pill ai">${I('user')} Personal</span><h3>See everything. <em class="serif" style="color:var(--ai)">Know what to do.</em></h3><p class="sub" style="margin:0">Not just "you owe $1,850, minimum $57." Ledgerline tells you what that balance costs, what to pay, and why.</p>
+      <ul>${tick('Every card, loan and account in one view')}${tick('Debt payoff plan with your debt-free date')}${tick('Spending, subscriptions and upcoming bills')}${tick('"Can I afford it?" in one tap')}${tick('Investing: your style, your mix, bull/bear signals and a trade planner')}</ul></div>
     <div class="card"><span class="pill g">${I('store')} Business</span><h3>Real financials. <em class="serif">No accountant-speak.</em></h3><p class="sub" style="margin:0">Turn a business bank export into the statements a lender or buyer would ask for, plus a forecast you can steer.</p>
       <ul>${tick('Health score and plain-English insights')}${tick('Profit & loss, cash flow and balance sheet that tie out')}${tick('13-week cash forecast with what-if sliders')}${tick('"Can I afford to hire?" with the math shown')}${tick('One-click monthly report as a PDF')}</ul></div></section>
+  <section class="lband"><div><span class="pill" style="background:rgba(245,158,11,.14);color:#b45309">${I('bull')} Invest</span><h2>Invest with a plan, <em>not a hunch.</em></h2><p class="sub" style="font-size:16.5px">Find your investing style, see exactly what to add to stay on target, check whether a stock's chart looks bullish or bearish, and size a trade so being wrong only costs a little. 35 plain-English lessons, with deeper notes for experts.</p></div>
+    <div class="card" style="padding:22px"><div class="row" style="justify-content:space-between"><b>Signal check · sample</b><span class="pill g">Leaning bullish</span></div><div class="meter" style="margin:18px 0 8px"><i style="left:68%"></i></div><div class="row tiny sub" style="justify-content:space-between"><span>Bearish</span><span>Neutral</span><span>Bullish</span></div>
+      <div class="tout" style="margin-top:16px"><div><span>Risk/reward</span><b class="num">2.0 : 1</b></div><div><span>Shares</span><b class="num">16</b></div><div><span>If wrong</span><b class="num dn">−$96</b></div><div><span>Break-even win rate</span><b class="num">33%</b></div></div></div></section>
   <section class="lband"><div><span class="pill ai">${I('ai')} Built-in assistant</span><h2>Ask your money <em>anything.</em></h2><p class="sub" style="font-size:16.5px">"What should I pay on my cards?" "How do I get out of debt fastest?" "Why was profit down in March?" "What's APR?" Get answers from your own numbers, with the reasoning shown, so you learn as you go.</p></div>
     <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px"><div class="msg me">What should I pay on my Chase card?</div><div class="msg bot"><p>You owe <b>$1,850</b> on a $3,000 limit, so you're using <b>62%</b> of it. Over 30% can pull your credit score down.</p><p>At 24.99% APR that balance costs about <b>$38.53 a month</b> in interest. Paying only the $57 minimum would take <b>4 years and 7 months</b> and cost $1,266 in interest.</p><p><b>What I'd do:</b> pay $207 this month. It's your highest rate, so extra here saves the most.</p></div></div></section>
   <section class="drop" id="drop"><div class="empty" style="padding:0"><div class="ic">${I('up')}</div></div><h2 style="margin:0 0 6px;font-size:20px">Drop a bank or card CSV here</h2><p class="sub small" style="margin:0 0 16px">Chase, Bank of America, Wells Fargo, Capital One, Discover, Mercury and more. Anything with a date and an amount.</p><label class="btn p">Choose a file${fileInput()}</label></section>
@@ -116,7 +119,7 @@ function readFiles(files) {
     if (++n === fs.length && added) { s2.view = 'home'; UI.anim = true; save(); render(); toast(`Imported ${added} transactions into ${isBiz() ? 'Business' : 'Personal'}`); } }; r.readAsText(f); });
 }
 function goTo(view, ds = {}) {
-  const sp = SP(); sp.view = view; if (ds.rep) sp.rep = ds.rep; if (ds.ptab) sp.plan = ds.ptab;
+  const sp = SP(); sp.view = view; if (ds.rep) sp.rep = ds.rep; if (ds.ptab) sp.plan = ds.ptab; if (ds.itab) sp.inv.tab = ds.itab;
   UI.drill = ds.drill !== undefined ? ds.drill || null : view === 'spend' ? UI.drill : null; if (ds.q2) UI.q = ds.q2;
   UI.anim = true; save(); render(); window.scrollTo(0, 0);
 }
@@ -132,8 +135,18 @@ function render() {
   else if (isBiz()) { const X = bizCtx();
     body = !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
   else { const X = perCtx();
-    body = sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X); }
-  app.innerHTML = shell(body); UI.anim = false; wire();
+    body = sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X); }
+  app.innerHTML = shell(body); if (UI.anim) countUp(); UI.anim = false; wire();
+}
+/* numbers count up from zero when a page opens */
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  app.querySelectorAll('.kpi .v, .ihero .big, .ring .in b, .tout b').forEach(el => {
+    const txt = el.textContent, m = txt.match(/^([^\d]*?)([\d,]+(?:\.\d+)?)(.*)$/); if (!m || el.children.length) return;
+    const target = parseFloat(m[2].replace(/,/g, '')), dp = (m[2].split('.')[1] || '').length, t0 = performance.now(), dur = 900;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = target * e;
+      el.textContent = m[1] + v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }) + m[3]; if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+    requestAnimationFrame(step); });
 }
 function wire() {
   const sp = SP(), A = (sel, fn) => app.querySelectorAll(sel).forEach(fn);
@@ -170,6 +183,7 @@ function wire() {
   live('[data-extra]', v => fmt(v), (r, v) => sp.extra = v);
   live('[data-grow]', v => fmt(v), (r, v) => sp.grow[r.dataset.grow] = v);
   A('[data-grow="yrs"]', r => r.oninput = () => { r.nextElementSibling.textContent = r.value; });
+  if (!isBiz() && sp.view === 'invest') wireInvest();
   A('[data-cat]', s => s.onchange = () => { const t = sp.txns.find(x => x.id === s.dataset.cat); if (!t) return; t.cat = s.value; const key = merchantKey(t.desc);
     const same = sp.txns.filter(x => x !== t && merchantKey(x.desc) === key && x.cat !== s.value && Math.sign(x.amt) === Math.sign(t.amt));
     if (key && same.length && confirm(`Also set ${same.length} other "${key}" transaction${same.length > 1 ? 's' : ''} to ${s.value}, and remember it for future imports?`)) { same.forEach(x => x.cat = s.value); sp.rules = sp.rules.filter(r => r[0] !== key); sp.rules.unshift([key, s.value]); }

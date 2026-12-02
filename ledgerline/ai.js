@@ -4,7 +4,7 @@ const CHAT = { p: [], b: [] }; let drawer, scrim;
 const P_ = s => `<p>${s}</p>`, GO = (view, label, extra = '') => `<button class="go" data-go="${view}" ${extra}>${label} →</button>`;
 const TBL = (head, rows) => `<div class="scroll" style="margin:0;padding:0"><table><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const QCHIPS = qs => `<div class="chips" style="margin-top:8px;justify-content:flex-start">${qs.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
-const SUGG = { p: ['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'How healthy are my finances?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
+const SUGG = { p: ['What should I pay on my cards?', 'How do I get out of debt fastest?', 'Can I afford a $1,200 laptop?', 'How much did I spend on dining out?', 'What subscriptions do I have?', 'Should I invest or pay off debt?', 'Is my portfolio diversified?', 'Should I buy Tesla stock?', 'How do I invest for a few months?', 'What does bearish mean?', 'How healthy are my finances?', 'What is APR?', 'How does credit utilization work?', 'What bills are coming up?'],
   b: ['How healthy is my business?', 'Why did profit change last month?', 'Can I afford to hire at $3,000/month?', 'Where is my money going?', 'How can I cut costs?', 'What if sales drop 20%?', 'What bills are coming up?', 'What is EBITDA?', 'When do I break even?', 'How long will my cash last?'] };
 
 function parseAmt(q) { const re = /(\$)?\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b|thousand|%|percent)?/g; let m;
@@ -64,10 +64,11 @@ function welcome() {
 function answer(q0) {
   const X = aiCtx(); if (!X) return P_('Import a CSV or add an account first and I\'ll take a look.');
   const q = ' ' + q0.toLowerCase().replace(/[’']/g, "'").replace(/[?!]+/g, ' ') + ' ', amt = parseAmt(q), isDef = /what('s| is| are| does)|explain|define|meaning|mean\b|how does|how do .* work/.test(q);
-  if (isDef && !/my |i |me /.test(q.replace(/what('s| is) my/, ''))) { const d = DEFS.find(d => d[0].test(q)); if (d) return defAnswer(d, X); }
+  if (isDef && !/my |i |me /.test(q.replace(/what('s| is) my/, ''))) { const d = DEFS.find(d => d[0].test(q)); if (d) return defAnswer(d, X); const l = X.mode === 'p' && LESSONS.find(l => l.re.test(q)); if (l) return lessonAnswer(l); }
   if (/^\s*(hi|hello|hey|yo|sup)\b/.test(q)) return welcome();
   return X.mode === 'b' ? answerB(q, X, amt, isDef) : answerP(q, X, amt, isDef);
 }
+const lessonAnswer = l => P_(`<b>${l.t}</b>: ${l.s}`) + P_(l.b) + P_(`<b>Why it matters:</b> ${l.w}`);
 function answerP(q, X, amt, isDef) {
   const { sp, P, A, plan } = X;
   const card = findAcct(q, sp);
@@ -86,10 +87,25 @@ function answerP(q, X, amt, isDef) {
     return P_(`You owe <b>${fmt(A.debt)}</b> across ${A.debts.length} debts. With minimums plus <b>${fmt(+sp.extra)} extra</b> a month using the <b>${sp.method}</b> method, you'd be debt-free around <b>${plan.never ? 'never at this pace' : futMonth(plan.months)}</b> and pay ${fmt(plan.interest)} in interest.`)
       + (base && !base.never && !plan.never ? P_(`Paying only minimums would cost ${fmt(base.interest)} and take ${yrsMo(base.months)}. Your plan saves <b>${fmt(base.interest - plan.interest)}</b>.`) : '')
       + P_('Order of attack: ' + plan.order.map((d, i) => `${i + 1}. ${esc(d.name)} (${d.apr}%)`).join(', ') + '. When one is paid off, its payment rolls into the next.') + GO('plan', 'Open my payoff plan', 'data-ptab="debt"'); }
+  if (/position siz|how many shares|stop.?loss|risk.?reward|1% rule/.test(q)) { const l = LESSONS.find(l => l.re.test(q)); return lessonAnswer(l) + GO('invest', 'Open the trade planner', 'data-itab="short"'); }
+  if (/should i (buy|sell|get into)|will .*(go up|go down|rise|fall|crash|moon)|predict|stock tips?|hot stock|(what|which|best|good) (stock|crypto|coin)s?|is .* a good (buy|investment)|price target/.test(q)) {
+    return P_("Honest answer: I can't tell you whether a specific stock will go up, and neither can anyone else reliably. Professional fund managers mostly fail to beat a plain index fund over time. What I <i>can</i> do is help you judge it like a pro would:")
+      + `<ul style="margin:0 0 8px;padding-left:18px"><li><b>Read the trend</b> with the bullish/bearish signal check (moving averages, higher highs, volume, RSI).</li><li><b>Size it safely</b> with the trade planner, so being wrong costs about 1% of your account.</li><li><b>Keep it small:</b> single stocks under 5–10% of what you invest, with the core in broad index funds.</li></ul>`
+      + P_('<span class="sub small">Education, not investment advice.</span>') + GO('invest', 'Open the signal check', 'data-itab="short"'); }
+  if (/short.?term|few months|couple (of )?months|next year|swing trad|day trad|quick (money|profit|gains)|flip/.test(q) && /invest|trad|money|stock|profit|gain|save/.test(q)) {
+    return P_("It depends what the money is for. <b>If you'll need it within about 2 years</b> (rent, a car, tuition), don't put it in stocks: they can be down 20% exactly when you need it. High-yield savings, Treasury bills, CDs or a money market fund keep it safe and still pay interest.")
+      + P_("<b>If you want to trade for a few months</b>, go in with eyes open: most short-term traders lose money (a big study of Brazilian day traders found about 97% of persistent ones did), and gains under a year are taxed like regular income. If you still want to learn, use a small amount, plan the exit before you enter, and risk about 1% per trade.")
+      + GO('invest', 'See short-term options and the trade planner', 'data-itab="short"'); }
+  if (/portfolio|allocation|diversif|my holdings|my investments|rebalanc|my mix/.test(q)) { const Pf = portfolio(sp), prof = profileOf(sp.inv.quiz);
+    if (!Pf.H.length) return P_(`You have ${fmt(A.invest)} in investment accounts, but I don't know what's inside them yet. Add your holdings on the Invest page and I'll check how diversified you are.`) + GO('invest', 'Add holdings', 'data-itab="overview"');
+    return P_(`Your portfolio is <b>${fmt(Pf.total)}</b>${Pf.gain != null ? `, ${Pf.gain >= 0 ? 'up' : 'down'} ${fmt(Math.abs(Pf.gain))} overall` : ''}. Diversification score: <b>${Pf.div}/100</b>.`)
+      + TBL(['Slice', 'Share'], BUCKETS.filter(b => Pf.by[b[0]]).map(b => [b[1], pct(Pf.share(b[0]))])) + Pf.warn.map(w => P_(w[1])).join('')
+      + (prof ? P_(`Your target as a <b>${prof.name}</b> investor is ${prof.t.US + prof.t.Intl}% stocks and ${prof.t.Bonds}% bonds.`) : P_('Take the 5-question style quiz on the Long-term tab to get a target mix.')) + GO('invest', 'See your long-term plan', 'data-itab="long"'); }
+  if (/bull|bear/.test(q)) return lessonAnswer(LESSONS.find(l => l.t === (/ish/.test(q) ? 'Bullish and bearish signals' : 'Bull and bear markets'))) + GO('invest', 'Try the signal check', 'data-itab="short"');
   if (/invest|stock|401|roth|retire|ira\b/.test(q)) {
     const hd = X.highDebt.find(d => d.g === 'card');
     return P_(hd ? `My take: first grab any employer 401(k) match (free money), then pay off <b>${esc(hd.name)}</b> at ${hd.apr}%. Paying it off is a guaranteed ${hd.apr}% return, and no investment reliably beats that. After that, build 3 months of savings, then invest steadily.` : X.spend && A.cash < 3 * X.spend ? `You're close. Build your emergency fund to 3 months (${fmt(3 * X.spend)}) first, then invest steadily. Keep getting any employer match in the meantime.` : `You're in a good spot to invest. A low-cost total-market or S&P 500 index fund in a Roth IRA or 401(k), added to every month automatically, is the classic simple approach.`)
-      + (A.invest ? P_(`You have ${fmt(A.invest)} invested${A.invContrib ? ` and add ${fmt(A.invContrib)} a month. At 7% a year that could be about <b>${fmt(fv(A.invest, A.invContrib, 7, 30))}</b> in 30 years` : ''}.`) : '') + P_('<span class="sub small">Education, not investment advice.</span>') + GO('plan', 'See the investing steps', 'data-ptab="grow"'); }
+      + (A.invest ? P_(`You have ${fmt(A.invest)} invested${A.invContrib ? ` and add ${fmt(A.invContrib)} a month. At 7% a year that could be about <b>${fmt(fv(A.invest, A.invContrib, 7, 30))}</b> in 30 years` : ''}.`) : '') + P_('<span class="sub small">Education, not investment advice.</span>') + GO('invest', 'Open Invest', 'data-itab="overview"'); }
   if (/health|score|how am i doing|how('s| are) my finances|doing ok|overall/.test(q) && X.score) { const H = X.score, weak = H.parts.slice().sort((a, b) => a[1] / a[2] - b[1] / b[2])[0];
     return P_(`Your money score is <b>${H.score}/100</b>, ${H.label.toLowerCase()}.`) + TBL(['Part', 'Points'], H.parts.map(p => [p[0], `${Math.round(p[1])} / ${p[2]}`])) + P_(`Biggest opportunity: <b>${weak[0].toLowerCase()}</b>. ${weak[3]}`) + GO('home', 'See my home page'); }
   if (/subscri/.test(q)) { const subs = recurringP(sp).filter(r => r.cat === 'Subscriptions'); if (!subs.length) return P_("I don't see any repeating subscriptions yet.");
@@ -112,6 +128,7 @@ function answerP(q, X, amt, isDef) {
   if (/net worth|worth/.test(q) && A.has) return P_(`Your net worth is <b>${fmt(A.net)}</b>: ${fmt(A.assets)} you own minus ${fmt(A.debt)} you owe.`) + P_(A.net < 0 ? "Negative is normal early on, especially with student loans. What matters is that it climbs every year." : 'Nice. Keep it trending up.') + GO('accounts', 'See accounts');
   if (/cash|money do i have|balance|how much do i have/.test(q) && A.has) return P_(`You have <b>${fmt(A.cash)}</b> in checking and savings${X.spend ? `, about ${(A.cash / X.spend).toFixed(1)} months of spending` : ''}.`) + GO('accounts', 'See accounts');
   const d = DEFS.find(d => d[0].test(q)); if (d) return defAnswer(d, X);
+  const ls = LESSONS.find(l => l.re.test(q)); if (ls) return lessonAnswer(ls) + GO('invest', 'More in Invest → Learn', 'data-itab="learn"');
   return P_("I'm not sure about that one yet. I can explain any of your cards, loans or investments, build a debt payoff plan, check if you can afford something, break down your spending, or explain money terms. Try one of these:") + QCHIPS(SUGG.p.slice(0, 6));
 }
 function answerB(q, X, amt) {

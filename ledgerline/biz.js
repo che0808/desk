@@ -42,12 +42,12 @@ function sampleBiz() {
   const T = [], today = new Date(), end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 0)), start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - 5, 1));
   const push = (d, desc, amt) => T.push({ date: d.toISOString().slice(0, 10), desc, amt: Math.round(amt * 100) / 100 });
   for (let d = new Date(start), i = 0; d <= end; d.setUTCDate(d.getUTCDate() + 1), i++) {
-    const dow = d.getUTCDay(), dom = d.getUTCDate(), mi = (d.getUTCFullYear() - start.getUTCFullYear()) * 12 + d.getUTCMonth() - start.getUTCMonth(), grow = 1 + 0.035 * mi, season = [1, .96, 1.04, 1.08, 1.12, 1.18][mi] || 1;
-    if (dow !== 1) { const sales = (dow === 6 || dow === 0 ? 2850 : 2020) * grow * season * (0.85 + 0.3 * rnd()); push(d, 'SQUARE INC DEPOSIT ' + (1000 + i), sales); push(d, 'SQUARE FEE ' + (1000 + i), -sales * 0.029); }
-    if (dow === 2) push(d, 'SYSCO FOODS #4471', -(2600 + 500 * rnd()) * grow * season);
+    const dow = d.getUTCDay(), dom = d.getUTCDate(), mi = (d.getUTCFullYear() - start.getUTCFullYear()) * 12 + d.getUTCMonth() - start.getUTCMonth(), grow = 1 + 0.02 * mi, season = [1, .96, 1.04, 1.08, 1.12, 1.18][mi] || 1;
+    if (dow !== 1) { const sales = (dow === 6 || dow === 0 ? 2250 : 1520) * grow * season * (0.85 + 0.3 * rnd()); push(d, 'SQUARE INC DEPOSIT ' + (1000 + i), sales); push(d, 'SQUARE FEE ' + (1000 + i), -sales * 0.029); }
+    if (dow === 2) push(d, 'SYSCO FOODS #4471', -(2150 + 400 * rnd()) * grow * season);
     if (dow === 4) push(d, 'BLUE HILL GREEN COFFEE SUPPLIER', -(1100 + 300 * rnd()) * grow);
     if (dom === 1) push(d, 'ACH RENT - MAPLE PROPERTY MGMT', -6200);
-    if (dom === 15 || dom === 28) push(d, 'GUSTO PAYROLL', -(9800 + 900 * rnd()) * (1 + 0.02 * mi));
+    if (dom === 15 || dom === 28) push(d, 'GUSTO PAYROLL', -(8600 + 700 * rnd()) * (1 + 0.02 * mi));
     if (dom === 5) { push(d, 'CITY ELECTRIC & WATER', -(780 + 160 * rnd())); push(d, 'COMCAST BUSINESS INTERNET', -189.99); }
     if (dom === 3) { push(d, 'SQUARESPACE SUBSCRIPTION', -36); push(d, 'QUICKBOOKS INTUIT', -90); push(d, 'GOOGLE WORKSPACE', -28.8); }
     if (dom === 10) push(d, 'META ADS FACEBK', -(420 + 260 * rnd()));

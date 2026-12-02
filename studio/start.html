@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Start Your Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#16181d;--sub:#5b616e;--line:#e8e3da;--acc:#1f6f5c;--acc2:#e9f3ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111316;--card:#181b20;--ink:#f1efe9;--sub:#a5abb6;--line:#2a2e35;--acc:#5cc3a4;--acc2:#16302a}}
+:root[data-theme="dark"]{--bg:#111316;--card:#181b20;--ink:#f1efe9;--sub:#a5abb6;--line:#2a2e35;--acc:#5cc3a4;--acc2:#16302a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:28px 20px 60px}
+h1{font:700 clamp(32px,6vw,44px)/1.1 Fraunces,serif;letter-spacing:-.02em;margin:10px 0 8px}
+a.back{color:var(--sub);text-decoration:none;font-size:14px}
+.sub{color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px}
+.card h2{font:600 18px Inter;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 14px}
+label small{font-weight:400;color:var(--sub)}
+input,select,textarea{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:16px Inter}
+textarea{min-height:110px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.opts label{margin:0;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:600}
+.opts input{display:inline;width:auto;min-height:0;margin:0 8px 0 0}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;border:0;font-size:16px;cursor:pointer;text-decoration:none;width:100%;margin-top:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+#done{display:none}
+#done pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← <span data-cfg="brand">Back</span></a>
+  <h1>Let's build your website</h1>
+  <p class="sub">Takes about 3 minutes. Skip anything you're not sure about; we'll sort it out together.</p>
+
+  <form id="f">
+    <div class="card"><h2>Your business</h2>
+      <label>Business name<input name="Business" required></label>
+      <label>What kind of business?<input name="Type" placeholder="Barbershop, detailing, cleaning, food truck…"></label>
+      <label>Your name<input name="Contact name" required autocomplete="name"></label>
+      <label>Best phone number<input name="Phone" type="tel" required autocomplete="tel"></label>
+      <label>Email <small>(optional)</small><input name="Email" type="email" autocomplete="email"></label>
+      <label>Address or service area<input name="Area" placeholder="123 Main St, or 'all of north county'"></label>
+    </div>
+    <div class="card"><h2>What you offer</h2>
+      <label>Services and prices <small>(one per line)</small><textarea name="Services" placeholder="Haircut - $30&#10;Beard trim - $18"></textarea></label>
+      <label>Hours<input name="Hours" placeholder="Mon–Fri 9–7, Sat 8–5"></label>
+      <label>What makes you better than the competition?<textarea name="Why us" placeholder="20 years experience, same-day service, we come to you…" style="min-height:80px"></textarea></label>
+      <label>Current website, Facebook or Instagram <small>(optional)</small><input name="Links"></label>
+      <label>Do you already take bookings somewhere? <small>(Square, Booksy, Calendly…)</small><input name="Booking"></label>
+    </div>
+    <div class="card"><h2>Look &amp; feel</h2>
+      <label>Colors or style you like <small>(or a site you like)</small><input name="Style" placeholder="Black and gold, clean and modern…"></label>
+      <label>Domain you'd like <small>(optional)</small><input name="Domain" placeholder="yourbusiness.com"></label>
+      <p class="sub" style="font-size:14px;margin:0">Photos and logo: after you send this, just text them over. Phone photos are fine.</p>
+    </div>
+    <div class="card"><h2>Package</h2>
+      <div class="opts" id="pk">
+        <label><input type="radio" name="Package" value="Starter">Starter · $<span data-price="starter">350</span></label>
+        <label><input type="radio" name="Package" value="Pro" checked>Pro · $<span data-price="pro">650</span></label>
+        <label><input type="radio" name="Package" value="Launch offer">Launch offer · $<span data-price="launch">250</span></label>
+        <label><input type="radio" name="Package" value="Not sure">Not sure yet</label>
+      </div>
+      <label style="margin-top:14px"><input type="checkbox" name="Care plan" value="Yes" style="display:inline;width:auto;min-height:0;margin-right:8px">Add the care plan ($<span data-price="care">35</span>/mo, unlimited updates)</label>
+      <button class="btn" type="submit">Send my info</button>
+    </div>
+  </form>
+
+  <div id="done" class="card">
+    <h2>Almost done: send it over</h2>
+    <p class="sub">Tap a button to send this to <span data-cfg="owner">us</span>. Then text your photos and logo to the same number.</p>
+    <div id="sendbtns"></div>
+    <button class="btn ghost" id="copy" type="button">Copy my answers</button>
+    <pre id="sum"></pre>
+  </div>
+</div>
+<script>
+(function(){
+  var S = window.STUDIO || {};
+  document.querySelectorAll('[data-cfg]').forEach(function(el){ var v = S[el.dataset.cfg]; if (v) el.textContent = v; });
+  document.querySelectorAll('[data-price]').forEach(function(el){ var v = (S.prices||{})[el.dataset.price]; if (v) el.textContent = v; });
+  if (!S.launchSpots) { var l = document.querySelector('input[value="Launch offer"]'); if (l) l.parentNode.style.display = 'none'; }
+  var p = new URLSearchParams(location.search).get('p'), map = { starter: 'Starter', pro: 'Pro', launch: 'Launch offer' };
+  if (map[p]) document.querySelector('input[value="' + map[p] + '"]').checked = true;
+  if (p === 'care') document.querySelector('input[name="Care plan"]').checked = true;
+  document.getElementById('f').onsubmit = function(ev){
+    ev.preventDefault();
+    var fd = new FormData(this), lines = ['NEW WEBSITE REQUEST'];
+    fd.forEach(function(v, k){ v = String(v).trim(); if (v) lines.push(k + ': ' + (v.indexOf('\n') >= 0 ? '\n' + v : v)); });
+    var txt = lines.join('\n'); document.getElementById('sum').textContent = txt;
+    var b = document.getElementById('sendbtns'), d = String(S.phone||'').replace(/[^0-9+]/g,''), h = '';
+    if (d) h += '<a class="btn" href="sms:' + d + '?&body=' + encodeURIComponent(txt) + '">Send by text</a>';
+    if (S.email) h += '<a class="btn' + (d ? ' ghost' : '') + '" href="mailto:' + S.email + '?subject=' + encodeURIComponent('Website request: ' + (fd.get('Business')||'')) + '&body=' + encodeURIComponent(txt) + '">Send by email</a>';
+    if (!h) h = '<p class="sub">Copy your answers below and send them to the person who shared this page.</p>';
+    b.innerHTML = h; this.style.display = 'none'; document.getElementById('done').style.display = 'block'; window.scrollTo(0, 0);
+  };
+  document.getElementById('copy').onclick = function(){ var t = document.getElementById('sum').textContent, me = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ me.textContent = 'Copied ✓'; }, function(){ prompt('Copy:', t); }); };
+})();
+</script>
+</body>
+</html>

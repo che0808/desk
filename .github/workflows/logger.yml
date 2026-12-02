@@ -1,7 +1,7 @@
 # Up/Down Desk logger: records and scores the app's calls and predictions every 5 minutes, 24/7.
 # Each run loops for ~5.5 hours (one pass every 5 minutes), then starts the next run itself.
 # The schedule below is a backup in case the chain ever stops. Results go to the `data` branch.
-# Public market data only, no keys, no trading.
+# Public market data only, no keys, no trading. Optional: secret NTFY_TOPIC sends phone alerts for new calls via ntfy.sh.
 name: logger
 on:
   schedule:
@@ -26,6 +26,7 @@ jobs:
         env:
           REPO: ${{ github.repository }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           set +e
           end=$(( $(date +%s) + 330*60 ))
@@ -37,6 +38,10 @@ jobs:
             node logger/log.js datadir
             (cd datadir && git add -A && git -c user.name="desk-logger" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "log $(date -u +%Y-%m-%dT%H:%MZ)" && \
               for i in 1 2 3; do git push -q origin data && break; sleep 5; git pull -q --rebase origin data; done)
+            # between full passes, check for new tested calls every minute and push phone alerts
+            while [ $(( ($(date +%s) - 20) % 300 )) -lt 240 ] && [ "$(date +%s)" -lt "$end" ]; do
+              sleep $(( 60 - $(date +%s) % 60 + 5 )); node logger/log.js datadir --alerts
+            done
             now=$(date +%s); sleep $(( 300 - now % 300 + 20 ))
           done
       - name: Start the next run

@@ -34,6 +34,22 @@ const utcSlug = t => { const d = new Date(t * 1000), z = n => String(n).padStart
 const etParts = t => { const f = new Intl.DateTimeFormat('en-US', { timeZone: ET, weekday: 'short', hour: 'numeric', hour12: false }); const o = {}; for (const p of f.formatToParts(new Date(t * 1000))) o[p.type] = p.value; return { wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(o.weekday), h: (+o.hour) % 24 }; };
 const etDay = t => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: ET });
 const hc = {}; const season = (coin, t) => { const k = Math.floor(t / 3600); if (!(k in hc)) { const e = etParts(k * 3600); hc[k] = e.wd * 24 + e.h; } return P[coin].season[hc[k]]; };
+/* ---------- phone alerts (ntfy.sh) ----------
+   Set the repo secret NTFY_TOPIC to your private topic name; each new tested call is pushed to that topic.
+   Already-sent calls are remembered in ALERT_STATE so a call alerts once. */
+const ALERTS_ONLY = process.argv.includes('--alerts'), TOPIC = (process.env.NTFY_TOPIC || '').trim(), SENT_F = process.env.ALERT_STATE || 'alerts-sent.json';
+const etTime = t => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+async function pushAlert(A) {
+  if (!TOPIC) return;
+  let sent = []; try { sent = JSON.parse(fs.readFileSync(SENT_F, 'utf8')); } catch (e) {}
+  const key = `${A.id}-${A.st}`; if (sent.includes(key)) return;
+  const C = A.call, title = `${NAME[A.coin]} ${A.kind} · BUY ${C.side.toUpperCase()} up to ${Math.round(100 * Math.min(0.99, C.price))}c`;
+  const body = `${C.strat} · ${C.conf} confidence\nWindow closes ${etTime(A.end)} ET · ${Math.max(1, Math.round(A.left / 60))} min left\nCheck the Bankroll tab for your stake.`;
+  try {
+    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(TOPIC), { method: 'POST', body, headers: { Title: title, Priority: C.conf === 'Medium' ? 'high' : 'default', Tags: C.side === 'Up' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend', Click: 'https://che0808.github.io/desk/' } });
+    console.log(`alert ${key}: ${r.status}`); if (r.ok) fs.writeFileSync(SENT_F, JSON.stringify(sent.concat(key).slice(-300)));
+  } catch (e) { console.log('alert failed', e.message); }
+}
 const readJ = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); } catch (e) { return d; } };
 const writeJ = (f, v) => { const p_ = path.join(DIR, f); fs.mkdirSync(path.dirname(p_), { recursive: true }); fs.writeFileSync(p_, JSON.stringify(v)); };
 
@@ -108,6 +124,12 @@ function prediction(coin, D, H) {
 
 /* ---------- main ---------- */
 (async () => {
+  if (ALERTS_ONLY) {   /* quick check between full passes: tested calls only, nothing written to the data branch */
+    if (!TOPIC) return console.log('alerts: NTFY_TOPIC not set');
+    const D = await coinData('btc');
+    for (const kind of Object.keys(KINDS)) { const Mk = await marketData('btc', kind), A = Mk && assess('btc', kind, D, Mk); if (A && A.call) await pushAlert(A); }
+    return console.log('alerts: checked');
+  }
   fs.mkdirSync(DIR, { recursive: true });
   const open = readJ('open.json', { calls: [], close: [], preds: [] });
   const S = readJ('summary.json', { since: Math.round(now), runs: 0, calls: {}, close: { n: 0, correct: 0, brier: 0, mbrier: 0, buckets: {} }, preds: {}, daily: {} });
@@ -117,6 +139,7 @@ function prediction(coin, D, H) {
   for (const coin of COINS) for (const kind of Object.keys(KINDS)) {
     const Mk = await marketData(coin, kind), A = assess(coin, kind, Ds[coin], Mk); if (!A) { console.log(`skip ${coin}-${kind}: ${!Mk ? 'no market' : !Mk.tgt ? 'no target' : Mk.up == null ? 'no price' : 'no index price'}`); continue; }
     const base = { id: A.id, slug: A.slug, st: A.st, end: A.end, t: Math.round(now) };
+    if (A.call) await pushAlert(A);
     if (A.call && !has(open.calls, `${A.id}-${A.st}`)) { open.calls.push(Object.assign({ key: `${A.id}-${A.st}` }, base, A.call, { price: +A.call.price.toFixed(3) })); added++; }
     if (A.weak && !has(open.calls, `${A.id}-${A.st}-best`)) { open.calls.push(Object.assign({ key: `${A.id}-${A.st}-best`, best: true }, base, A.weak, { price: +A.weak.price.toFixed(3) })); added++; }
     const prog = 1 - A.left / A.sp;

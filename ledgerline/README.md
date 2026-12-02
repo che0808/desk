@@ -1,50 +1,89 @@
 # Ledgerline
 
-**Turn a bank export into real financial statements in seconds.**
+**All your money, finally explained.** Personal finances and a small business in one app, with an assistant that tells you what's going on and what to do next.
+
 Live: https://che0808.github.io/desk/ledgerline/
 
-Most small businesses run on a bank account and a gut feeling. Ledgerline reads a bank CSV and produces:
+Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains them:
 
-- **Income statement** (monthly P&L): revenue, COGS, gross margin, operating expenses, EBITDA, depreciation, interest, tax, net income.
-- **Cash flow statement**, indirect method: operating, investing and financing activities.
-- **Balance sheet**: cash, equipment net of depreciation, loans, owner's equity and retained earnings.
-  It includes a monthly check that assets equal liabilities plus equity.
-- **KPIs**: cash, runway, 3-month revenue growth, gross margin, net margin and burn.
-- **13-week cash forecast** with scenario sliders for sales, costs and minimum cash.
-  It detects recurring bills like rent, payroll and utilities.
-- **Plain-English insights**, for example "Rent is 14% of revenue; under 10% is a common target".
-- **A one-page monthly report** that saves as PDF.
+> You're using 62% of your limit, which can pull your credit score down. That balance costs about $38.53 a month in interest. Paying only the minimum takes 4 years 7 months and $1,266 in interest. Pay $207 this month: it's your highest rate.
 
-All processing happens in the browser. Bank data is never uploaded.
+## Personal side
 
-## Accounting approach
+- **Money score (0–100):** built from saving rate, emergency fund, credit card use, debt load and investing.
+- **Accounts in one place:** checking, savings, credit cards, student, auto and other loans, 401(k), IRA, brokerage, crypto.
+  Every account has a plain-English "What's going on?" explainer and a recommendation.
+- **Debt payoff planner:**
+  - avalanche or snowball, with an extra-payment slider;
+  - shows the debt-free date, interest saved vs minimums, payoff order and this month's payment for each debt.
+- **Spending:**
+  - categories with drill-downs and a 50/30/20 check;
+  - subscription detection and income sources.
+- **Upcoming bills:** recurring charges plus card and loan due dates.
+- **"Can I afford it?"** for a one-time purchase or a new monthly cost, judged against your cash cushion and what you actually keep each month.
+- **Investing:**
+  - growth projections;
+  - a personalized "what to do with your next dollar" checklist: emergency fund, employer match, high-interest debt, Roth IRA.
 
-- **Basis:** cash basis, built from bank transactions.
-- **Categorization:** each transaction maps to a chart of accounts through keyword rules.
-  Corrections are learned: change one payee's category and every past and future transaction from that payee follows.
-- **Equipment purchases** are capitalized and depreciated straight-line over 5 years.
-  Depreciation is added back in operating cash flow.
-- **Loan proceeds and principal** go to liabilities and financing cash flow. Interest goes to the P&L.
-- **Owner contributions and draws** go to equity and financing cash flow, not the P&L.
-- **Internal transfers** are excluded.
-- **The statements tie out by construction:**
-  net income + depreciation − capex ± financing = change in cash,
-  and assets − (liabilities + equity) = 0 every month.
+## Business side
 
-## Forecast method
+- **Health score,** plus a plain-English summary of the month.
+- **Profit & loss.**
+- **Cash flow statement,** indirect method.
+- **Balance sheet** that ties out every month.
+- **Key ratios:** margins, payroll and rent to sales, months of cash, debt to equity, debt service coverage and break-even sales.
+- **13-week cash forecast:**
+  - recurring bills are detected automatically;
+  - what-if sliders.
+- **"Can I afford to hire?"** shown on the forecast.
+- **One-page monthly report** that saves as PDF.
 
-1. **Recurring items:** a payee is treated as recurring if it appears in at least 3 of the last 4 months.
-   Recurring items are scheduled on their usual day of the month.
-2. **Everything else** uses its weekly average over the trailing 12 weeks.
-3. **One-off items are left out:** capex, new loans, owner contributions and estimated taxes.
-4. **Scenarios** scale inflows and outflows to stress-test the low point against a minimum cash buffer.
+## The assistant
+
+Ask in plain English, for example:
+
+- "What should I pay on my cards?"
+- "Why did profit drop?"
+- "Can I afford a $1,200 laptop?"
+- "What is APR?"
+
+It answers from your own numbers and shows the reasoning, so you learn as you go.
+
+Today it runs entirely on the device, using intent matching over the app's calculations. The plan is to route questions to a hosted Claude model through a small backend once the app has its own domain. The calculations stay the source of truth.
+
+## Privacy
+
+Everything runs in the browser. Data is saved only on this device. Nothing is uploaded.
+
+## Accounting and math notes
+
+- **Business:**
+  - cash basis;
+  - equipment depreciated straight-line over 5 years and added back in operating cash flow;
+  - loans and owner money go to the balance sheet and financing cash flow;
+  - assets − (liabilities + equity) = 0 is checked every month.
+- **Forecast:**
+  - a payee is treated as recurring if it appears in 3 of the last 4 months, and is scheduled on its usual day;
+  - everything else uses its 12-week average;
+  - one-off items are excluded.
+- **Personal:**
+  - credit card payments are treated as transfers, so purchases aren't counted twice;
+  - debt payoff simulates monthly interest, minimums and rollover;
+  - investing projections assume a constant average return.
+- Explanations are educational, not financial, tax or investment advice.
 
 ## Tech
 
-Plain JavaScript, with no framework and no backend. Charts are hand-built SVG.
-It handles the main CSV layouts:
+- Plain JavaScript, with no framework and no backend. Charts are hand-built SVG.
+- Imports any bank or card CSV with:
+  - a single amount column;
+  - separate debit and credit columns;
+  - parentheses for negatives;
+  - running balances.
 
-- a single Amount column (Chase, Mercury);
-- separate Debit and Credit columns (Bank of America, many credit unions);
-- parentheses for negatives;
-- a running-balance column, which is used to infer the opening cash.
+## Roadmap
+
+- **Hosted AI:** Claude via a small backend.
+- **Own domain and accounts:** sync across devices.
+- **Automatic bank connections** through an aggregator such as Plaid.
+- **Mobile app.**

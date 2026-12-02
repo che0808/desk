@@ -39,6 +39,37 @@ const hc = {}; const season = (coin, t) => { const k = Math.floor(t / 3600); if 
    Already-sent calls are remembered in ALERT_STATE so a call alerts once. */
 const ALERTS_ONLY = process.argv.includes('--alerts'), TOPIC = (process.env.NTFY_TOPIC || '').trim(), SENT_F = process.env.ALERT_STATE || 'alerts-sent.json';
 const etTime = t => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' });
+async function ntfy(key, title, body, prio, tags) {
+  if (!TOPIC) return;
+  let sent = []; try { sent = JSON.parse(fs.readFileSync(SENT_F, 'utf8')); } catch (e) {}
+  if (sent.includes(key)) return;
+  try {
+    const r = await fetch('https://ntfy.sh/' + encodeURIComponent(TOPIC), { method: 'POST', body, headers: { Title: title, Priority: prio || 'default', Tags: tags || '', Click: 'https://che0808.github.io/desk/' } });
+    console.log(`alert ${key}: ${r.status}`); if (r.ok) fs.writeFileSync(SENT_F, JSON.stringify(sent.concat(key).slice(-500)));
+  } catch (e) { console.log('alert failed', e.message); }
+}
+/* ---------- Kalshi vs Polymarket US arbitrage (same CF Benchmarks index, same 15-min windows) ---------- */
+const KS = { btc: 'KXBTC15M', eth: 'KXETH15M', sol: 'KXSOL15M', xrp: 'KXXRP15M' }, feeK = p => 0.07 * p * (1 - p), FEE_API = 0.02085;
+const PENDING_F = process.env.ARB_PENDING || 'arb-pending.json';
+const kTicker = (coin, end) => { const f = new Intl.DateTimeFormat('en-US', { timeZone: ET, year: '2-digit', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); const q = {}; for (const x of f.formatToParts(new Date(end * 1000))) q[x.type] = x.value; if (q.hour === '24') q.hour = '00'; return `${KS[coin]}-${q.year}${q.month.toUpperCase()}${q.day}${q.hour}${q.minute}-${q.minute}`; };
+async function arbScan() {
+  const out = [];
+  for (const coin of COINS) {
+    const st = winStart(900), end = st + 900, left = end - now; if (left < 90) continue;
+    const [km, Mk] = await Promise.all([j(`https://api.elections.kalshi.com/trade-api/v2/markets/${kTicker(coin, end)}`), marketData(coin, '15m')]);
+    const K = km && km.market; if (!K || !Mk || Mk.upAsk == null || Mk.dnAsk == null) continue;
+    const kU = +K.yes_ask_dollars, kD = +K.no_ask_dollars, kSzU = +K.yes_ask_size_fp || 0, kSzD = +K.no_ask_size_fp || +K.yes_bid_size_fp || 0;
+    if (!(kU > 0.01 && kU < 0.99)) continue;
+    const pairs = [{ legs: `Kalshi UP ${Math.round(100 * kU)}c + Polymarket DOWN ${Math.round(100 * Mk.dnAsk)}c`, k: kU, pm: Mk.dnAsk, sz: Math.min(kSzU, Mk.dnSz || 0) },
+                   { legs: `Kalshi DOWN ${Math.round(100 * kD)}c + Polymarket UP ${Math.round(100 * Mk.upAsk)}c`, k: kD, pm: Mk.upAsk, sz: Math.min(kSzD, Mk.upSz || 0) }];
+    for (const x of pairs) { x.app = 1 - (x.k + feeK(x.k) + x.pm + pmFee(x.pm)); x.api = 1 - (x.k + feeK(x.k) + x.pm + FEE_API * x.pm * (1 - x.pm)); }
+    const b = pairs.sort((a, c) => c.app - a.app)[0];
+    out.push({ t: Math.round(now), coin, st, left: Math.round(left), legs: b.legs, k: b.k, pm: b.pm, sz: Math.round(b.sz), app: +b.app.toFixed(4), api: +b.api.toFixed(4), kT: +K.floor_strike || null, pT: Mk.tgt });
+    if (b.app >= 0.02 && (!K.floor_strike || !Mk.tgt || Math.abs(K.floor_strike / Mk.tgt - 1) < 2e-4))
+      await ntfy(`arb-${coin}-${st}`, `ARB ${NAME[coin]} 15m: +${(100 * b.app).toFixed(1)}c a pair locked`, `${b.legs}\nAfter fees: +${(100 * b.app).toFixed(1)}c per pair (app fees)${b.sz ? ` · about ${Math.round(b.sz)} available` : ''}\n${Math.floor(left / 60)} min left. Buy BOTH legs fast; prices move. Check both before buying.`, 'high', 'moneybag');
+  }
+  return out;
+}
 async function pushAlert(A) {
   if (!TOPIC) return;
   let sent = []; try { sent = JSON.parse(fs.readFileSync(SENT_F, 'utf8')); } catch (e) {}
@@ -83,7 +114,7 @@ async function marketData(coin, kind) {
   const [mk, bbo] = await Promise.all([j(`${GW}/v1/market/slug/${m.slug}`), j(`${GW}/v1/markets/${m.slug}/bbo`)]);
   const M = mk && (mk.market || mk), ptb = M && M.assetPriceTerms && M.assetPriceTerms.priceToBeat, md = (bbo && bbo.marketData) || {};
   const v = x => x && x.value != null ? +x.value : null, bid = v(md.bestBid), ask = v(md.bestAsk);
-  return { slug: m.slug, st, sp, end: st + sp, tgt: ptb ? +ptb.value : null, upAsk: v(md.longQuote) ?? ask, dnAsk: v(md.shortQuote) ?? (bid != null ? 1 - bid : null), up: bid != null && ask != null ? (bid + ask) / 2 : v(md.currentPx) };
+  return { slug: m.slug, st, sp, end: st + sp, tgt: ptb ? +ptb.value : null, upAsk: v(md.longQuote) ?? ask, dnAsk: v(md.shortQuote) ?? (bid != null ? 1 - bid : null), up: bid != null && ask != null ? (bid + ask) / 2 : v(md.currentPx), upSz: +md.askShares || 0, dnSz: +md.bidShares || 0 };
 }
 
 /* ---------- the same logic as the app ---------- */
@@ -125,10 +156,11 @@ function prediction(coin, D, H) {
 /* ---------- main ---------- */
 (async () => {
   if (ALERTS_ONLY) {   /* quick check between full passes: tested calls only, nothing written to the data branch */
-    if (!TOPIC) return console.log('alerts: NTFY_TOPIC not set');
     const D = await coinData('btc');
     for (const kind of Object.keys(KINDS)) { const Mk = await marketData('btc', kind), A = Mk && assess('btc', kind, D, Mk); if (A && A.call) await pushAlert(A); }
-    return console.log('alerts: checked');
+    const obs = await arbScan(); let pend = []; try { pend = JSON.parse(fs.readFileSync(PENDING_F, 'utf8')); } catch (e) {}
+    fs.writeFileSync(PENDING_F, JSON.stringify(pend.concat(obs).slice(-2000)));
+    return console.log(`alerts: checked, arb best ${obs.map(o => o.coin + ' ' + (100 * o.app).toFixed(1) + 'c').join(', ')}`);
   }
   fs.mkdirSync(DIR, { recursive: true });
   const open = readJ('open.json', { calls: [], close: [], preds: [] });
@@ -188,6 +220,21 @@ function prediction(coin, D, H) {
     }
     open.preds = keep; }
   for (const [d, v] of Object.entries(byDay)) { const cur = readJ(`days/${d}.json`, { calls: [], close: [], preds: [] }); for (const k of ['calls', 'close', 'preds']) cur[k] = cur[k].concat(v[k]); writeJ(`days/${d}.json`, cur); }
+  { /* arbitrage log */
+    let obs = []; try { obs = JSON.parse(fs.readFileSync(PENDING_F, 'utf8')); } catch (e) {}
+    obs = obs.concat(await arbScan()); try { fs.unlinkSync(PENDING_F); } catch (e) {}
+    const AR = readJ('arb.json', { since: Math.round(now), checks: 0, days: {}, recent: [] });
+    for (const o of obs) {
+      AR.checks++; const d = etDay(o.t), D_ = (AR.days[d] = AR.days[d] || { checks: 0, best: -1, app: [], api: [], appC: 0, apiC: 0 }); D_.checks++; D_.best = Math.max(D_.best, o.app);
+      const key = `${o.coin}-${o.st}`;
+      if (o.app > 0 && !D_.app.includes(key)) { D_.app.push(key); D_.appC += o.app; }
+      if (o.api > 0 && !D_.api.includes(key)) { D_.api.push(key); D_.apiC += o.api; }
+      if (o.api > 0) AR.recent.push(o);
+    }
+    AR.recent = AR.recent.slice(-400); AR.last = Math.round(now); AR.lastObs = obs.slice(-4);
+    const ks = Object.keys(AR.days).sort(); for (const k of ks.slice(0, -45)) delete AR.days[k];
+    writeJ('arb.json', AR); console.log(`arb: ${obs.length} checks merged`);
+  }
   S.runs++; S.last = Math.round(now); S.stake = STAKE; S.fee = FEE_COEF;
   writeJ('open.json', open); writeJ('summary.json', S);
   if (Object.keys(STATS).length) console.log('http errors:', JSON.stringify(STATS));

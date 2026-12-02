@@ -5,28 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Start Your Website</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-:root{--bg:#faf8f4;--card:#fff;--ink:#16181d;--sub:#5b616e;--line:#e8e3da;--acc:#1f6f5c;--acc2:#e9f3ef}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111316;--card:#181b20;--ink:#f1efe9;--sub:#a5abb6;--line:#2a2e35;--acc:#5cc3a4;--acc2:#16302a}}
-:root[data-theme="dark"]{--bg:#111316;--card:#181b20;--ink:#f1efe9;--sub:#a5abb6;--line:#2a2e35;--acc:#5cc3a4;--acc2:#16302a}
+:root{--bg:#0b0b0c;--card:#161618;--ink:#f4f1ea;--sub:#9d9a93;--line:rgba(255,255,255,.09);--acc:#c8f169;--acc2:rgba(200,241,105,.1);--accInk:#10140a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 .wrap{max-width:680px;margin:0 auto;padding:28px 20px 60px}
-h1{font:700 clamp(32px,6vw,44px)/1.1 Fraunces,serif;letter-spacing:-.02em;margin:10px 0 8px}
+h1{font:400 clamp(44px,8vw,64px)/1 'Instrument Serif',serif;letter-spacing:-.01em;margin:14px 0 10px}h1 em{color:var(--acc)}
 a.back{color:var(--sub);text-decoration:none;font-size:14px}
 .sub{color:var(--sub)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px}
 .card h2{font:600 18px Inter;margin:0 0 12px}
 label{display:block;font-size:14px;font-weight:600;margin:0 0 14px}
 label small{font-weight:400;color:var(--sub)}
-input,select,textarea{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:16px Inter}
+input,select,textarea{display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0f0f11;color:var(--ink);padding:10px 12px;font:16px Inter}
 textarea{min-height:110px;resize:vertical}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
 .opts label{margin:0;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font-weight:600}
 .opts input{display:inline;width:auto;min-height:0;margin:0 8px 0 0}
 .opts label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;border:0;font-size:16px;cursor:pointer;text-decoration:none;width:100%;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--acc);color:var(--accInk);font-weight:700;border:0;font-size:16px;cursor:pointer;text-decoration:none;width:100%;margin-top:8px}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 #done{display:none}
 #done pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto}
@@ -35,7 +33,7 @@ textarea{min-height:110px;resize:vertical}
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← <span data-cfg="brand">Back</span></a>
-  <h1>Let's build your website</h1>
+  <h1>Let's build your <em>website.</em></h1>
   <p class="sub">Takes about 3 minutes. Skip anything you're not sure about; we'll sort it out together.</p>
 
   <form id="f">

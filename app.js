@@ -1016,6 +1016,13 @@ function viewSettings() {
   <label class="chk"><input id="s_sound" type="checkbox" ${CFG.sound ? 'checked' : ''}> Beep when a new trade call appears</label>
   <div class="row gap wrap"><button id="s_save" class="primary">Save</button><button id="s_notif">Turn on notifications</button></div>
   <p class="muted small">Notifications work after Share → Add to Home Screen, while the app is open or in the background.</p></section>
+  <section class="panel"><h2>Phone alerts, even with the app closed</h2>
+  <p class="small">The 24/7 recorder checks every minute and pushes each new tested call (BTC Near-certain side, Breakout fade, Momentum) to your phone through the free <b>ntfy</b> app.</p>
+  <ol class="rules small"><li>Install <b>ntfy</b> from the App Store, tap <b>+</b>, and subscribe to your private topic name (long and random, like a password).</li>
+  <li>On GitHub: the <b>desk</b> repo → Settings → Secrets and variables → Actions → <b>New repository secret</b>. Name <span class="mono">NTFY_TOPIC</span>, value = your topic.</li>
+  <li>Type the topic below and tap <b>Send test</b> to check your phone buzzes.</li></ol>
+  <div class="row gap wrap"><input id="nt_topic" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="your topic name" value="${esc(CFG.ntfy || '')}" style="flex:1;min-width:160px"><button id="nt_test">Send test</button></div>
+  <p class="muted small">The topic stays on this device and in your GitHub secret only. Anyone who knows it can read or send alerts, so keep it random. Momentum calls can last under a minute, so a phone alert may arrive after the price has moved: always check the live price first.</p></section>
   <section class="panel"><h2>The setups</h2><ul class="facts">
   <li><b>Near-certain side</b> (BTC 1h, Medium): a side at 90–98¢ with 15–29 min left. Hold.</li>
   <li><b>Breakout fade</b> (BTC 1h, Medium): BTC above its 60-min high in the first 20 minutes. Buy Down, sell +3¢.</li>
@@ -1096,6 +1103,9 @@ function wire() {
     CFG.feeCoef = +document.getElementById('s_fee').value || 0.11;
     CFG.sound = document.getElementById('s_sound').checked; CFG.coins = COINS.filter(k => app.querySelector(`[data-coin="${k}"]`).checked); if (!CFG.coins.length) CFG.coins = ['btc'];
     saveCfg(); unlockAudio(); beep(); sv.textContent = 'Saved ✓'; shown = null; setTimeout(render, 700); };
+  const nt = document.getElementById('nt_test'); if (nt) nt.onclick = async () => { const tp = document.getElementById('nt_topic').value.trim(); if (!/^[A-Za-z0-9_-]{8,64}$/.test(tp)) { nt.textContent = 'Use 8–64 letters, numbers, - or _'; return; }
+    CFG.ntfy = tp; saveCfg(); nt.textContent = 'Sending…';
+    try { const r = await fetch('https://ntfy.sh/' + tp, { method: 'POST', body: 'Test from Up/Down Desk. Real alerts look like: BTC 1h · BUY UP up to 94c', headers: { Title: 'Up/Down Desk alerts are working', Tags: 'white_check_mark' } }); nt.textContent = r.ok ? 'Sent ✓ check your phone' : 'ntfy said ' + r.status; } catch (e) { nt.textContent = 'Could not reach ntfy'; } };
   const nb = document.getElementById('s_notif'); if (nb) nb.onclick = async () => { unlockAudio();
     try { if (!('Notification' in window)) { nb.textContent = 'Add to Home Screen first'; return; } const p = await Notification.requestPermission(); nb.textContent = p === 'granted' ? 'Notifications on ✓' : 'Not allowed'; } catch (e) { nb.textContent = 'Not supported here'; } };
 }

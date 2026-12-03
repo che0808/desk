@@ -183,7 +183,7 @@ function viewCheckupB(X) {
     ${s.finds.length ? `<ul class="ckfind">${s.finds.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
     ${s.id === 'tax' ? `<div class="slider" style="margin-top:10px"><span class="small">Set-aside rate</span><input type="range" min="15" max="40" step="1" value="${sp.taxRate || 25}" data-taxr="1" aria-label="Tax set-aside rate"><b class="num small">${sp.taxRate || 25}%</b></div>` : ''}
     ${s.go ? `<button class="go" data-go="${s.go}" style="margin-top:8px">Open ${goLbl[s.go] || s.go} →</button>` : ''}</details>`).join('')}</div>
-  <p class="disc">Built from your bank transactions on a cash basis. Industry ranges are typical rules of thumb, not standards; your location, size and model matter. Tax figures are estimates for planning, not tax advice. Valuations are rough ranges.</p>`;
+  <p class="disc">Built from your bank transactions on a cash basis. Industry ranges are typical rules of thumb, not standards; your location, size and model matter. Tax figures are estimates for planning, not tax advice. Valuations are rough ranges. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }
 function wireBizx() {
   const A = (sel, fn) => app.querySelectorAll(sel).forEach(fn);

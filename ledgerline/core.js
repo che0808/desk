@@ -7,6 +7,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const FULLMON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const fmt = (x, o = {}) => { if (x == null || !isFinite(x)) return '—'; const a = Math.abs(x), s = a >= 1e6 && o.short ? (a / 1e6).toFixed(1) + 'M' : a >= 1e4 && o.short ? (a / 1e3).toFixed(a >= 1e5 ? 0 : 1) + 'k' : a.toLocaleString('en-US', { minimumFractionDigits: o.dp || 0, maximumFractionDigits: o.dp || 0 }); return (x < 0 ? (o.paren ? '(' : '−') : '') + (o.nodollar ? '' : '$') + s + (x < 0 && o.paren ? ')' : ''); };
 const fmt2 = x => fmt(x, { dp: 2 });
+const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const pct = (x, dp = 0) => x == null || !isFinite(x) ? '—' : (100 * x).toFixed(dp) + '%';
 const mKey = d => d.slice(0, 7), mLabel = k => MON[+k.slice(5, 7) - 1] + ' ' + k.slice(2, 4), mName = k => FULLMON[+k.slice(5, 7) - 1];
 const dLabel = iso => MON[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10));

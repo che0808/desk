@@ -28,6 +28,18 @@ function forecastP(X) {
   const nDays = next ? Math.max(1, before.length + 1) : 30, buffer = 100, safe = Math.max(0, Math.min(start - billsBefore, fixedMin) - buffer), perDay = safe / nDays;
   return { start, chk: !!chk, days, low, next, flex, safe, perDay, nDays, billsBefore, pays, end: days[days.length - 1].bal };
 }
+/* Self-test on YOUR history: pretend it's 30–90 days ago, forecast the next 30 days, compare with what really happened. */
+function fcCheckP(sp) {
+  const tx = sp.txns; if (tx.length < 40) return null; const end = tx[tx.length - 1].date, key = tx.length + end + sp.accts.length; if (fcCheckP.k === key) return fcCheckP.v;
+  const ty = t => CATS_P[t.cat] || 'unc', out = [];
+  for (const back of [30, 45, 60, 75, 90]) { const D = addDays(end, -back); if (D < addDays(tx[0].date, 60)) continue;
+    const s2 = Object.assign({}, sp, { txns: tx.filter(t => t.date <= D) }), F = forecastP({ sp: s2, A: acctTotals(s2), P: pbooks(s2), asOf: D }); if (!F) continue;
+    const win = tx.filter(t => t.date > D && t.date <= addDays(D, 30)), act = sum(win.filter(t => ty(t) === 'inc' || ['need', 'want', 'debt'].includes(ty(t)) || ty(t) === 'unc').map(t => t.amt));
+    const spent = -sum(win.filter(t => ['need', 'want', 'debt'].includes(ty(t)) || (ty(t) === 'unc' && t.amt < 0)).map(t => t.amt));
+    out.push({ D, pred: F.end - F.start, act, err: Math.abs(F.end - F.start - act), spent }); }
+  const v = out.length >= 2 ? { n: out.length, med: median(out.map(o => o.err)), spent: avg(out.map(o => o.spent)), out } : null;
+  fcCheckP.k = key; return fcCheckP.v = v;
+}
 function forecastCardP(X) {
   const F = forecastP(X); if (!F) return '';
   const t = Date.parse(todayISO()), pts = [[t, F.start]].concat(F.days.map(x => [Date.parse(x.d), x.bal]));
@@ -37,7 +49,7 @@ function forecastCardP(X) {
     <p class="small" style="margin:10px 0 0">${warn ? `<b class="dn">Heads up:</b> at your usual pace, ${F.chk ? 'checking' : 'cash'} dips to <b class="dn">${fmt(F.low.bal)}</b> around ${dLabel(F.low.d)}. Move money in before then or hold off on extras; an overdraft fee usually costs about $35.` : tight ? `It gets tight around ${dLabel(F.low.d)} (low of ${fmt(F.low.bal)}). Keep extras small until payday.` : `Lowest point: <b>${fmt(F.low.bal)}</b> around ${dLabel(F.low.d)}. You're covered.`} Includes ${F.pays.length ? F.pays.map(p => `${esc(p.name)} (${p.per}, ~${fmt(p.amt)})`).join(', ') : 'no regular income I could find'}, your bills, and about ${fmt(F.flex)} a day of everyday spending.</p></div>
     <div class="card safe"><div class="lbl2">Safe to spend</div><div class="big num ${F.perDay < 15 ? 'dn' : ''}">${fmt(F.perDay)}<span class="sub small" style="font-weight:600"> / day</span></div>
       <p class="small" style="margin:6px 0 12px">${F.next ? `Until your next paycheck on <b>${dLabel(F.next.d)}</b> (${F.nDays} days): ${fmt(F.safe)} after ${fmt(F.billsBefore)} of bills, a $100 cushion, and making sure every bill in the next 30 days still clears.` : `For the next 30 days: ${fmt(F.safe)} after bills and a $100 cushion.`}</p>
-      <div class="ckrows"><div><span>Everyday spending pace</span><b class="num">${fmt(F.flex)}/day</b><em>last 60 days, excluding bills</em></div><div><span>In 30 days</span><b class="num ${F.end < F.start ? 'dn' : 'up'}">${fmt(F.end)}</b><em>${F.end >= F.start ? '+' : ''}${fmt(F.end - F.start)} vs today</em></div></div></div></div>`;
+      ${(() => { const C = fcCheckP(X.sp); return C ? `<p class="tiny mute" style="margin:0 0 10px">Tested on your own history: from ${C.n} past dates, this forecast's 30-day result was typically off by ${fmt(C.med)} (about ${pct(C.med / (C.spent || 1))} of a month's spending).</p>` : ''; })()}<div class="ckrows"><div><span>Everyday spending pace</span><b class="num">${fmt(F.flex)}/day</b><em>last 60 days, excluding bills</em></div><div><span>In 30 days</span><b class="num ${F.end < F.start ? 'dn' : 'up'}">${fmt(F.end)}</b><em>${F.end >= F.start ? '+' : ''}${fmt(F.end - F.start)} vs today</em></div></div></div></div>`;
 }
 
 /* why this month was different: change in what you kept, broken down */

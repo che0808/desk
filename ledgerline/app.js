@@ -84,6 +84,42 @@ function viewTxns() {
   ${shown.map(t => `<tr><td class="sub">${dLabel(t.date)}</td><td style="white-space:normal;min-width:180px">${esc(t.desc)}</td><td><select data-cat="${t.id}" aria-label="Category">${opts(t.cat)}</select></td><td class="n num ${t.amt < 0 ? '' : 'up'}">${fmt2(t.amt)}</td></tr>`).join('')}
   </table></div>${list.length > lim ? `<div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap"><span class="sub small">Showing the latest ${lim} of ${list.length.toLocaleString()}. Search to narrow down.</span><button class="btn" data-act="txmore">Show ${Math.min(100, list.length - lim)} more</button></div>` : ''}</div>`;
 }
+/* Every outside fact the app relies on, with its value, date and source, plus how each estimate is made. */
+function openSources() {
+  const d = document.createElement('div'); d.className = 'modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  const row = (what, val, src) => `<div class="srow"><div><b>${what}</b><div class="tiny sub">${src}</div></div><span class="num">${val}</span></div>`;
+  const tiers = CR_TIERS.map(t => `${t[2]} ${t[0]}–${t[1]}: car ${t[3]}%${t[4] ? `, mortgage ${t[4]}%` : ''}`).join(' · ');
+  const mixes = Object.entries(MIXES).map(([n, w]) => `${n} ${realRate(w).toFixed(1)}%`).join(' · ');
+  d.innerHTML = `<div class="card fade-in" style="width:min(680px,100%)"><div class="hd"><h2 style="font-size:18px">Sources &amp; assumptions</h2><button class="btn ghost" data-x aria-label="Close" style="padding:0 10px">${I('x')}</button></div>
+  <p class="small sub" style="margin:0 0 12px">Your own numbers come only from the accounts and transactions you enter. Everything else is listed here with where it comes from. Rates change; these were checked in December 2026.</p>
+  <h3 class="srch">Fixed for ${LIMITS.year} (official)</h3>
+  ${row('IRA / Roth IRA contribution limit', fmt(LIMITS.ira), 'IRS, 2026 limits (irs.gov). Roth phases out from $153k single / $242k married.')}
+  ${row('401(k) employee limit', fmt(LIMITS.k401), 'IRS, 2026 limits (irs.gov). Extra catch-up allowed from age 50.')}
+  ${row('HSA limit, self / family', `${fmt(LIMITS.hsa)} / ${fmt(LIMITS.hsaF)}`, 'IRS Rev. Proc. 2025-19.')}
+  ${row('Pattern day-trader rule', 'replaced', 'FINRA: replaced by intraday margin rules on June 4, 2026; brokers may phase in until Oct 2027. $2,000 margin minimum remains.')}
+  <h3 class="srch">Market rates (change often)</h3>
+  ${row('High-yield savings used in tips', `~${HYSA}%`, 'Set a little under top online accounts (about 4.3–5.0%, Dec 2026; NerdWallet, Motley Fool rate surveys).')}
+  ${row('Loan rates by credit tier', 'see Credit', `Car loans: Experian State of the Automotive Finance Market, Q2 2026. Mortgages: national averages by score, Nov 2026. ${tiers}.`)}
+  ${row('SBA 7(a) loan', '≈9.5–13.5%', 'SBA maximums: prime (7% in Dec 2026) + 3 to 6.5 points, by loan size.')}
+  ${row('Bank term loan / line of credit', '≈8–13%', 'Typical ranges from lender marketplaces (NerdWallet, Lendio). Your quote depends on credit, time in business and collateral.')}
+  <h3 class="srch">History and research</h3>
+  ${row('Stock, bond and inflation history', '1872–2025', 'Robert Shiller\'s market data (S&P composite total return, 10-year Treasury, CPI). Uses yearly averages, so single years can differ a few points from calendar-year figures.')}
+  ${row('Typical yearly return after inflation, 30-year periods since 1928', 'by mix', mixes + '. Every projection in the app uses this one basis and shows results in today\'s dollars.')}
+  ${row('Retirement savings by age', '1× at 30 … 10× at 67', 'Fidelity\'s savings guideline (multiples of salary).')}
+  ${row('Safe withdrawal rate', '4%', 'William Bengen (1994) and the Trinity study; a rule of thumb, not a guarantee.')}
+  ${row('Credit score weights', '35 / 30 / 15 / 10 / 10', 'FICO: payment history, amounts owed, length of history, new credit, credit mix (myFICO).')}
+  <h3 class="srch">How each estimate is made</h3>
+  ${row('Credit score', 'estimate ±25', 'A points model using FICO\'s published weights and your answers. Not from a credit bureau; your real scores vary by bureau and model.')}
+  ${row('30-day cash forecast', 'tested', 'Paychecks and bills on their usual days, plus your everyday spending pace over the last 60 days. The app re-runs it from past dates in your own history and shows how far off it was.')}
+  ${row('13-week business forecast', 'tested', 'Recurring bills on their usual days, other costs at their 12-week weekly average, sales following half the recent trend. Range = normal weekly swings over 13 weeks. Tested on your history the same way.')}
+  ${row('Rules of thumb', 'guides', '50/30/20 budget (Elizabeth Warren, All Your Worth, 2005); 3–6 months emergency fund; under 30% card use. Common planning guides, not laws.')}
+  ${row('Business cost ranges', 'guides', 'Typical shares of sales by industry from common small-business guidance (e.g. restaurant prime cost, retail margins). Real numbers vary by location and model.')}
+  <p class="tiny mute" style="margin:12px 0 0">Education, not financial, tax or investment advice.</p>
+  <button class="btn p" data-x style="margin-top:12px">Done</button></div>`;
+  document.body.appendChild(d); const close = () => d.remove();
+  d.querySelectorAll('[data-x]').forEach(b => b.onclick = close); d.onclick = e => { if (e.target === d) close(); };
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+}
 function openSettings() {
   const sp = SP(), d = document.createElement('div'); d.className = 'modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
   d.innerHTML = `<div class="card fade-in"><div class="hd"><h2 style="font-size:18px">Settings</h2><button class="btn ghost" data-x aria-label="Close" style="padding:0 10px">${I('x')}</button></div>
@@ -96,6 +132,7 @@ function openSettings() {
   <div class="field">Appearance${seg('data-theme-set', S.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
   <div class="field">Install as an app<span class="tiny sub" style="font-weight:500">${window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'You are using the installed app. ✓' : `<b>iPhone/iPad:</b> open this page in Safari, tap Share, then <b>Add to Home Screen</b>. <b>Android/Chrome:</b> ${UI.installEvt ? '' : 'tap ⋮ then <b>Install app</b>, or '}use the button below. <b>Computer:</b> click the install icon in the address bar. It opens full-screen, works offline, and keeps your data on this device.`}</span>${UI.installEvt ? '<button class="btn p" data-s="install" style="margin-top:6px">Install Ledgerline</button>' : ''}</div>
   <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn" data-s="sample">Load sample data</button><button class="btn" data-s="clear" style="color:var(--neg)">Delete ${isBiz() ? 'business' : 'personal'} data</button></div>
+  <button class="btn" data-s="sources">Sources &amp; assumptions</button>
   <p class="tiny mute" style="margin:0">Everything is stored in this browser only. Clearing your browser data removes it.</p>
   <button class="btn p" data-x>Done</button></div></div>`;
   document.body.appendChild(d);
@@ -108,6 +145,7 @@ function openSettings() {
   { const ib = d.querySelector('[data-s="install"]'); if (ib) ib.onclick = async () => { const ev = UI.installEvt; if (!ev) return; ev.prompt(); const r = await ev.userChoice; UI.installEvt = null; d.remove(); toast(r && r.outcome === 'accepted' ? 'Installed. Open it from your home screen.' : 'Install cancelled'); }; }
   d.querySelector('[data-s="key"]').onclick = () => { const v = d.querySelector('#s_key').value.trim(); if (!v) return; if (!/^sk-ant-/.test(v) && !confirm("That doesn't look like an Anthropic key (they start with sk-ant-). Save it anyway?")) return; setAiKey(v); d.remove(); openSettings(); toast('Claude connected. Open the assistant and ask anything.'); };
   const nk = d.querySelector('[data-s="nokey"]'); if (nk) nk.onclick = () => { setAiKey(''); d.remove(); openSettings(); toast('Claude key removed from this browser.'); };
+  d.querySelector('[data-s="sources"]').onclick = () => { d.remove(); openSources(); };
   d.querySelector('[data-s="sample"]').onclick = () => { d.remove(); loadSamples(isBiz() ? 'b' : 'p'); };
   d.querySelector('[data-s="clear"]').onclick = () => { if (confirm(`Delete all ${isBiz() ? 'business' : 'personal'} data from this device?`)) { if (isBiz()) S.b = blankB(); else S.p = blankP(); CHAT[isBiz() ? 'b' : 'p'].length = 0; save(); close(); } };
 }
@@ -193,7 +231,7 @@ function wire() {
     if (a === 'sample') loadSamples(); if (a === 'sample1') loadSamples(isBiz() ? 'b' : 'p');
     if (a === 'ckall') { const D = [...app.querySelectorAll('details.ck')], o = D.some(d => !d.open); D.forEach(d => d.open = o); b.textContent = o ? 'Close all' : 'Open all'; }
     if (a === 'txmore') { UI.txLim = (UI.txLim || 50) + 100; render(); }
-    if (a === 'ask') openDrawer(); if (a === 'settings') openSettings(); if (a === 'print') window.print();
+    if (a === 'ask') openDrawer(); if (a === 'settings') openSettings(); if (a === 'sources') openSources(); if (a === 'print') window.print();
     if (a === 'addacct') openAcctForm(null, b.dataset.g);
     if (a === 'reset') { sp.scen = { rev: 0, exp: 0 }; save(); render(); }
     if (a === 'txcat') { sp.view = 'txns'; UI.q = b.dataset.c; UI.drill = null; save(); render(); window.scrollTo(0, 0); }

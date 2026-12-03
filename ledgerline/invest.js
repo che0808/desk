@@ -144,10 +144,10 @@ function tradeCalc(tp, acctDefault) {
 function viewInvest(X) {
   const sp = S.p, iv = sp.inv, P = portfolio(sp), prof = profileOf(iv.quiz), tab = iv.tab;
   const stack = P.total && P.H.length ? BUCKETS.filter(b => P.by[b[0]]).map(b => `<i style="width:${(100 * P.share(b[0])).toFixed(2)}%;background:${b[2]}" title="${b[1]} ${pct(P.share(b[0]))}"></i>`).join('') : '';
-  const yrs = 30, B30 = backtest(MIXES[styleOf(iv)], P.total, X.A.invContrib, yrs), f30 = B30 ? B30.med.v : fv(P.total, X.A.invContrib, 7, yrs);
+  const yrs = 30, J30 = projReal(P.total, X.A.invContrib, yrs, MIXES[styleOf(iv)]), f30 = J30.mid;
   const hero = `<div class="card ihero"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">Your investments${isSample(sp) ? ' · sample prices' : ''}</div><div class="big num">${fmt(P.total, { dp: P.total > 0 && P.total < 10 ? 2 : 0 })}</div>
       ${P.gain != null ? `<span class="pill ${P.gain >= 0 ? 'g' : 'r'}" style="${P.gain >= 0 ? 'background:rgba(47,214,156,.2);color:#7cf0c6' : 'background:rgba(255,107,136,.2);color:#ffb0c0'}">${P.gain >= 0 ? '▲' : '▼'} ${fmt(Math.abs(P.gain), { dp: Math.abs(P.gain) < 10 ? 2 : 0 })} (${pct(Math.abs(P.gain) / (P.basis || 1), 1)}) all time</span>` : ''}</div>
-      <div class="row" style="gap:26px"><div class="stat"><b>${fmt(X.A.invContrib)}/mo</b><span>you add</span></div><div class="stat"><b>${fmt(f30, { short: 1 })}</b><span>in 30 yrs (historical median)</span></div><div class="stat"><b>${styleOf(iv)}</b><span>your mix</span></div></div></div>
+      <div class="row" style="gap:26px"><div class="stat"><b>${fmt(X.A.invContrib)}/mo</b><span>you add</span></div><div class="stat"><b>${fmt(f30, { short: 1 })}</b><span title="Middle of ${J30.n} historical 30-year periods, after inflation. 1 in 10 ended below ${fmt(J30.lo, { short: 1 })}, 1 in 10 above ${fmt(J30.hi, { short: 1 })}.">in 30 yrs · today's $</span></div><div class="stat"><b>${styleOf(iv)}</b><span>your mix</span></div></div></div>
     ${stack ? `<div class="stack" style="margin-top:22px">${stack}</div><div class="legend" style="color:rgba(255,255,255,.7)">${BUCKETS.filter(b => P.by[b[0]]).map(b => `<span><i style="background:${b[2]}"></i>${b[1]} ${pct(P.share(b[0]))}</span>`).join('')}</div>` : ''}
     <div class="chips" style="justify-content:flex-start">${['Should I invest or pay off debt?', 'What does bullish mean?', 'How should I invest for a few months?'].map(chipQ).join('')}</div></div>`;
   let body = '';
@@ -264,7 +264,7 @@ function viewInvest(X) {
     const list = LESSONS.filter(l => (cat === 'All' || l.cat === cat) && (!q || (l.t + ' ' + l.s + ' ' + l.b).toLowerCase().includes(q)));
     body = `<div class="row mt" style="margin-bottom:14px"><input type="search" id="lq" value="${esc(iv.lq || '')}" placeholder="Search lessons: RSI, Roth, bear market…" style="flex:1;min-width:220px;max-width:380px" aria-label="Search lessons">${seg('data-lcat', cat, cats.map(c => [c, c]))}</div>
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
-      <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
+      <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
   }
   return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['next', 'Next dollar'], ['trades', 'Your trades'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
@@ -335,6 +335,18 @@ function mixStats(w, from = HY0) {
   const worst = rs.reduce((a, b) => b[1] < a[1] ? b : a), best = rs.reduce((a, b) => b[1] > a[1] ? b : a), n = rs.length;
   return { n, avg: sum(rs.map(r => r[1])) / n, cagr: Math.pow(g, 1 / n) - 1, real: Math.pow(gr, 1 / n) - 1, worst, best, neg: rs.filter(r => r[1] < 0).length / n, dd, ddPeakY, ddLowY, recY };
 }
+/* One basis for every projection in the app: the median yearly return AFTER INFLATION that this mix earned over every
+   30-year stretch since 1928 (Shiller data). Growth mix ≈ 6.5%, all stocks ≈ 7.3%, conservative ≈ 4.1%. Results are in today's dollars. */
+function realRate(w, yrs = 30) { w = w || MIXES.Growth; const k = [w.s, w.b, w.c, yrs].join(); if (realRate.c[k] != null) return realRate.c[k];
+  const rs = []; for (let s = HY0; s + yrs - 1 <= HY1; s++) { let g = 1; for (let j = 0; j < yrs; j++) { const i = hi(s + j); g *= (1 + yrRet(i, w)) / (1 + HIST.cpi[i] / 100); } rs.push(Math.pow(g, 1 / yrs) - 1); }
+  rs.sort((a, b) => a - b); return realRate.c[k] = 100 * rs[Math.floor(rs.length / 2)]; }
+realRate.c = {};
+const userMix = () => MIXES[styleOf(S.p.inv)] || MIXES.Growth;
+/* today's-dollar projection with a range: 10th, 50th and 90th percentile of every historical start */
+function projReal(bal, mo, yrs, w) { const B = backtest(w || userMix(), bal, mo, yrs); if (!B) { const v = fv(bal, mo, realRate(w), yrs); return { lo: v, mid: v, hi: v, n: 0 }; }
+  const r = B.out.map(o => o.real).sort((a, b) => a - b), q = p => r[Math.min(r.length - 1, Math.floor(p * r.length))]; return { lo: q(0.1), mid: q(0.5), hi: q(0.9), n: B.n }; }
+/* the steady yearly rate that lands exactly on the historical middle outcome, so rate-based tools (fees) agree with it */
+function impliedRate(bal, mo, yrs, w) { const tgt = projReal(bal, mo, yrs, w).mid; let lo = -5, hi2 = 20; for (let k = 0; k < 50; k++) { const m = (lo + hi2) / 2; if (fv(bal, mo, m, yrs) < tgt) lo = m; else hi2 = m; } return (lo + hi2) / 2; }
 function backtest(w, bal, mo, yrs, from = HY0) {
   const out = [];
   for (let s = from; s + yrs - 1 <= HY1; s++) { let v = +bal || 0, defl = 1;
@@ -547,12 +559,12 @@ function nextDollar(X) {
     ['Taxable brokerage and other goals', null, 'Broad index funds; a home down payment; anything else.']];
   let t = 0, cur = -1; const rows = L.map(([n, gap, d], i) => { const done = gap === 0, m = gap && kept ? gap / kept : null; if (!done && cur < 0) cur = i; const start = t; if (m) t += m;
     return `<div class="ladder ${done ? 'done' : i === cur ? 'now' : ''}"><span class="lk">${done ? I('check') : i + 1}</span><div><b>${n}</b><span class="tiny sub">${d}</span></div><div class="n">${done ? '<b class="up">Done</b>' : gap ? `<b class="num">${fmt(gap)}</b><span class="tiny sub">${m ? (start < 0.5 ? '' : `from ~${futMonth(Math.round(start))} · `) + `${m < 1 ? 'under a month' : Math.ceil(m) + ' mo'}` : 'to go'}</span>` : `<span class="tiny sub">${i === 1 ? 'check with HR' : 'ongoing'}</span>`}</div></div>`; });
-  const fee = sp.inv.fee == null ? 0.5 : +sp.inv.fee, bal = Math.max(0, X.A.invest), mo = Math.max(+X.A.invContrib || 0, 100), yrs = 30, grow = r => fv(bal, mo, 7 - r, yrs), base = grow(0.03);
+  const fee = sp.inv.fee == null ? 0.5 : +sp.inv.fee, bal = Math.max(0, X.A.invest), mo = Math.max(+X.A.invContrib || 0, 100), yrs = 30, rr = (bal || mo) ? impliedRate(bal, mo, yrs) : realRate(userMix()), grow = r => fv(bal, mo, rr - r, yrs), base = grow(0.03);
   return `<div class="card mt plan"><div class="hd"><h2>${I('target')} Where your next dollar should go</h2><span class="pill ai">${kept ? `${fmt(kept)}/mo to put to work` : 'add income & spending to time it'}</span></div>
     <p class="small sub" style="margin:0 0 12px">Each step only after the one before it. ${cur >= 0 ? `You're on step <b>${cur + 1}</b>: put your next dollar there.` : ''} Times assume all of what you keep each month goes to the current step.</p>${rows.join('')}</div>
-    <div class="card mt"><div class="hd"><h2>What fees really cost</h2><span class="sub small">${fmt(bal)} now + ${fmt(mo)}/mo for ${yrs} years at 7%</span></div>
+    <div class="card mt"><div class="hd"><h2>What fees really cost</h2><span class="sub small">${fmt(bal)} now + ${fmt(mo)}/mo for ${yrs} years · typical historical result, today's $</span></div>
       <div class="slider"><span class="small">Your yearly fee</span><input type="range" min="0" max="2" step="0.05" value="${fee}" data-ifee="1" aria-label="Yearly fee percent"><b class="num small">${fee.toFixed(2)}%</b></div>
       <div class="grid g3" style="gap:10px;margin-top:10px">${[['With a 0.03% index fund', fmt(base, { short: 1 }), ''], [`With your ${fee.toFixed(2)}%`, fmt(grow(fee), { short: 1 }), ''], ['Fees take', fmt(base - grow(fee), { short: 1 }), 'dn']].map(([l, v, c]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num ${c}">${v}</b></div>`).join('')}</div>
       <p class="small" style="margin:10px 0 0">A fee sounds tiny but comes off every year, compounding. Typical costs: broad index ETFs 0.03–0.10%, target-date funds 0.08–0.75%, actively managed funds 0.5–1%, financial advisors often ~1% on top. Look up any fund's "expense ratio" on the provider's site.</p></div>
-    <p class="disc">Education only, not investment advice. Order follows common planning guidance; your situation (taxes, job benefits, goals) may change it.</p>`;
+    <p class="disc">Education only, not investment advice. Order follows common planning guidance; your situation (taxes, job benefits, goals) may change it. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }

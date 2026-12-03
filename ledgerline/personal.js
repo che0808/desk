@@ -230,10 +230,10 @@ const INV_NOTES = {
   'HSA': 'A health savings account is triple tax-advantaged: money goes in before tax, grows tax-free, and comes out tax-free for medical costs. If you can pay medical bills from cash, it doubles as a retirement account.'
 };
 function explainInvest(v, X) {
-  const bal = +v.bal || 0, c = +v.contrib || 0, f10 = fv(bal, c, 7, 10), f30 = fv(bal, c, 7, 30), hd = X.highDebt.filter(d => d.g === 'card')[0];
+  const bal = +v.bal || 0, c = +v.contrib || 0, J10 = projReal(bal, c, 10), J30 = projReal(bal, c, 30), f10 = J10.mid, f30 = J30.mid, hd = X.highDebt.filter(d => d.g === 'card')[0];
   return { status: 'g', html: xp('', [
     ['What this is', INV_NOTES[v.type] || 'An investment account.'],
-    ['Where it could go', `${c ? `Adding ${fmt(c)} a month` : 'Even with nothing more added'}, at an assumed 7% average yearly return, this could grow to about <b>${fmt(f10)}</b> in 10 years and <b>${fmt(f30)}</b> in 30. You'd have put in ${fmt(bal + c * 360)} in total; the rest is compound growth, which is interest earning interest.`],
+    ['Where it could go', `${c ? `Adding ${fmt(c)} a month` : 'Even with nothing more added'}, a typical historical result for your mix (the middle of every start year since 1928, after inflation) grows this to about <b>${fmt(f10)}</b> in 10 years and <b>${fmt(f30)}</b> in 30, in today's dollars. 1 in 10 thirty-year periods ended below ${fmt(J30.lo)}, and 1 in 10 above ${fmt(J30.hi)}. You'd have put in ${fmt(bal + c * 360)} in total; the rest is compound growth, which is interest earning interest.`],
     ['rec', hd ? `You're paying <b>${hd.apr}%</b> on ${esc(hd.name)}. Paying that off is a guaranteed ${hd.apr}% return, which is hard to beat by investing. Keep collecting any 401(k) match, and point extra money at the card first.` : `Keep it steady. Low-cost index funds that own the whole market are the usual starting point, and staying invested matters more than timing the market.`],
     ['', '<span class="sub small">Estimates assume a constant return. Real markets go up and down. This is education, not investment advice.</span>']]) };
 }
@@ -294,7 +294,7 @@ function acctCard(a, X, open) {
   let sub = a.type, facts = '';
   if (a.g === 'card') { const u = +a.limit ? bal / +a.limit : 0; facts = `<div><div class="ubar"><i style="width:${Math.min(100, 100 * u).toFixed(1)}%;background:${u > 0.5 ? 'var(--neg)' : u > 0.3 ? 'var(--warn)' : 'var(--acc)'}"></i></div><div class="row tiny sub" style="justify-content:space-between;margin-top:5px"><span>${pct(u)} used</span><span>${fmt(+a.limit)} limit</span></div></div><div class="facts"><span>APR <b>${+a.apr || 0}%</b></span><span>Minimum <b>${fmt(+a.min || 0)}</b></span><span>Due <b>${a.due ? ord(+a.due) : '—'}</b></span><span>Interest <b>${fmt(bal * (+a.apr || 0) / 1200)}/mo</b></span>${(() => { const R = creditScore(X.sp), s0 = R && bal > 0 && +a.limit ? scoreWith(X.sp, a.id, { bal: Math.round(0.02 * +a.limit) }) : null; return s0 != null && s0 > R.score ? `<span>Paid down <b class="up">+${s0 - R.score} pts</b></span>` : ''; })()}</div>`; }
   if (a.g === 'loan') { const mo = minOnly(bal, +a.apr || 0, +a.min || 0); facts = `<div class="facts"><span>APR <b>${+a.apr || 0}%</b></span><span>Payment <b>${fmt(+a.min || 0)}</b></span><span>Due <b>${a.due ? ord(+a.due) : '—'}</b></span><span>Paid off <b>${mo.never ? 'never at this rate' : futMonth(mo.months)}</b></span></div>`; }
-  if (a.g === 'invest') facts = `<div class="facts"><span>Adding <b>${fmt(+a.contrib || 0)}/mo</b></span><span>In 30 yrs <b>${fmt(fv(bal, +a.contrib || 0, 7, 30), { short: 1 })}</b></span></div>`;
+  if (a.g === 'invest') facts = `<div class="facts"><span>Adding <b>${fmt(+a.contrib || 0)}/mo</b></span><span>In 30 yrs <b>${fmt(projReal(bal, +a.contrib || 0, 30).mid, { short: 1 })}</b> <span class="tiny mute">today's $</span></span></div>`;
   return `<div class="card acct"><div class="top"><div class="ic" style="background:${col}">${I(icon)}</div><div class="nm" style="min-width:0"><b>${esc(a.name)}</b><span>${esc(sub)}</span></div><div class="bal"><b class="num ${a.g === 'card' || a.g === 'loan' ? '' : ''}">${fmt2(bal)}</b><span>${a.g === 'card' || a.g === 'loan' ? 'owed' : 'balance'}</span></div><button class="btn ghost" data-edit="${a.id}" aria-label="Edit ${esc(a.name)}" style="padding:0 8px;min-height:34px">${I('edit')}</button></div>
     ${facts}<details class="explain" ${open ? 'open' : ''}><summary>${I('ai')}${a.g === 'invest' ? 'What could this become?' : "What's going on?"}<span class="pill ${e.status}" style="margin-left:6px">${e.status === 'g' ? 'Looks good' : e.status === 'w' ? 'Worth a look' : 'Needs attention'}</span></summary>${e.html}</details></div>`;
 }
@@ -305,7 +305,7 @@ function viewAccountsP(X) {
   return `<div class="ph"><div><div class="eyebrow">Everything in one place</div><h1>Your <em>accounts</em></h1></div><button class="btn p" data-act="addacct">${I('plus')}Add account</button></div>
   <div class="grid g3">${kpi('You own', 'Cash plus investments.', fmt(A.assets), `${fmt(A.cash, { short: 1 })} cash · ${fmt(A.invest, { short: 1 })} invested`, 'sub')}${kpi('You owe', 'Credit cards plus loans.', fmt(A.debt), `${fmt(A.cardBal, { short: 1 })} cards · ${fmt(A.loanBal, { short: 1 })} loans`, 'sub')}${kpi('Net worth', 'What you own minus what you owe.', fmt(A.net), A.net >= 0 ? 'in the green' : 'normal with student loans; watch the trend', A.net >= 0 ? 'up' : 'sub')}</div>
   ${['card', 'loan', 'cash', 'invest'].map(sec).join('')}
-  <p class="disc">You enter balances yourself for now, and they stay on this device. Automatic bank connections are planned.</p>`;
+  <p class="disc">You enter balances yourself for now, and they stay on this device. Automatic bank connections are planned. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }
 function viewSpendP(X) {
   const { sp, P } = X; if (!P) return `<div class="ph"><div><div class="eyebrow">Spending</div><h1>Where your money <em>goes</em></h1></div></div>${noTxns('bank or card activity')}`;

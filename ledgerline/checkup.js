@@ -128,7 +128,7 @@ function checkup(X) {
   /* 9. retirement */
   const r = sp.ret, need = Math.max(0, (r.spend - r.ss) * 12) / (r.rate / 100), B = backtest(MIXES[st], A.invest, +r.mo, Math.min(Math.max(1, r.retAge - r.age), HY1 - HY0)), hit = B ? B.out.filter(o => o.real >= need).length / B.n : null;
   if (hit != null) { sec('ret', 'Retirement', 'target', hit >= 0.75 ? 'g' : hit >= 0.4 ? 'w' : 'r', `At ${fmt(+r.mo)}/mo you'd reach your ${fmt(need, { short: 1 })} goal in ${pct(hit)} of historical periods.`,
-    [['Goal (today\'s $)', fmt(need, { short: 1 })], ['Have now', fmt(A.invest)], ['Saving', fmt(+r.mo) + '/mo'], ['Typical outcome', B ? fmt(B.med.real, { short: 1 }) : '—', '', 'in today\'s dollars']],
+    [['Goal (today\'s $)', fmt(need, { short: 1 })], ['Have now', fmt(A.invest)], ['Saving', fmt(+r.mo) + '/mo'], ['Typical outcome', B ? fmt(B.medReal, { short: 1 }) : '—', '', 'in today\'s dollars']],
     [hit < 0.75 ? 'The Plan → Retirement tab finds the exact monthly amount that worked in 3 of 4 historical periods. Starting at 24 instead of 34 roughly halves what you need to save each month.' : 'On track historically. Increase contributions with each raise to stay there.'], 'plan');
     if (hit < 0.5) act(null, 'Raise retirement saving', 'See Plan → Retirement for the monthly amount that historically worked.', 'plan'); }
   /* 10. net worth: what you add each month = what you keep + loan principal paid down + expected investment growth */
@@ -159,5 +159,5 @@ function viewCheckup(X) {
     ${s.finds.length ? `<ul class="ckfind">${s.finds.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
     ${s.go ? `<button class="go" data-go="${s.go === 'trades' ? 'invest" data-itab="trades' : s.go}" style="margin-top:8px">Open ${({ trades: 'Your trades', spend: 'Spending', accounts: 'Accounts', credit: 'Credit', invest: 'Invest', plan: 'Plan' })[s.go] || s.go} →</button>` : ''}</details>`).join('')}</div>
   <div class="row mt" style="gap:8px"><button class="btn" data-go="txns">${I('list')}All activity</button><button class="btn" data-go="accounts">${I('wallet')}Accounts</button></div>
-  <p class="disc">This checkup uses the balances and transactions you've entered. Guides (30% housing, 50/30/20, 3-month emergency fund) are common planning rules of thumb, not laws. Rates for savings, refinancing and balance transfers vary; check current offers.</p>`;
+  <p class="disc">This checkup uses the balances and transactions you've entered. Guides (30% housing, 50/30/20, 3-month emergency fund) are common planning rules of thumb, not laws. Rates for savings, refinancing and balance transfers vary; check current offers. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }

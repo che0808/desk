@@ -8,6 +8,14 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 
 > You're using 62% of your limit, which can pull your credit score down. That balance costs about $38.53 a month in interest. Paying only the minimum takes 4 years 7 months and $1,266 in interest. Pay $207 this month: it's your highest rate.
 
+## v11: one basis for every projection, self-testing forecasts, sources
+
+- **One basis for every projection.** Each future value is the middle historical outcome for your mix (every 30-year stretch since 1928, after inflation), shown in today's dollars with a 1-in-10 low and high. This applies to the Invest banner, the fees card, account details, the assistant and Checkup. They used to mix a flat 7%, nominal medians and real medians.
+- **Forecasts test themselves on your data.** The 30-day personal forecast and the 13-week business forecast re-run from past dates in your own history and show how far off they were. On the sample data: personal typically off by $261 over 30 days; business by a median 4.5% of sales, inside its range 3 of 3 times.
+- **Sources & assumptions screen** (Settings, or the link under each page) lists every outside fact with its value, date and source, and how each estimate is made.
+- **Fix:** the Checkup retirement "typical outcome" used the wrong median.
+- **Independent check:** 28 figures now recomputed separately, including a month-by-month investment simulation (within 0.3% of the app).
+
 ## v10: accuracy pass and polish
 
 **Every number re-checked.** A separate script recomputes 25 figures straight from the raw transactions and compares them with what each page shows. All 25 match: income, spending, net worth, card use, budgets, calendar, merchant totals, safe-to-spend, sales, margin, break-even, books balancing, loan payments and pricing.

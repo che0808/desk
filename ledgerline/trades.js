@@ -174,7 +174,7 @@ function viewTrades(X) {
     <div class="tscroll mt"><table class="trt"><thead><tr><th>When</th><th>What</th><th class="num hm">Size</th><th class="num hm">Put in</th><th class="num">Result</th></tr></thead><tbody>
     ${rows.map(t => `<tr><td class="tiny">${tLabel(t.t, B.exact)}</td><td><i class="kd" style="background:${KIND_COL[t.kind]}"></i>${esc(tName(t))}</td><td class="num tiny hm">${t.kind === 'event' ? `${(+t.qty).toLocaleString()} @ ${Math.round(100 * costOf(t) / t.qty)}¢ → ${t.price >= 1 ? '$1' : '$0'}` : `${+(+t.qty).toPrecision(4)} @ ${fmt(t.price, { dp: 2 })}`}</td><td class="num hm">${fmt(costOf(t), { dp: costOf(t) < 10 ? 2 : 0 })}</td><td class="num">${pn(t.pnl)}</td></tr>`).join('')}</tbody></table></div>
     ${B.notes && B.notes.length ? `<ul class="ckfind">${B.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
-  return head + coach + evc + types + mix + list + `<p class="disc">Realized gains only (closed positions). Figures are informational, not a tax document. Education, not investment advice.</p>`;
+  return head + coach + evc + types + mix + list + `<p class="disc">Realized gains only (closed positions). Figures are informational, not a tax document. Education, not investment advice. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }
 function wireTrades() {
   const A = (sel, fn) => app.querySelectorAll(sel).forEach(fn), ensure = () => (S.p.brk = S.p.brk || { trades: [], lim: {} });

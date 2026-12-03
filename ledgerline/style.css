@@ -494,3 +494,7 @@ ol.cklist[start="6"]{counter-reset:ck 5;margin-top:8px}
 @media(max-width:520px){.cmprow .hm{display:none}}
 table.trt td.wr{white-space:normal;min-width:140px}
 @media(max-width:520px){.grid.kp3{grid-template-columns:1fr 1fr!important;gap:8px}.grid.kp3>:last-child:nth-child(odd){grid-column:1/-1}.kp3 .mini{padding:9px 10px}}
+
+.srow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line2)}.srow>span{white-space:nowrap;font-weight:700;font-size:13.5px}.srow b{font-size:13.5px}.srch{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ai);margin:16px 0 4px}
+@media(max-width:560px){.srow{flex-direction:column;gap:2px}}
+.srcl{all:unset;cursor:pointer;color:var(--ai);font-weight:650;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;display:inline-block;padding:10px 0;margin:-10px 0}

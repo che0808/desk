@@ -76,7 +76,7 @@ function viewCredit(X) {
         <div class="it"><span class="pill g">2</span><div class="small"><b>AnnualCreditReport.com.</b> Free reports from Equifax, Experian and TransUnion. Check them for mistakes and dispute any you find.</div></div>
         <div class="it"><span class="pill g">3</span><div class="small"><b>Freeze your credit</b> at all three bureaus. Free, and it blocks anyone opening accounts in your name.</div></div></div>
         <p class="tiny mute" style="margin:10px 0 0">Your scores differ by bureau and model (FICO 8, FICO 10, VantageScore 3.0/4.0), often by 20+ points. Mortgage lenders still use older FICO versions.</p></div></div></div>`}
-  <p class="disc">An estimate for education, not your actual credit score. It isn't from a credit bureau and isn't used by lenders. FICO is a registered trademark of Fair Isaac Corporation; Ledgerline isn't affiliated with it.</p>`;
+  <p class="disc">An estimate for education, not your actual credit score. It isn't from a credit bureau and isn't used by lenders. FICO is a registered trademark of Fair Isaac Corporation; Ledgerline isn't affiliated with it. <button class="srcl" data-act="sources">Sources &amp; assumptions</button></p>`;
 }
 function wireCredit() {
   app.querySelectorAll('[data-cr]').forEach(s => s.onchange = () => { const k = s.dataset.cr; S.p.credit[k] = k === 'late' ? s.value : +s.value; save(); render(); });

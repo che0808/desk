@@ -4,6 +4,16 @@ Backtests run in December 2026. These are research notes, not financial advice. 
 
 ## How to run
 
+Weekly signals, from this folder:
+
+```
+python3 scripts/update_prices.py   # latest closes from Yahoo Finance
+python3 scripts/lt_suite.py && python3 scripts/lib_build.py
+python3 scripts/ultimate.py && python3 scripts/ult2.py
+python3 scripts/signals.py         # target allocation, leverage, oil filter
+```
+
+
 Run scripts from this folder: `python3 scripts/<name>.py`.
 
 - **Saved results:** `data/` holds the derived results the later scripts read, such as strategy returns and cleaned ETF closes.

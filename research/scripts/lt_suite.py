@@ -1,4 +1,4 @@
-exec(open("./lt_engine.py").read())
+exec(open("scripts/lt_engine.py").read())
 S = {}
 def W1(sym, sig=None):
     w = pd.DataFrame(0.0, index=C.index, columns=[sym, "CASH"])

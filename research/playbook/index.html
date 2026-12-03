@@ -1,0 +1,166 @@
+<title>Trading Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an evidence report a reader acts on
+   IDEA a Swiss railway timetable: hard rules, big hanging numbers, red only for signal
+   PICTURE 27-year growth of $10k, log scale, four strategies, red line = recommended blend
+   COLOUR white, black, signal red, one grey; night #0e0e0e
+   TYPE Archivo wide 800 display + Archivo text
+   LAYOUT laptop: finding title across, figures row, chart full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#0b0b0b,#f2f2f2);--hair:light-dark(#dcdcdc,#2c2c2c);--red:#e4002b;--pos:light-dark(#0b0b0b,#f2f2f2);--neg:#e4002b;--tint:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
+h2{font-size:clamp(22px,2.6vw,30px);border-top:4px solid var(--rule);padding-top:12px;margin-bottom:18px}
+.lede{font-size:18px;max-width:64ch;margin:14px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:28px;border-top:4px solid var(--rule)}
+.figs>div{padding:12px 16px 12px 0;border-bottom:1px solid var(--hair)}
+.big{font-size:clamp(34px,4vw,48px);white-space:nowrap}.big.r{color:var(--red)}
+.lab{font-size:14px;color:var(--mute);margin-top:4px}
+.fig{position:relative;height:clamp(300px,42vw,460px);margin-top:22px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin-top:10px}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+svg text{font:13px Archivo,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--rule);padding:8px 10px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--hair);padding:10px 10px 10px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tier{font-weight:800;font-stretch:112%;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 48px}
+ol.rules{padding-left:0;list-style:none;counter-reset:r;margin:0}
+ol.rules li{counter-increment:r;display:grid;grid-template-columns:2.2em 1fr;padding:10px 0;border-bottom:1px solid var(--hair)}
+ol.rules li::before{content:counter(r);font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;color:var(--red)}
+ul.x{padding-left:0;list-style:none;margin:0}ul.x li{padding:9px 0;border-bottom:1px solid var(--hair)}ul.x b{font-weight:600}
+.yt td,.yt th{padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}.yt td:first-child,.yt th:first-child{text-align:left}
+.neg{color:var(--neg);font-weight:600}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+a{color:inherit}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.stack td.wide{display:block}.stack td.wide::before{display:block}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Only trend-filtered leverage cleared 17% a year since 1999, and every version fell 36–61% on the way</h1>
+<p class="lede">Every strategy here was tested on 27 years of real ETF prices (Sep 1999 to Nov 2026), through the dot-com crash, 2008, 2020 and 2022. Tests include costs, dividends, T-bill rates and borrowing costs. Short-term and day-trading ideas were tested separately and failed. The playbook below is what survived.</p>
+<div class="figs">
+ <div><div class="big r">17.4%</div><div class="lab">a year, recommended blend (D)</div></div>
+ <div><div class="big">8.5%</div><div class="lab">a year, S&amp;P 500 (SPY) held</div></div>
+ <div><div class="big">44%</div><div class="lab">worst fall of the blend, peak to trough</div></div>
+ <div><div class="big">$781k</div><div class="lab">$10k in the blend after 27 years (SPY: $91k)</div></div>
+</div>
+<div class="fig" id="eqfig"><svg id="eq"></svg></div>
+<div class="key"><span><i style="background:var(--red)"></i>D: recommended blend</span><span><i style="background:var(--ink)"></i>A: 3x S&amp;P with 10-month trend</span><span><i style="background:var(--mute)"></i>B: sector momentum, 2x</span><span><i style="background:var(--hair);height:5px"></i>S&amp;P 500 held</span></div>
+<p class="note">Growth of $10,000, log scale. Simulated leveraged funds matched real TQQQ/UPRO within 0.5–1.6%/yr. Backtests, not guarantees: the 10-month and sector rules are well-known published methods, and the exact settings sit near the better end of what was tested.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The playbook, in four layers</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>What to hold</th><th class="n">CAGR</th><th class="n">Worst fall</th><th>Why it's believable</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer" class="tier">1. Core</td><td data-l="Hold" class="wide">S&amp;P 500 index fund. Never sell in a panic.</td><td data-l="CAGR" class="n">8.5–10%</td><td data-l="Worst" class="n">55%</td><td data-l="Why" class="wide">Beats about 90% of professional fund managers over 15 years (S&amp;P SPIVA). The baseline everything else must beat.</td></tr>
+<tr><td data-l="Layer" class="tier">2. Engine A</td><td data-l="Hold" class="wide">3x S&amp;P (UPRO) while SPY closes the month above its 10-month average; otherwise T-bills (SGOV/BIL). Check once a month only.</td><td data-l="CAGR" class="n">17.8%</td><td data-l="Worst" class="n">61%</td><td data-l="Why" class="wide">Faber 2007, Gayed &amp; Bilello 2016. Sat out most of 2000–02 and 2008. Robust: 150–250-day averages all gave 15–18%. Checking daily instead of monthly cut it to 12%.</td></tr>
+<tr><td data-l="Layer" class="tier">3. Engine B</td><td data-l="Hold" class="wide">Top 3 of the 9 sector ETFs by 12-month return, rebalanced monthly, only while SPY is above its 200-day average; 2x via margin.</td><td data-l="CAGR" class="n">14.8%</td><td data-l="Worst" class="n">36%</td><td data-l="Why" class="wide">Positive in every period (10%, 18%, 19% a year). Worst year −11%. Across 48 setting variants the median was 12.5%. The market filter halved drawdowns in all of them.</td></tr>
+<tr><td data-l="Layer" class="tier">4. Satellite</td><td data-l="Hold" class="wide">10% bitcoin fund only while it is above its 20/50/100-day averages (scaled by how many).</td><td data-l="CAGR" class="n">44%*</td><td data-l="Worst" class="n">46%</td><td data-l="Why" class="wide">Barely moves with stocks (correlation 0.19). Beat holding bitcoin from 2022 on at every setting. *2017–26 only, a strong era for crypto.</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:14px"><b>Blend D</b> = 45% Engine A + 45% Engine B + 10% Satellite: 17.4% a year, 44% worst fall, worst year −34% (2022). <b>Gentler option E</b> = 50% S&amp;P held + 50% Engine A: 14.1% a year, 43% worst fall. If a 40–60% drop would make you sell, use E or just layer 1. Selling in a crash is the single biggest way these plans fail.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The machine: run every edge at once, cycle toward what's working</h2>
+<p class="lede" style="margin-top:0">26 strategies run side by side: trend, momentum, leverage, bonds, gold, international, calendar, dip-buying, crypto. Each month the money is re-split using only what was known then. Tested from Jan 2000.</p>
+<div class="scroll" style="margin-top:16px"><table class="stack">
+<thead><tr><th>How the money is split each month</th><th class="n">CAGR</th><th class="n">Worst fall</th><th class="n">2000–08</th><th class="n">2009–18</th><th class="n">2019–26</th></tr></thead>
+<tbody>
+<tr><td data-l="Method">S&amp;P 500 held</td><td data-l="CAGR" class="n">8.3%</td><td data-l="Worst" class="n">51%</td><td data-l="2000–08" class="n">−3.1%</td><td data-l="2009–18" class="n">12.7%</td><td data-l="2019–26" class="n">16.6%</td></tr>
+<tr><td data-l="Method">Equal split across all 26 (always run everything)</td><td data-l="CAGR" class="n">9.2%</td><td data-l="Worst" class="n">21%</td><td data-l="2000–08" class="n">4.1%</td><td data-l="2009–18" class="n">10.2%</td><td data-l="2019–26" class="n">14.1%</td></tr>
+<tr><td data-l="Method">Top 5 strategies by last-3-month return (cycle to winners)</td><td data-l="CAGR" class="n">13.3%</td><td data-l="Worst" class="n">34%</td><td data-l="2000–08" class="n">4.8%</td><td data-l="2009–18" class="n">15.8%</td><td data-l="2019–26" class="n">20.4%</td></tr>
+<tr><td data-l="Method"><b>Machine: 50% equal split at 2x + 50% top-5 winners</b></td><td data-l="CAGR" class="n"><b>13.9%</b></td><td data-l="Worst" class="n"><b>35%</b></td><td data-l="2000–08" class="n">4.0%</td><td data-l="2009–18" class="n">17.0%</td><td data-l="2019–26" class="n">21.9%</td></tr>
+<tr><td data-l="Method">Same machine, from Sep 2002 (after 3-year warm-up)</td><td data-l="CAGR" class="n">17.3%</td><td data-l="Worst" class="n">29%</td><td data-l="2000–08" class="n">—</td><td data-l="2009–18" class="n">17.2%</td><td data-l="2019–26" class="n">21.9%</td></tr>
+<tr><td data-l="Method">Pick strategies by market condition (trend × volatility)</td><td data-l="CAGR" class="n">6.7–8.5%</td><td data-l="Worst" class="n">32–35%</td><td data-l="2000–08" class="n" colspan="3">worse than holding everything</td></tr>
+</tbody></table></div>
+<div class="cols" style="margin-top:22px">
+<ul class="x">
+<li><b>Cycling to recent winners is real, not luck.</b> It beat the equal split in all 150 random 70% subsets of the library. Ranking by a random past month instead of the latest gave 8.5%, not 16.6%. Researchers call this "factor momentum": strategies that just worked tend to keep working for a few months.</li>
+<li><b>Running everything at once is the safety net.</b> Lowest worst fall (21%) and the best return for the risk. It's what you lever up.</li>
+</ul>
+<ul class="x">
+<li><b>Picking by market condition failed.</b> Past regimes didn't predict which strategy would win next.</li>
+<li><b>Re-optimizing settings every January</b> helped the 3x trend family (19–21% vs 15.6% for a typical fixed setting) and did nothing for sector momentum. New edges go in on probation, not straight in with money.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--tint)"><div class="wrap cols">
+<div>
+<h2>How to run it</h2>
+<ol class="rules">
+<li><span>One check, the last trading day of each month. Nothing in between.</span></li>
+<li><span>Engine A: SPY above its 10-month average → hold UPRO. Below → T-bills.</span></li>
+<li><span>Engine B: rank XLK XLF XLE XLV XLY XLP XLI XLU XLB by 12-month return; hold the top 3 equally if SPY is above its 200-day average, else T-bills.</span></li>
+<li><span>Satellite: 1/3 of the slot for each of the 20, 50 and 100-day averages bitcoin is above.</span></li>
+<li><span>Rebalance back to 45/45/10 once a year. Use a tax-sheltered account (IRA) if you can: monthly switching makes short-term gains.</span></li>
+<li><span>Start with paper trading or a small amount for 3 months, to learn how it feels to follow the rules.</span></li>
+</ol>
+</div>
+<div>
+<h2>Shorter plays: what the data says</h2>
+<ul class="x">
+<li><b>Selling SPY puts monthly</b> (5% below price), cash held in T-bills: 8.5% a year, 3.7% worst fall, wins 93% of months (2023–26, real option prices). Steady income, but it lagged the index and loses hard in crashes.</li>
+<li><b>Buying a 30% market crash</b> paid +23% a year later on average (6 times since 1999). Smaller dips (10–20%) gave no edge.</li>
+<li><b>Day trading</b> (opening range breakout, VWAP, gap fades, ICT/TJR sweep setups, pre-market breakouts, 1.4 million rule combinations): nothing survived honest testing. A Brazil study found 97% of people who day traded for 300+ days lost money.</li>
+<li><b>Calendar effects</b> (turn of month, “sell in May”, Santa rally, pre-holiday): real before 2013, gone since. Published edges get traded away.</li>
+<li><b>Earnings plays</b> (drift after reports, earnings-day gaps, run-up before reports): signs flip between periods. No edge.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Every year, so you know what you'd sit through</h2>
+<div class="scroll"><table class="yt" id="yt"><thead><tr><th>Year</th><th>S&amp;P 500</th><th>A: 3x trend</th><th>B: sectors 2x</th><th>D: blend</th></tr></thead><tbody></tbody></table></div>
+<p class="note" style="margin-top:12px">Red = losing year. The engines dodged 2000–02 and 2008 but took full hits in fast reversals (2011, 2015, 2018, 2022), when the trend signal flipped too late.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Also tested, did not make the cut</h2>
+<ul class="x">
+<li><b>Dual momentum (Antonacci)</b>: 14.8%/yr 1999–2008, then 6–10%. 9.3% overall.</li>
+<li><b>Faber 5-asset trend</b>: very safe (10% worst fall) but 5.3%/yr.</li>
+<li><b>HFEA (3x stocks + 3x bonds)</b>: 16.9%/yr but a 69% fall, and it failed in 2022 when stocks and bonds fell together.</li>
+<li><b>3x Nasdaq held</b>: wiped out (−100%) in 2000–02. Never hold 3x without a trend exit.</li>
+<li><b>Short-volatility funds, VIX timing, pairs trading, stock factors</b>: negative or noise out of sample.</li>
+</ul>
+</div>
+<div>
+<h2>Honest limits</h2>
+<ul class="x">
+<li>27 years is one history. Expect real results a few points below these backtests.</li>
+<li>Margin costs matter: Engine B at 2x drops from 14.8% to 10.9% a year if borrowing costs T-bill + 5%. Use a low-cost broker for margin, or hold leveraged sector ETFs.</li>
+<li>Dividends are estimated (about 1–3%/yr by fund), not exact.</li>
+<li>No trades are placed without your approval of each one.</li>
+</ul>
+<p class="note" style="margin-top:14px">Sources: <a href="https://www.spglobal.com/spdji/en/research-insights/spiva/">S&amp;P SPIVA</a> · <a href="https://www.cxoadvisory.com/volatility-effects/leveraging-the-u-s-stock-market-based-on-sma-rules/">Gayed &amp; Bilello, Leverage for the Long Run (CXO review)</a> · <a href="https://periodicos.fgv.br/rbfin/article/view/94291">Chague et al., day trading in Brazil</a>. Data: broker daily prices 1999–2026; tests run Dec 2026.</p>
+</div>
+</div></section>
+
+<script>{
+const EQ={"t": ["1999-09", "1999-10", "1999-11", "1999-12", "2000-01", "2000-02", "2000-03", "2000-04", "2000-05", "2000-06", "2000-07", "2000-08", "2000-09", "2000-10", "2000-11", "2000-12", "2001-01", "2001-02", "2001-03", "2001-04", "2001-05", "2001-06", "2001-07", "2001-08", "2001-09", "2001-10", "2001-11", "2001-12", "2002-01", "2002-02", "2002-03", "2002-04", "2002-05", "2002-06", "2002-07", "2002-08", "2002-09", "2002-10", "2002-11", "2002-12", "2003-01", "2003-02", "2003-03", "2003-04", "2003-05", "2003-06", "2003-07", "2003-08", "2003-09", "2003-10", "2003-11", "2003-12", "2004-01", "2004-02", "2004-03", "2004-04", "2004-05", "2004-06", "2004-07", "2004-08", "2004-09", "2004-10", "2004-11", "2004-12", "2005-01", "2005-02", "2005-03", "2005-04", "2005-05", "2005-06", "2005-07", "2005-08", "2005-09", "2005-10", "2005-11", "2005-12", "2006-01", "2006-02", "2006-03", "2006-04", "2006-05", "2006-06", "2006-07", "2006-08", "2006-09", "2006-10", "2006-11", "2006-12", "2007-01", "2007-02", "2007-03", "2007-04", "2007-05", "2007-06", "2007-07", "2007-08", "2007-09", "2007-10", "2007-11", "2007-12", "2008-01", "2008-02", "2008-03", "2008-04", "2008-05", "2008-06", "2008-07", "2008-08", "2008-09", "2008-10", "2008-11", "2008-12", "2009-01", "2009-02", "2009-03", "2009-04", "2009-05", "2009-06", "2009-07", "2009-08", "2009-09", "2009-10", "2009-11", "2009-12", "2010-01", "2010-02", "2010-03", "2010-04", "2010-05", "2010-06", "2010-07", "2010-08", "2010-09", "2010-10", "2010-11", "2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "spy": [10000, 10657, 10859, 11460, 10910, 10755, 11786, 11387, 11226, 11438, 11267, 12031, 11359, 11323, 10494, 10422, 10902, 9875, 9311, 9982, 10080, 9827, 9742, 9179, 8407, 8530, 9209, 9243, 9166, 9014, 9300, 8773, 8735, 8074, 7449, 7511, 6703, 7267, 7726, 7264, 7096, 7010, 7007, 7612, 8041, 8110, 8269, 8452, 8340, 8801, 8910, 9328, 9526, 9669, 9523, 9357, 9531, 9686, 9388, 9426, 9495, 9632, 10046, 10316, 10098, 10325, 10111, 9937, 10273, 10263, 10671, 10470, 10644, 10458, 10871, 10820, 11096, 11174, 11292, 11491, 11162, 11155, 11226, 11497, 11765, 12161, 12411, 12529, 12740, 12507, 12618, 13196, 13665, 13427, 13026, 13215, 13680, 13889, 13371, 13169, 12392, 12089, 11939, 12527, 12736, 11631, 11544, 11740, 10590, 8855, 8250, 8277, 7770, 6800, 7325, 8065, 8549, 8509, 9158, 9510, 9815, 9642, 10250, 10407, 10042, 10371, 10973, 11160, 10288, 9725, 10405, 9952, 10802, 11231, 11248, 11956, 12251, 12694, 12661, 13047, 12919, 12659, 12424, 11760, 10904, 12112, 12081, 12148, 12730, 13301, 13691, 13619, 12821, 13293, 13470, 13830, 14124, 13888, 13988, 14033, 14774, 14982, 15505, 15827, 16226, 15948, 16799, 16321, 16780, 17585, 18132, 18530, 17904, 18744, 18844, 19004, 19474, 19811, 19576, 20379, 20034, 20539, 21132, 20996, 20403, 21579, 21179, 21419, 21726, 21215, 21728, 20434, 19840, 21561, 21671, 21204, 20176, 20188, 21469, 21586, 21986, 21982, 22817, 22882, 22802, 22440, 23302, 23671, 24129, 25111, 25074, 25357, 25756, 25835, 26403, 26524, 26963, 27642, 28530, 28770, 30437, 29370, 28494, 28684, 29427, 29509, 30648, 31678, 31766, 29619, 30214, 27431, 29672, 30675, 31140, 32461, 30439, 32445, 32988, 32486, 33013, 33798, 35072, 35968, 36008, 33202, 28932, 32655, 34259, 34769, 36874, 39507, 37933, 37045, 41133, 42543, 42167, 43398, 45294, 47762, 48145, 49141, 50416, 51998, 49491, 53042, 52695, 55025, 52198, 50726, 52556, 48012, 48193, 44095, 48224, 46333, 41941, 45417, 48014, 45108, 48013, 46869, 48502, 49344, 49649, 52750, 54554, 53756, 51099, 50068, 54724, 57072, 58068, 61186, 63098, 60633, 63772, 65932, 66830, 68499, 69824, 69315, 73553, 71650, 73679, 72843, 68681, 68188, 72582, 76195, 78072, 79794, 82531, 84637, 84917, 84868, 86242, 85613, 81291, 89965, 94835, 93758, 93938, 96601, 96188, 95467, 92719], "a": [10000, 10039, 10079, 10120, 10167, 10214, 10268, 10313, 10365, 10418, 10455, 12534, 10372, 10424, 10475, 10523, 10553, 10580, 10611, 10640, 10672, 10702, 10732, 10766, 10787, 10821, 10852, 10881, 10896, 10909, 10923, 10938, 10953, 10967, 10982, 10998, 11012, 11028, 11042, 11057, 11066, 11074, 11083, 11081, 12944, 13160, 13820, 14662, 13976, 16310, 16829, 19202, 20323, 21142, 19988, 18816, 19745, 20596, 18619, 18679, 18701, 18704, 21093, 22709, 21109, 22386, 20812, 19515, 21363, 21123, 23539, 22024, 22927, 21508, 23953, 23422, 24964, 25223, 25718, 26824, 24229, 23805, 23949, 25434, 26974, 29469, 30952, 31533, 32830, 30661, 31037, 35147, 38605, 36121, 32454, 33109, 36269, 37393, 32511, 30553, 30589, 30623, 30657, 30695, 30730, 30766, 30804, 30840, 30876, 30915, 30948, 30986, 30990, 30993, 30997, 31001, 31005, 30978, 38143, 42365, 46232, 43271, 51594, 53747, 47917, 52343, 61757, 64542, 49220, 49226, 49232, 49238, 49194, 55039, 54920, 65678, 70393, 77952, 76683, 83618, 80832, 75405, 70771, 56440, 56443, 56445, 56447, 56450, 56397, 64124, 69569, 68051, 56416, 62139, 64252, 69275, 73466, 69533, 70537, 70860, 82334, 85419, 94371, 99710, 106953, 100707, 117317, 107099, 115975, 132711, 144996, 154158, 138278, 157875, 159780, 162951, 174799, 183601, 176367, 198349, 187758, 200265, 217704, 211944, 192938, 227411, 213606, 220235, 228886, 212044, 226657, 184719, 184727, 184550, 186493, 172641, 172682, 172726, 172602, 174654, 183644, 181485, 202281, 203407, 199873, 189918, 211638, 221011, 233179, 261934, 259439, 267276, 278758, 280038, 297857, 300263, 314293, 337329, 369355, 377480, 443908, 390184, 351141, 354028, 379362, 380018, 422969, 464036, 465571, 369944, 370172, 269789, 270252, 270402, 280578, 315912, 257289, 257452, 268705, 251839, 262562, 278998, 310011, 332299, 331509, 255126, 255209, 255288, 255107, 260110, 308167, 377375, 328297, 301856, 409379, 450959, 435800, 472268, 532186, 621196, 632446, 669958, 720092, 787301, 674712, 826522, 805882, 909197, 766117, 691626, 692209, 516375, 517245, 518116, 518947, 519905, 520781, 521658, 522014, 426575, 427866, 392348, 426207, 443404, 445232, 527009, 576589, 543492, 460837, 426465, 427842, 479629, 498787, 576406, 624787, 546218, 627487, 686617, 704127, 743563, 776864, 749431, 884075, 805252, 864727, 826116, 678465, 680843, 682547, 781253, 832086, 877852, 961888, 1022626, 1019749, 1007214, 1046697, 1013008, 852075, 853852, 990431, 942630, 937093, 1008726, 985585, 952719, 846164], "b": [10000, 9948, 9897, 9844, 9787, 9730, 9666, 9613, 9552, 9491, 9436, 9373, 9310, 9345, 9378, 9411, 9425, 9439, 9455, 9469, 9485, 9500, 9515, 9531, 9542, 9559, 9574, 9588, 9589, 9590, 9590, 9591, 9592, 9593, 9594, 9595, 9595, 9596, 9597, 9598, 9594, 9590, 9586, 9563, 10210, 10554, 10772, 11388, 10556, 12282, 12640, 14244, 14142, 14015, 13414, 12530, 12950, 14399, 14182, 14181, 14179, 14150, 15872, 15926, 16193, 19150, 18511, 17721, 17710, 18785, 20749, 21182, 22549, 19800, 20148, 20262, 22701, 21088, 20840, 21914, 20632, 20729, 19792, 19686, 19965, 21363, 22179, 21641, 21766, 21079, 21775, 22998, 23486, 22372, 21842, 21855, 24488, 25252, 22288, 23226, 23224, 23222, 23220, 23218, 23216, 23214, 23212, 23210, 23208, 23206, 23204, 23202, 23177, 23154, 23127, 23101, 23076, 23003, 26486, 27606, 28915, 27768, 32128, 34513, 29976, 32478, 38054, 40984, 33916, 33876, 33837, 33797, 33691, 36942, 37421, 42423, 45439, 50311, 51102, 53724, 50330, 48830, 47684, 41389, 41339, 41289, 41240, 41190, 41061, 43711, 46971, 47079, 43057, 45239, 47386, 46346, 48538, 46581, 47445, 48366, 54829, 56335, 61515, 65173, 69824, 68568, 77019, 71249, 76216, 82746, 89403, 91771, 86058, 95875, 93147, 92476, 97436, 99418, 96003, 103912, 102088, 104820, 111734, 110418, 110478, 111870, 107344, 108502, 114091, 110211, 118130, 102034, 101911, 101578, 101262, 97797, 97710, 97618, 97323, 91763, 93311, 99686, 103560, 100336, 99614, 96364, 90204, 92901, 92235, 94496, 92759, 94687, 97528, 99948, 104334, 105388, 111722, 119317, 124007, 124432, 138095, 131019, 120833, 122100, 128169, 125665, 130284, 137234, 138604, 115580, 115622, 115660, 115714, 115532, 119713, 129994, 112808, 112632, 117012, 121294, 126188, 128403, 132405, 137367, 138172, 115426, 115312, 115204, 114870, 119233, 134256, 156464, 145474, 134226, 166031, 176772, 173761, 179363, 194839, 211505, 230261, 212757, 216142, 230408, 225856, 266644, 255298, 268176, 286990, 287456, 287017, 252809, 252919, 253029, 253133, 253253, 253363, 253473, 253075, 238175, 238373, 218507, 218852, 226030, 217509, 259805, 272392, 268243, 247347, 232165, 232391, 257489, 251662, 284706, 291831, 263107, 283554, 291968, 306330, 321129, 329523, 328490, 379349, 321802, 340501, 330845, 300022, 300697, 300772, 315419, 331681, 337003, 360033, 367572, 348211, 331083, 338948, 367449, 350808, 350749, 379178, 381146, 381730, 431251, 430446, 472349, 428099], "d": [10000, 9998, 9997, 9995, 9994, 9993, 9992, 9992, 9991, 9990, 9985, 10820, 9930, 9974, 10017, 10058, 10081, 10101, 10125, 10147, 10172, 10195, 10218, 10243, 10260, 10285, 10309, 10331, 10339, 10346, 10354, 10362, 10371, 10378, 10387, 10395, 10403, 10411, 10419, 10427, 10430, 10433, 10435, 10424, 11524, 11796, 12182, 12836, 12150, 13952, 14342, 16068, 16440, 16673, 15958, 15072, 15644, 16733, 15896, 15943, 15952, 15941, 17731, 18372, 17927, 19868, 18960, 18090, 18859, 19279, 21190, 20777, 21786, 20001, 21180, 21036, 22812, 22205, 22303, 23267, 21663, 21573, 21212, 21762, 22503, 24157, 25141, 25091, 25636, 24528, 25059, 27179, 28642, 27225, 25703, 26011, 28554, 29394, 26175, 25969, 25984, 25999, 26014, 26031, 26046, 26062, 26079, 26094, 26110, 26127, 26142, 26158, 26147, 26137, 26125, 26114, 26103, 26056, 30548, 32661, 34727, 33156, 38353, 40361, 36006, 38879, 44993, 47488, 38722, 38704, 38687, 38669, 38599, 42336, 42570, 48836, 51986, 57006, 57039, 60674, 58064, 55570, 53474, 45677, 45653, 45629, 45605, 45582, 45499, 49599, 53175, 52743, 46600, 49847, 51710, 52987, 55575, 53243, 54076, 54686, 61928, 63770, 69403, 73084, 77835, 75208, 84903, 78716, 84126, 92807, 100030, 104075, 96334, 107400, 106625, 107285, 113389, 116995, 113151, 123649, 119713, 124854, 133442, 131262, 125999, 136540, 130390, 132870, 138332, 131651, 140028, 119873, 119811, 119584, 120041, 114289, 114259, 114227, 114037, 111728, 115231, 118326, 126456, 125022, 123734, 119159, 121629, 125727, 128419, 136837, 135166, 138296, 142869, 144796, 152115, 159683, 163304, 174694, 197058, 206386, 227832, 210499, 192310, 196404, 205590, 204032, 216850, 230936, 231370, 192651, 192680, 167480, 166992, 165784, 170820, 193672, 175469, 181325, 186114, 182449, 189347, 196661, 208467, 218497, 220204, 180306, 178004, 179042, 180543, 184529, 213951, 252572, 225891, 215095, 284208, 314775, 311918, 335612, 371389, 411244, 429627, 423736, 442029, 475384, 435050, 531437, 511586, 547546, 523713, 501234, 502459, 413337, 413801, 412708, 412418, 410054, 408262, 408832, 404877, 360404, 369857, 340210, 365746, 378312, 367954, 438002, 466009, 444439, 397812, 386713, 392650, 439484, 444699, 521483, 553204, 489113, 540984, 567229, 578017, 604487, 624778, 616212, 733028, 650801, 692670, 665995, 583149, 587845, 595007, 645911, 684517, 699549, 749723, 776650, 757762, 736331, 756126, 773541, 701790, 705739, 780288, 766263, 763483, 847144, 841459, 858563, 781626]},YR={"y": [1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "v": [[12, 1, -2, 0], [-9, 4, -4, 1], [-11, 3, 2, 3], [-21, 2, 0, 1], [28, 74, 48, 54], [11, 18, 12, 14], [5, 3, 27, 14], [16, 35, 7, 19], [5, -3, 7, 3], [-37, 1, 0, 1], [26, 73, 49, 54], [15, 22, 23, 21], [2, -14, -3, -7], [16, 26, 17, 20], [32, 118, 90, 90], [13, 37, 20, 26], [1, -19, -11, -13], [12, 28, -5, 10], [22, 71, 34, 64], [-5, -29, -7, -19], [31, 23, 19, 30], [18, 36, 29, 44], [29, 102, 52, 74], [-18, -53, -11, -34], [27, 12, 8, 22], [26, 68, 25, 48], [18, 25, 3, 13], [9, -16, 29, 6]]};
+const s=document.getElementById('eq'),box=document.getElementById('eqfig');
+const ser=[['spy','var(--hair)',5],['b','var(--mute)',2],['a','var(--ink)',2],['d','var(--red)',3]];
+const draw=()=>{const W=box.clientWidth,H=box.clientHeight,ml=54,mr=W<520?44:70,mt=10,mb=26;
+ const n=EQ.t.length,lo=Math.log(5000),hi=Math.log(1.2e6);
+ const x=i=>ml+i*(W-ml-mr)/(n-1),y=v=>mt+(hi-Math.log(v))/(hi-lo)*(H-mt-mb);
+ let g='';[1e4,3e4,1e5,3e5,1e6].forEach(v=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hair)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">$${v>=1e6?'1M':v/1e3+'k'}</text>`});
+ EQ.t.forEach((t,i)=>{const yr=+t.slice(0,4);if(t.endsWith('-01')&&yr%(W<520?8:4)===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${yr}</text>`});
+ [['2000-03','Dot-com'],['2008-10','2008'],['2022-06','2022']].forEach(([t,l])=>{const i=EQ.t.indexOf(t);if(i>0)g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${mt}" y2="${H-mb}" stroke="var(--hair)" stroke-dasharray="3 4"/><text x="${x(i)+4}" y="${mt+12}">${l}</text>`});
+ ser.forEach(([k,c,w])=>{const d=EQ[k].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const v=EQ[k][n-1];g+=`<text x="${W-mr+6}" y="${y(v)+4}" style="fill:${c==='var(--hair)'?'var(--mute)':c};font-weight:600">${v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'k'}</text>`});
+ s.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(box);
+document.querySelector('#yt tbody').innerHTML=YR.y.map((y,i)=>`<tr><td>${y}${y===1999?' (Sep–)':''}${y===2026?' (–Nov)':''}</td>${YR.v[i].map(v=>`<td class="${v<0?'neg':''}">${v>0?'+':''}${v}%</td>`).join('')}</tr>`).join('');
+}</script>

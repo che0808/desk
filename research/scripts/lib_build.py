@@ -1,5 +1,5 @@
 """Build a library of daily strategy return streams 1999-2026 (no look-ahead in any of them)."""
-exec(open("./lt_engine.py").read())
+exec(open("scripts/lt_engine.py").read())
 import json
 S = pd.read_csv("data/lt_returns.csv", index_col=0, parse_dates=True)
 L = {k: S[k] for k in ["SPY buy&hold", "QQQ buy&hold", "60/40 SPY/IEF (monthly rebal)", "SPY 1x + 200d trend", "QQQ 1x + 200d trend",
@@ -24,12 +24,11 @@ for i, (r_, up) in enumerate(zip(rsi.values, (C.SPY > C.SPY.rolling(200).mean())
     elif cur == 1 and r_ > 70: cur = 0
     pos[i] = cur
 L["SPY RSI2 dip-buy (Connors)"] = run(W1("SPY", pd.Series(pos, index=idx)), 0.001)
-g = [(x["begins_at"][:10], float(x["close_price"])) for b in json.load(open("/root/.claude/projects/-home-user-desk/655ed459-1807-5439-b640-2b30040c4b8f/tool-results/mcp-agent-get_equity_historicals-1796311533027-jqv2h8.txt"))["data"]["results"] if b["symbol"] == "GBTC" for x in b["bars"] if not x.get("interpolated")]
-gb = pd.Series(dict(g)); gb.index = pd.to_datetime(gb.index); gb = gb.reindex(C.index).ffill()
+gb = pd.read_csv("data/gbtc.csv", index_col=0, parse_dates=True).iloc[:, 0]; gb = gb.reindex(C.index).ffill()
 w = sum((gb > gb.rolling(n).mean()).astype(float) for n in (20, 50, 100)) / 3
 cr = (w.shift(1) * gb.pct_change(fill_method=None) + (1 - w.shift(1)) * cash - w.diff().abs() * 0.001)
 cr[gb.rolling(100).count() < 100] = np.nan
 L["Bitcoin (GBTC) trend"] = cr
-LIB = pd.DataFrame(L)["1999-09":"2026-11"]
+LIB = pd.DataFrame(L)["1999-09":]
 LIB.to_csv("data/strategy_library.csv")
 print(LIB.shape, "\n", LIB.apply(lambda s: s.first_valid_index()).dt.date.value_counts().sort_index().to_string())

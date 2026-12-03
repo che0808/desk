@@ -1,5 +1,5 @@
 import pandas as pd, numpy as np, sys
-sys.path.insert(0,".")
+sys.path.insert(0,"scripts")
 from lt_engine import cash
 L=pd.read_csv("data/strategy_library.csv",index_col=0,parse_dates=True)
 T=pd.read_csv("data/lt_returns.csv",index_col=0,parse_dates=True)

@@ -1,6 +1,6 @@
 import pandas as pd, numpy as np, sys
-sys.path.insert(0,".")
-exec(open("ultimate.py").read().split("R={k:evalw")[0].split("W={}")[0])
+sys.path.insert(0,"scripts")
+exec(open("scripts/ultimate.py").read().split("R={k:evalw")[0].split("W={}")[0])
 R=pd.read_pickle("ext/ultimate_R.pkl")
 base,mom=R["EW all"],R["top5 by 3m"]; m=0.5*base+0.5*mom
 def vt(r,v,mx,lb):

@@ -234,20 +234,27 @@ function viewPlanB(X) {
   const wk = F.weeks, cats = [...new Set(wk.flatMap(w => Object.keys(w.lines)))], tot = c => sum(wk.map(w => w.lines[c] || 0));
   cats.sort((x, y) => Math.abs(tot(y)) - Math.abs(tot(x)));
   const line = c => `<tr class="ind"><td>${esc(c)}</td>${wk.map(w => { const v = w.lines[c] || 0; return `<td class="n ${v < 0 ? 'neg' : ''}">${v ? fmt(v, { paren: 1 }) : '–'}</td>`; }).join('')}<td class="n"><b>${fmt(tot(c), { paren: 1 })}</b></td></tr>`;
-  return `<div class="ph"><div><div class="eyebrow">Plan ahead · ${F.recurring.length} recurring bills found</div><h1>The next <em>13 weeks</em></h1></div><span class="pill ${K.fMin < sp.minCash ? 'w' : 'g'}">${K.fMin < sp.minCash ? 'Dips below your minimum' : 'Stays above your minimum'}</span></div>
-  <div class="grid g21"><div class="card"><div class="hd"><h2>Projected cash</h2><span class="sub small">Dashed = forecast</span></div>${cashChartB(X, F2)}</div>
+  const tab = stab('bpl', 'fc', ['fc', 'lev', 'aff', 'price', 'borrow']);
+  const head = `<div class="ph"><div><div class="eyebrow">Plan ahead${tab === 'fc' ? ` · ${F.recurring.length} recurring bills found` : ''}</div><h1>${{ fc: 'The next <em>13 weeks</em>', lev: 'Grow your <em>profit</em>', aff: 'Can I <em>afford</em> it?', price: 'Price it <em>right</em>', borrow: 'Borrow <em>wisely</em>' }[tab]}</h1></div>${tab === 'fc' ? `<span class="pill ${K.fMin < sp.minCash ? 'w' : 'g'}">${K.fMin < sp.minCash ? 'Dips below your minimum' : 'Stays above your minimum'}</span>` : ''}</div>
+  ${stabs('bpl', tab, [['fc', 'Cash forecast'], ['lev', 'Levers & goals'], ['aff', 'Can I afford it?'], ['price', 'Pricing'], ['borrow', 'Borrowing']])}`;
+  if (tab === 'lev') return head + leversB(X).replace('card mt', 'card') + goalB(X);
+  if (tab === 'price') return head + pricingB(X);
+  if (tab === 'borrow') return head + borrowB(X);
+  if (tab === 'aff') return head + `<div class="grid g2"><div class="card"><div class="hd"><h2>Can I afford it?</h2><span class="pill ai">${I('ai')}Instant answer</span></div>
+      ${seg('data-affk', a.kind, [['hire', 'Hire someone'], ['monthly', 'Monthly cost'], ['one', 'One-time buy']])}
+      <div class="row" style="margin-top:12px;align-items:flex-end"><label class="field" style="flex:1;min-width:140px">${a.kind === 'hire' ? 'Monthly pay' : a.kind === 'monthly' ? 'Cost per month' : 'Price'}<input type="number" id="aff_amt" value="${a.amt}" min="0" step="100" inputmode="decimal"></label>
+      <label class="field">Starting<select id="aff_wk">${[[0, 'This week'], [2, 'In 2 weeks'], [4, 'In a month'], [8, 'In 2 months']].map(([v, n]) => `<option value="${v}" ${+a.wk === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      ${V ? `<div class="verdict ${V.cls}"><div><div class="big">${V.big}</div><p class="small" style="margin:6px 0 0">${V.t}</p></div></div>` : '<p class="small sub" style="margin:12px 0 0">Enter an amount to see whether cash stays above your minimum for the next 13 weeks.</p>'}
+      ${+a.amt > 0 ? affPayback(X) : ''}</div>
+    <div class="card"><div class="hd"><h2>Projected cash${F2 ? ' with it' : ''}</h2></div>${cashChartB(X, F2)}</div></div>`;
+  return head + `<div class="grid g21"><div class="card"><div class="hd"><h2>Projected cash</h2><span class="sub small">Dashed = forecast</span></div>${cashChartB(X, F2)}</div>
     <div class="card"><h2>What if…</h2><p class="sub small" style="margin:4px 0 8px">Drag to stress-test the forecast.</p>
       <div class="slider"><span class="small">Sales</span><input type="range" min="-50" max="50" step="5" value="${sp.scen.rev}" data-scen="rev" aria-label="Sales change"><b class="num small">${sp.scen.rev > 0 ? '+' : ''}${sp.scen.rev}%</b></div>
       <div class="slider"><span class="small">Costs</span><input type="range" min="-30" max="50" step="5" value="${sp.scen.exp}" data-scen="exp" aria-label="Cost change"><b class="num small">${sp.scen.exp > 0 ? '+' : ''}${sp.scen.exp}%</b></div>
       <div class="slider"><span class="small">Minimum cash</span><input type="range" min="0" max="50000" step="1000" value="${sp.minCash}" data-min="1" aria-label="Minimum cash"><b class="num small">${fmt(sp.minCash, { short: 1 })}</b></div>
       <div class="grid g2" style="margin-top:12px;gap:10px"><div><div class="sub tiny">Cash in 13 weeks</div><div class="num" style="font-size:22px;font-weight:700">${fmt(K.fEnd)}</div></div><div><div class="sub tiny">Lowest point</div><div class="num ${K.fMin < sp.minCash ? 'dn' : ''}" style="font-size:22px;font-weight:700">${fmt(K.fMin)}</div></div></div>
       ${sp.scen.rev || sp.scen.exp ? '<button class="btn" data-act="reset" style="margin-top:12px">Reset</button>' : ''}</div></div>
-  ${leversB(X)}
-  <div class="grid g2 mt"><div class="card"><div class="hd"><h2>Can I afford it?</h2><span class="pill ai">${I('ai')}Instant answer</span></div>
-      ${seg('data-affk', a.kind, [['hire', 'Hire someone'], ['monthly', 'Monthly cost'], ['one', 'One-time buy']])}
-      <div class="row" style="margin-top:12px;align-items:flex-end"><label class="field" style="flex:1;min-width:140px">${a.kind === 'hire' ? 'Monthly pay' : a.kind === 'monthly' ? 'Cost per month' : 'Price'}<input type="number" id="aff_amt" value="${a.amt}" min="0" step="100" inputmode="decimal"></label>
-      <label class="field">Starting<select id="aff_wk">${[[0, 'This week'], [2, 'In 2 weeks'], [4, 'In a month'], [8, 'In 2 months']].map(([v, n]) => `<option value="${v}" ${+a.wk === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-      ${V ? `<div class="verdict ${V.cls}"><div><div class="big">${V.big}</div><p class="small" style="margin:6px 0 0">${V.t}</p></div></div>` : ''}</div>
+  <div class="grid g2 mt"><div class="card"><div class="hd"><h2>Where the cash goes, 13 weeks</h2></div>${fcMix(X)}</div>
     <div class="card"><div class="hd"><h2>Bills in the next 30 days</h2><b class="num">${fmt(-sum(bl.map(b => b.amt)))}</b></div><div>${bl.length ? bl.slice(0, 7).map(b => `<div class="bill"><div class="dd"><b>${+b.date.slice(8)}</b><span>${MON[+b.date.slice(5, 7) - 1]}</span></div><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(b.name)}</b><div class="sub tiny">${esc(b.cat)}</div></div><b class="num">${fmt(-b.amt)}</b></div>`).join('') : '<p class="sub small">No recurring bills found yet.</p>'}</div></div></div>
   <details class="more"><summary>Week by week</summary><div><div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn" data-act="csvfc">${I('down')}Export CSV</button></div><div class="scroll"><table class="st">
     <tr><th>Week of</th>${wk.map(w => `<th class="n">${dLabel(w.ws)}</th>`).join('')}<th class="n">13 wk</th></tr>

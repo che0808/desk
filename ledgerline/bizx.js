@@ -176,13 +176,13 @@ function viewCheckupB(X) {
     <div class="chips" style="justify-content:flex-start">${C.out.map(o => `<a class="pill ${o.status}" href="#ck-${o.id}">${o.title}</a>`).join('')}</div></div></div></div>
   <div class="card mt plan"><div class="hd"><h2>${I('ai')} Do these, in this order</h2><span class="pill ai">${C.acts.length} action${C.acts.length === 1 ? '' : 's'}</span></div>
     <ol class="cklist">${C.acts.map(a => `<li><div><b>${a.title}</b><p class="small sub" style="margin:3px 0 0">${a.how}</p></div><div class="n">${a.impact ? `<b class="up num">+${fmt(a.impact)}</b><span class="tiny sub">per year</span>` : '<span class="tiny sub">protects cash</span>'}${a.go ? `<button class="go" data-go="${a.go}">Open →</button>` : ''}</div></li>`).join('')}</ol></div>
-  <div class="ckgrid mt">${C.out.map(s => `<div class="card ck" id="ck-${s.id}"><div class="hd"><h2>${I(s.icon)} ${s.title}</h2><span class="pill ${s.status}">${lbl[s.status]}</span></div>
-    <p style="margin:0 0 12px;font-weight:600">${s.summary}</p>
+  <div class="row mt" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Every area</h2><button class="btn ghost" data-act="ckall">Open all</button></div><div class="ckgrid" style="margin-top:12px">${C.out.map(s => `<details class="card ck" id="ck-${s.id}"${s.status === 'r' ? ' open' : ''}><summary><div class="hd"><h2>${I(s.icon)} ${s.title}</h2><span class="pill ${s.status}">${lbl[s.status]}</span></div>
+    <p class="cksum">${s.summary}</p></summary>
     <div class="ckrows">${s.rows.map(([k, v, c, sub]) => `<div><span>${esc(k)}</span><b class="num ${c || ''}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`).join('')}</div>
     ${s.id === 'sales' && C.SPt ? `<h4 class="lbl2 mt">Average sales by weekday · last 90 days</h4>${dowChart(C.SPt)}` : ''}
     ${s.finds.length ? `<ul class="ckfind">${s.finds.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
     ${s.id === 'tax' ? `<div class="slider" style="margin-top:10px"><span class="small">Set-aside rate</span><input type="range" min="15" max="40" step="1" value="${sp.taxRate || 25}" data-taxr="1" aria-label="Tax set-aside rate"><b class="num small">${sp.taxRate || 25}%</b></div>` : ''}
-    ${s.go ? `<button class="go" data-go="${s.go}" style="margin-top:8px">Open ${goLbl[s.go] || s.go} →</button>` : ''}</div>`).join('')}</div>
+    ${s.go ? `<button class="go" data-go="${s.go}" style="margin-top:8px">Open ${goLbl[s.go] || s.go} →</button>` : ''}</details>`).join('')}</div>
   <p class="disc">Built from your bank transactions on a cash basis. Industry ranges are typical rules of thumb, not standards; your location, size and model matter. Tax figures are estimates for planning, not tax advice. Valuations are rough ranges.</p>`;
 }
 function wireBizx() {
@@ -192,6 +192,7 @@ function wireBizx() {
   A('[data-brk2]', b => b.onclick = () => { S.b.bridge = b.dataset.brk2; save(); liveRender(); });
   A('[data-lev]', i => i.oninput = () => { S.b.lev = S.b.lev || {}; S.b.lev[i.dataset.lev] = +i.value; save(); liveRender(); });
   A('[data-act="levreset"]', b => b.onclick = () => { S.b.lev = {}; save(); render(); });
+  wirePlanB();
 }
 
 /* ---------- profit levers (Plan) ---------- */
@@ -214,4 +215,59 @@ function vendorCard(X) {
     <p class="tiny mute" style="margin:10px 0 0">Supplier costs are compared as a share of sales, so normal growth isn't flagged. Ask for the old rate, or get one competing quote.</p></div>` : ''}
     ${V.odd.length ? `<div class="card"><div class="hd"><h2>${I('bolt')} Unusual this month</h2><span class="pill ai">${V.odd.length}</span></div>
     ${V.odd.map(o => `<div class="vrow"><div><b>${esc(pretty(o.t.desc))}</b><span class="tiny sub">${dLabel(o.t.date)} · ${o.why}</span></div><div class="n"><b class="num">${fmt(-o.t.amt)}</b></div></div>`).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- Plan tabs: goal, pricing, borrowing ---------- */
+const baseB = X => { const { K, B } = X, L3 = lastM(B, 3), R = K.rev3, C = R * (1 - K.gm), Fx = avg(L3.map(m => m.opexP + m.interest)), other = K.ni3 - (R - C - Fx), SPt = salesPatterns(X.sp, B);
+  return { R, C, Fx, other, gm: K.gm, days: SPt && SPt.daysOpen || 26, ebitda: avg(L3.map(m => m.ebitda)), svc: Math.max(0, -avg(L3.map(m => m.loanout + m.int))) }; };
+const numIn = (k, v, step, lbl, pre = '$') => `<label class="field">${lbl}<span class="inpre">${pre ? `<i>${pre}</i>` : ''}<input type="number" min="0" step="${step}" value="${v}" data-bpl="${k}" inputmode="decimal" aria-label="${lbl}"></span></label>`;
+function goalB(X) {
+  const { sp, K } = X, Z = baseB(X), goal = +sp.goal || Math.max(1000, Math.round(K.ni3 * 1.25 / 500) * 500), gap = goal - K.ni3, need = (goal + Z.Fx - Z.other) / (Z.gm || 1);
+  const ways = gap > 0 ? [['Raise prices', pct(gap / Z.R, 1), `everything else the same`], ['More sales', pct(gap / Z.gm / Z.R, 1), `about ${fmt(gap / Z.gm / Z.days)} more per day`], ['Cut fixed costs', pct(gap / Z.Fx, 1), `${fmt(gap)} a month out of ${fmt(Z.Fx)}`], ['A bit of each', `${pct(gap / 3 / Z.R, 1)} · ${pct(gap / 3 / Z.gm / Z.R, 1)} · ${pct(gap / 3 / Z.Fx, 1)}`, 'price · sales · fixed costs']] : [];
+  return `<div class="card mt"><div class="hd"><h2>${I('target')} Profit goal</h2><span class="sub small">what it takes to earn more</span></div>
+    <div class="slider"><span class="small">Monthly profit goal</span><input type="range" min="${Math.max(0, Math.round(K.ni3 / 2 / 500) * 500)}" max="${Math.max(5000, Math.round(K.ni3 * 3 / 500) * 500)}" step="250" value="${goal}" data-bgoal="1" aria-label="Monthly profit goal"><b class="num small">${fmt(goal)}</b></div>
+    <div class="grid g3 kp3" style="gap:10px;margin-top:8px">${[['Profit now', fmt(K.ni3), 'per month, 3-month average'], ['Sales needed', fmt(need), `vs ${fmt(Z.R)} now (${need >= Z.R ? '+' : ''}${pct(need / Z.R - 1, 1)})`], ['Per day open', fmt(need / Z.days), `vs ${fmt(Z.R / Z.days)} now · ${Z.days} days a month`]].map(([l, v, s]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num">${v}</b><div class="tiny mute">${s}</div></div>`).join('')}</div>
+    ${gap > 0 ? `<h4 class="lbl2 mt">Four ways to close the ${fmt(gap)} gap</h4><div class="ckrows">${ways.map(([l, v, s]) => `<div><span>${l}</span><b class="num">${v}</b><em>${s}</em></div>`).join('')}</div>
+    <p class="small" style="margin:12px 0 0">Price is usually the fastest lever: the whole increase drops to profit. More sales only keeps the ${pct(Z.gm)} gross margin on each extra dollar. Fixed costs can only be cut so far.</p>` : `<p class="small" style="margin:12px 0 0">You're already at or above this goal. Drag it higher to see what the next step takes.</p>`}</div>`;
+}
+function pricingB(X) {
+  const { sp } = X, Z = baseB(X), ind = indOf(sp), pc = Object.assign({ cost: 1.6, price: 5.25, units: 1500 }, sp.pc || {}), c = +pc.cost || 0, p = +pc.price || 0, u = +pc.units || 0;
+  const gm = p ? (p - c) / p : 0, mu = c ? (p - c) / c : 0, contrib = p - c, cg = ind.b['Cost of goods sold'], tgt = cg ? 1 - avg(cg) : 0.6;
+  const at = m => c / (1 - m), up = [0.25, 0.5, 1].map(x => [x, x * u * 12, contrib + x > 0 ? x / (contrib + x) : 0]);
+  return `<div class="grid g12"><div class="card"><h2>Price one item</h2><p class="sub small" style="margin:4px 0 10px">Enter what one item costs you to make or buy, and what you charge.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap">${numIn('cost', c, 0.05, 'Your cost')}${numIn('price', p, 0.05, 'Your price')}${numIn('units', u, 10, 'Sold per month', '')}</div>
+      <div class="grid g2" style="gap:10px;margin-top:12px">${[['Gross margin', pct(gm, 1), gm >= (cg ? 1 - cg[1] : 0.5) ? 'up' : 'dn', cg ? `typical ${esc(ind.n.toLowerCase())}: ${pct(1 - cg[1])}–${pct(1 - cg[0])}` : 'after direct costs'], ['Markup', pct(mu), '', 'on top of cost'], ['Profit per item', fmt2(contrib), contrib > 0 ? 'up' : 'dn', 'before fixed costs'], ['Items to cover fixed costs', contrib > 0 ? Math.ceil(Z.Fx / contrib).toLocaleString() : '—', '', `a month (${fmt(Z.Fx)} fixed)`]].map(([l, v, cl2, s]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num ${cl2}">${v}</b><div class="tiny mute">${s}</div></div>`).join('')}</div>
+      <p class="tiny mute" style="margin:10px 0 0">Margin and markup are often confused: a 100% markup is only a 50% margin.</p></div>
+    <div class="card"><h2>What to charge</h2><div class="tscroll"><table class="trt" style="margin-top:6px"><thead><tr><th>Target margin</th><th class="num">Price</th><th class="num">vs now</th></tr></thead><tbody>
+      ${[0.5, 0.6, tgt, 0.7, 0.75].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b).map(m => `<tr${Math.abs(m - tgt) < 1e-9 ? ' style="font-weight:700"' : ''}><td>${pct(m)}${Math.abs(m - tgt) < 1e-9 ? ' <span class="pill">typical</span>' : ''}</td><td class="num">${fmt2(at(m))}</td><td class="num ${at(m) > p ? 'dn' : 'up'}">${at(m) >= p ? '+' : '−'}${fmt2(Math.abs(at(m) - p))}</td></tr>`).join('')}</tbody></table></div>
+      <h4 class="lbl2 mt">Small price rises</h4><div class="ckrows">${up.map(([x, yr, lose]) => `<div><span>+${fmt2(x)} per item</span><b class="num up">+${fmt(yr)}/yr</b><em>still worth it unless you lose more than ${pct(lose, 1)} of sales</em></div>`).join('')}</div></div></div>
+    <div class="card mt"><h2>Your whole business</h2><p class="small" style="margin:6px 0 0">Across everything you sell, you keep <b>${pct(Z.gm, 1)}</b> of each sales dollar after direct costs${cg ? `; a typical ${esc(ind.n.toLowerCase())} keeps ${pct(1 - cg[1])}–${pct(1 - cg[0])}` : ''}. A 1% price rise across the board is worth about <b>${fmt(Z.R * 0.01 * 12)} a year</b>. Start with best sellers that are priced below the target above, and with items customers don't compare on price.</p></div>`;
+}
+const pmtOf = (amt, apr, yrs) => { const r = apr / 1200, n = yrs * 12; return amt > 0 ? (r ? amt * r / (1 - Math.pow(1 + r, -n)) : amt / n) : 0; };
+function borrowB(X) {
+  const { sp } = X, Z = baseB(X), room = Math.max(0, Z.ebitda / 1.25 - Z.svc), cap = loanAmt(room, 11, 60), L = Object.assign({ amt: Math.max(5000, Math.round(Math.min(cap / 4, 50000) / 5000) * 5000), apr: 11, yrs: 5 }, sp.loan || {});
+  const pmt = pmtOf(+L.amt, +L.apr, +L.yrs), tot = pmt * L.yrs * 12, dscr0 = Z.svc ? Z.ebitda / Z.svc : null, dscr1 = (Z.svc + pmt) ? Z.ebitda / (Z.svc + pmt) : null, cls = dscr1 == null ? 'g' : dscr1 >= 1.5 ? 'g' : dscr1 >= 1.25 ? 'w' : 'r';
+  const LT = [['SBA 7(a) loan', '≈10–15%', 'Up to 10 years. Cheapest for most small businesses, but slow and paperwork-heavy.'], ['Bank term loan', '≈7–13%', 'Needs 2+ years in business and good credit.'], ['Line of credit', '≈9–25%', 'Pay interest only on what you draw. Best for uneven cash flow.'], ['Online term loan', '≈15–45%', 'Fast, but often far pricier. Compare the APR, not the monthly payment.'], ['Merchant cash advance', 'often 40–150%+', 'Quoted as a "factor rate" (e.g. 1.3), which hides a very high APR. Usually a last resort.']];
+  return `<div class="grid g12"><div class="card"><h2>Try a loan</h2>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">${numIn('amt', L.amt, 1000, 'Amount')}${numIn('apr', L.apr, 0.5, 'APR %', '')}${numIn('yrs', L.yrs, 1, 'Years', '')}</div>
+      <div class="grid g2" style="gap:10px;margin-top:12px">${[['Monthly payment', fmt(pmt), '', `${fmt(pmt * 12)} a year`], ['Total interest', fmt(tot - L.amt), '', `over ${L.yrs} years`], ['Coverage after', dscr1 ? dscr1.toFixed(2) + '×' : '—', cls === 'r' ? 'dn' : 'up', `now ${dscr0 ? dscr0.toFixed(2) + '×' : 'no loans'} · lenders want 1.25×+`], ['It must earn', fmt(pmt / (Z.gm || 1)), '', 'extra sales a month to pay for itself']].map(([l, v, c2, s]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num ${c2}">${v}</b><div class="tiny mute">${s}</div></div>`).join('')}</div>
+      <div class="verdict ${cls} mt"><div><b>${cls === 'g' ? 'Comfortably affordable on current profit.' : cls === 'w' ? 'Affordable, with little room for a bad month.' : 'More than your profit can safely carry.'}</b><p class="small" style="margin:4px 0 0">Your earnings before interest and depreciation average ${fmt(Z.ebitda)} a month; ${fmt(Z.svc + pmt)} would go to loan payments. On cash flow alone you could support about <b>${fmt(cap, { short: 1 })}</b> at 11% over 5 years. Borrow for things that pay back (equipment, inventory that sells), not to cover losses.</p></div></div></div>
+    <div class="card"><h2>Typical rates by lender</h2><p class="tiny mute" style="margin:4px 0 8px">Rough ranges seen in recent years. Rates move with the market and your credit, so always compare written APR offers.</p>
+      ${LT.map(([n, r, d]) => `<div class="vrow"><div><b>${n}</b><span class="tiny sub">${d}</span></div><div class="n"><b class="num">${r}</b><span class="tiny sub">APR</span></div></div>`).join('')}</div></div>`;
+}
+function affPayback(X) {
+  const a = X.sp.aff, Z = baseB(X), m = a.kind === 'one' ? 0 : +a.amt * (a.kind === 'hire' ? 1.1 : 1);
+  if (a.kind === 'one') return `<div class="ckrows mt"><div><span>To pay it back in 12 months</span><b class="num">${fmt(+a.amt / 12 / (Z.gm || 1))}</b><em>extra sales a month (you keep ${pct(Z.gm)} of each dollar)</em></div></div>`;
+  return `<div class="ckrows mt"><div><span>Real monthly cost</span><b class="num">${fmt(m)}</b><em>${a.kind === 'hire' ? 'pay plus ~10% employer taxes and insurance' : 'per month'}</em></div><div><span>Extra sales to break even</span><b class="num">${fmt(m / (Z.gm || 1))}/mo</b><em>about ${fmt(m / (Z.gm || 1) / Z.days)} a day open</em></div><div><span>Share of current profit</span><b class="num ${m > X.K.ni3 ? 'dn' : ''}">${X.K.ni3 > 0 ? pct(m / X.K.ni3) : '—'}</b></div></div>`;
+}
+function fcMix(X) {
+  const wk = X.F.weeks, o = {}; for (const w of wk) for (const [c, v] of Object.entries(w.lines)) if (v < 0) o[c] = (o[c] || 0) - v;
+  const items = Object.entries(o).sort((a, b) => b[1] - a[1]), tot = sum(items.map(i => i[1])), inn = sum(wk.map(w => w.inflow));
+  return `<div class="ckrows" style="border-top:0">${items.slice(0, 7).map(([c, v]) => `<div><span>${esc(c)}</span><b class="num">${fmt(v)}</b><em>${pct(v / (tot || 1))} of cash out · ${fmt(v / 13)}/wk</em></div>`).join('')}</div>
+    <p class="small" style="margin:10px 0 0">${fmt(inn)} expected in, ${fmt(tot)} out over 13 weeks.</p>`;
+}
+function wirePlanB() {
+  const A = (sel, fn) => app.querySelectorAll(sel).forEach(fn), sp = S.b;
+  A('[data-bgoal]', i => i.oninput = () => { sp.goal = +i.value; save(); liveRender(); });
+  A('[data-bpl]', i => i.onchange = () => { const k = i.dataset.bpl, v = Math.max(0, +i.value || 0); if (['cost', 'price', 'units'].includes(k)) sp.pc = Object.assign({}, sp.pc, { [k]: v }); else sp.loan = Object.assign({}, sp.loan, { [k]: k === 'yrs' ? Math.max(1, Math.min(30, v)) : v }); save(); render(); });
 }

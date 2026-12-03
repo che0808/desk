@@ -75,14 +75,14 @@ function viewSpendB(X) {
 }
 function viewTxns() {
   const sp = SP(), M = MODE(), q = UI.q.toLowerCase(), list = sp.txns.filter(t => (!UI.onlyUnc || t.cat === 'Uncategorized') && (!q || t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q))).slice().reverse();
-  const unc = sp.txns.filter(t => t.cat === 'Uncategorized').length, shown = list.slice(0, 300), opts = c => Object.keys(M.CATS).map(n => `<option ${n === c ? 'selected' : ''}>${n}</option>`).join('');
+  const unc = sp.txns.filter(t => t.cat === 'Uncategorized').length, lim = UI.txLim || 50, shown = list.slice(0, lim), opts = c => Object.keys(M.CATS).map(n => `<option ${n === c ? 'selected' : ''}>${n}</option>`).join('');
   if (!sp.txns.length) return `<div class="ph"><div><div class="eyebrow">Activity</div><h1>Transactions</h1></div></div>${noTxns(isBiz() ? 'business bank activity' : 'bank or card activity')}`;
   return `<div class="ph"><div><div class="eyebrow">${sp.txns.length.toLocaleString()} transactions${unc ? ` · ${unc} need a category` : ''}</div><h1>Activity</h1></div><button class="btn" data-act="csvtx">${I('down')}Export</button></div>
   <div class="row" style="margin-bottom:14px"><input type="search" id="q" placeholder="Search payee or category" value="${esc(UI.q)}" style="flex:1;min-width:200px;max-width:360px" aria-label="Search transactions">${seg('data-unc', UI.onlyUnc ? 1 : 0, [[0, 'All'], [1, `Needs review${unc ? ' (' + unc + ')' : ''}`]])}</div>
   <div class="card"><p class="sub small" style="margin:0 0 10px">Change a category and Ledgerline offers to apply it to every transaction from the same payee, and remembers it for future imports.</p>
   <div class="scroll"><table><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th></tr>
   ${shown.map(t => `<tr><td class="sub">${dLabel(t.date)}</td><td style="white-space:normal;min-width:180px">${esc(t.desc)}</td><td><select data-cat="${t.id}" aria-label="Category">${opts(t.cat)}</select></td><td class="n num ${t.amt < 0 ? '' : 'up'}">${fmt2(t.amt)}</td></tr>`).join('')}
-  </table></div>${list.length > 300 ? `<p class="sub small">Showing the latest 300 of ${list.length}. Search to narrow down.</p>` : ''}</div>`;
+  </table></div>${list.length > lim ? `<div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap"><span class="sub small">Showing the latest ${lim} of ${list.length.toLocaleString()}. Search to narrow down.</span><button class="btn" data-act="txmore">Show ${Math.min(100, list.length - lim)} more</button></div>` : ''}</div>`;
 }
 function openSettings() {
   const sp = SP(), d = document.createElement('div'); d.className = 'modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
@@ -129,7 +129,7 @@ function readFiles(files) {
 }
 function goTo(view, ds = {}) {
   const sp = SP(); sp.view = view; if (ds.rep) sp.rep = ds.rep; if (ds.ptab) sp.plan = ds.ptab; if (ds.itab) sp.inv.tab = ds.itab;
-  UI.drill = ds.drill !== undefined ? ds.drill || null : view === 'spend' ? UI.drill : null; if (ds.q2) UI.q = ds.q2;
+  UI.drill = ds.drill !== undefined ? ds.drill || null : view === 'spend' ? UI.drill : null; if (ds.q2) UI.q = ds.q2; UI.txLim = 50;
   UI.anim = true; save(); render(); window.scrollTo(0, 0);
 }
 
@@ -140,9 +140,9 @@ function pageBody() {
   if (!hasData(sp)) return viewOnboard();
   if (sp.view === 'txns') return viewTxns();
   if (isBiz()) { const X = bizCtx();
-    return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : sp.view === 'checkup' ? viewCheckupB(X) : viewHomeB(X); }
+    return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB2(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : sp.view === 'checkup' ? viewCheckupB(X) : viewHomeB(X); }
   const X = perCtx();
-  return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'checkup' ? viewCheckup(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
+  return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP2(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'checkup' ? viewCheckup(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
 }
 function render() {
   applyTheme();
@@ -189,6 +189,8 @@ function wire() {
   document.body.ondragover = e => e.preventDefault(); document.body.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) readFiles(e.dataTransfer.files); };
   A('[data-act]', b => b.onclick = e => { const a = b.dataset.act;
     if (a === 'sample') loadSamples(); if (a === 'sample1') loadSamples(isBiz() ? 'b' : 'p');
+    if (a === 'ckall') { const D = [...app.querySelectorAll('details.ck')], o = D.some(d => !d.open); D.forEach(d => d.open = o); b.textContent = o ? 'Close all' : 'Open all'; }
+    if (a === 'txmore') { UI.txLim = (UI.txLim || 50) + 100; render(); }
     if (a === 'ask') openDrawer(); if (a === 'settings') openSettings(); if (a === 'print') window.print();
     if (a === 'addacct') openAcctForm(null, b.dataset.g);
     if (a === 'reset') { sp.scen = { rev: 0, exp: 0 }; save(); render(); }
@@ -200,6 +202,9 @@ function wire() {
   A('[data-edit]', b => b.onclick = () => openAcctForm(b.dataset.edit));
   A('[data-rep]', b => { if (!b.dataset.go) b.onclick = () => { sp.rep = b.dataset.rep; save(); render(); }; });
   A('[data-sper]', b => b.onclick = () => { sp.sper = b.dataset.sper; save(); render(); });
+  A('[data-st]', b => b.onclick = () => { const i = b.dataset.st.indexOf(':'); S.ui = S.ui || {}; S.ui[b.dataset.st.slice(0, i)] = b.dataset.st.slice(i + 1); save(); render(); });
+  wireSpendx();
+  A('a[href^="#ck-"]', a => a.onclick = () => { const d = document.getElementById(a.getAttribute('href').slice(1)); if (d) d.open = true; });
   A('[data-ptab]', b => { if (!b.dataset.go) b.onclick = () => { sp.plan = b.dataset.ptab; save(); render(); }; });
   A('[data-method]', b => b.onclick = () => { sp.method = b.dataset.method; save(); render(); });
   A('[data-growr]', b => b.onclick = () => { sp.grow.r = +b.dataset.growr; save(); render(); });

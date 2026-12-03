@@ -8,6 +8,16 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 
 > You're using 62% of your limit, which can pull your credit score down. That balance costs about $38.53 a month in interest. Paying only the minimum takes 4 years 7 months and $1,266 in interest. Pay $207 this month: it's your highest rate.
 
+## v9: deeper Spending, Plan, Checkup, Credit and Invest; less scrolling
+
+- **Section tabs everywhere** (sticky at the top), so each page shows one focused view instead of one long scroll. Checkup areas fold open; only areas that need attention start open. Activity shows 50 rows with "Show more". Stock ideas expand on tap.
+- **Spending (personal):** Overview · Budgets (one-click budget from your last 3 months, pace marker for today, left/over per category) · Trends (stacked monthly bars, biggest risers and drops, every category's trend and sparkline) · Merchants (visits, average ticket, yearly pace, frequent small spending) · Recurring (subscriptions and bills, tick the ones you'd cancel to see the yearly savings) · Calendar (daily heatmap, paydays, no-spend days, weekend and payday effects measured on everyday spending, leaving out rent and bills).
+- **Spending (business):** Overview · vs. industry (each cost as a share of sales against the typical band, with a 6-month trend) · Trends · Vendors (plus supplier concentration risk) · Recurring · Calendar.
+- **Plan (business):** Cash forecast · Levers & goals (profit goal → sales needed per month and per day open, four ways to close the gap) · Can I afford it? (adds payback: extra sales needed) · Pricing (margin vs. markup, price for a target margin, how much volume a price rise can lose and still win) · Borrowing (payment, interest, coverage after the loan, sales needed to carry it, typical rates by lender type).
+- **Checkup (personal):** five new areas: spending habits, income (stability, side income, 3-paycheck months), subscriptions & bills (price increases, streaming overlap), next 30 days, net worth (1- and 5-year pace).
+- **Credit:** Overview · Your cards (utilization per card, payment to reach 9%, points gained, the statement-date trick) · Timeline (estimated score as your debt plan pays cards down, with milestones) · What it unlocks (typical car-loan and mortgage rates by score tier and the dollar difference).
+- **Invest:** Next dollar (the order to put money, how much each step needs and roughly when you'll get there) and a fee-drag calculator.
+
 ## Personal side
 
 - **Next 30 days & safe to spend (Home):** a day-by-day projection of checking from detected paychecks, bills and your everyday spending pace, with a per-day safe-to-spend that keeps every upcoming bill covered.

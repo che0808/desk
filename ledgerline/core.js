@@ -117,7 +117,7 @@ if (!S) { S = { mode: 'personal', theme: 'light', v3: 1, p: blankP(), b: blankB(
   if (old && old.txns && old.txns.length) { Object.assign(S.b, { txns: old.txns, rules: old.rules || [], open: old.open || 0, name: old.name || '', minCash: old.minCash || 5000 }); S.mode = 'business'; } }
 S.p = Object.assign(blankP(), S.p); S.p.inv = Object.assign(blankP().inv, S.p.inv || {}); S.p.credit = Object.assign(blankP().credit, S.p.credit || {}); S.p.ret = Object.assign(blankP().ret, S.p.ret || {}); S.b = Object.assign(blankB(), S.b);
 const save = () => LS.set('ll2', S);
-const UI = { q: '', onlyUnc: false, drill: null, lastView: '' };
+const UI = { q: '', onlyUnc: false, drill: null, lastView: '', txLim: 50 };
 const isBiz = () => S.mode === 'business';
 const SP = () => isBiz() ? S.b : S.p;
 const hasData = sp => sp.txns.length > 0 || (sp.accts && sp.accts.length > 0);
@@ -136,9 +136,10 @@ function lineChart(o) {
   const W = 640, H = o.h || 230, pl = 54, pb = 26, pt = 14, iw = W - pl - 14, ih = H - pb - pt;
   const all = o.series.flatMap(s => s.pts); if (!all.length) return '';
   const xs = all.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
-  let hi = Math.max(...all.map(p => p[1]), ...(o.refs || []).map(r => r.y)) * 1.08, lo = Math.min(0, ...all.map(p => p[1])); if (hi <= lo) hi = lo + 1;
+  let hi = Math.max(...all.map(p => p[1]), ...(o.refs || []).map(r => r.y)) * 1.08, lo = Math.min(0, ...all.map(p => p[1])); if (o.lo != null) { lo = o.lo; hi = o.hi; } if (hi <= lo) hi = lo + 1;
+  const fy = o.fy || (t => fmt(t, { short: 1 }));
   const X = v => pl + iw * (v - x0) / Math.max(1e-9, x1 - x0), Y = v => pt + ih * (hi - v) / (hi - lo);
-  let g = [lo, (lo + hi) / 2, hi].map(t => `<line x1="${pl}" x2="${W - 14}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line)" stroke-dasharray="2 3"/><text x="${pl - 8}" y="${Y(t) + 4}" text-anchor="end">${fmt(t, { short: 1 })}</text>`).join('');
+  let g = [lo, (lo + hi) / 2, hi].map(t => `<line x1="${pl}" x2="${W - 14}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line)" stroke-dasharray="2 3"/><text x="${pl - 8}" y="${Y(t) + 4}" text-anchor="end">${fy(t)}</text>`).join('');
   for (const [v, l] of o.xl || []) g += `<text x="${X(v)}" y="${H - 6}" text-anchor="middle">${l}</text>`;
   for (const r of o.refs || []) g += `<line x1="${pl}" x2="${W - 14}" y1="${Y(r.y)}" y2="${Y(r.y)}" style="stroke:${r.col}" stroke-dasharray="5 4"/><text x="${W - 16}" y="${Y(r.y) - 6}" text-anchor="end" style="fill:${r.col}">${r.label}</text>`;
   if (o.split != null) g += `<line x1="${X(o.split)}" x2="${X(o.split)}" y1="${pt}" y2="${H - pb}" style="stroke:var(--line)"/><text x="${X(o.split) + 6}" y="${pt + 10}">${o.splitLabel || 'forecast →'}</text>`;

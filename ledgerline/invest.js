@@ -152,7 +152,8 @@ function viewInvest(X) {
     <div class="chips" style="justify-content:flex-start">${['Should I invest or pay off debt?', 'What does bullish mean?', 'How should I invest for a few months?'].map(chipQ).join('')}</div></div>`;
   let body = '';
   const st = styleOf(iv), W = MIXES[st];
-  if (tab === 'overview') {
+  if (tab === 'next') body = nextDollar(X);
+  else if (tab === 'overview') {
     const steps = investSteps(X), now = steps.findIndex(s => !s[2]), PL = investPlan(X), F = FUNDS[iv.broker || 'etf'];
     const split = [[F[1][0], 0.7 * W.s, '#6d5dfc'], [F[1][1], 0.3 * W.s, '#18c8b0'], [F[1][2], W.b + W.c, '#3b82f6']].filter(r => r[1] > 0);
     const B = backtest(W, P.total, PL.mo, +sp.grow.yrs || 30), coach = typeof coachP === 'function' ? coachP(X) : null;
@@ -265,7 +266,7 @@ function viewInvest(X) {
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
       <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['trades', 'Your trades'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['next', 'Next dollar'], ['trades', 'Your trades'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
 const lessonCard = l => `<details class="lesson"><summary><span class="li" style="background:${l.c}">${I(l.cat === 'Risk' ? 'shield' : l.cat.startsWith('Short') ? (/^bear/i.test(l.t) ? 'bear' : 'bull') : l.cat === 'Long-term' ? 'grow' : l.cat.startsWith('Tax') ? 'doc' : 'book')}</span><div><b>${l.t}</b><span>${l.s}</span></div></summary><div class="lb"><p>${l.b}</p><div class="why"><b>Why it matters:</b> ${l.w}</div>${PRO[l.t] ? `<div class="pro"><b>Going deeper:</b> ${PRO[l.t]}</div>` : ''}<button class="chip" data-q="${esc('Explain ' + l.t.toLowerCase())}" style="margin-top:10px">${I('ai')}Ask a follow-up</button></div></details>`;
 function openHoldForm(id) {
@@ -288,6 +289,7 @@ function wireInvest() {
   const iv = S.p.inv, A = (sel, fn) => app.querySelectorAll(sel).forEach(fn);
   wireTrades();
   A('[data-itab]', b => { if (!b.dataset.go) b.onclick = () => { iv.tab = b.dataset.itab; save(); render(); }; });
+  A('[data-ifee]', r => r.oninput = () => { iv.fee = +r.value; save(); liveRender(); });
   A('[data-quiz]', b => b.onclick = () => { iv.quiz[b.dataset.quiz] = +b.dataset.v; if (profileOf(iv.quiz)) iv.style = profileOf(iv.quiz).name; save(); render(); });
   A('[data-act="retake"]', b => b.onclick = () => { iv.quiz = {}; iv.quizOpen = true; save(); render(); });
   A('[data-act="addhold"]', b => b.onclick = () => openHoldForm());
@@ -520,14 +522,36 @@ function viewIdeas(X) {
     <div class="grid g4 crit">${[['1', 'You can explain it', 'What it sells and who pays, in one sentence.'], ['2', 'A real advantage', 'Brand, network, patents, scale or switching costs that rivals can\'t copy.'], ['3', 'It makes money', 'Profitable for years, or a clear path there (marked high risk if not).'], ['4', 'An honest risk', 'Every idea shows the main way it could go wrong.']].map(([n, t, d]) => `<div><b>${n}</b><div><strong>${t}</strong><span>${d}</span></div></div>`).join('')}</div>
     <div class="row" style="gap:10px;margin:14px 0 6px;flex-wrap:wrap">${seg('data-ith', th, STK_THEMES)}</div>
     <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="tiny sub">Risk:</span>${seg('data-irk', String(rk), [['0', 'Any'], ['1', 'Lower'], ['2', 'Medium'], ['3', 'High']])}<span class="tiny sub">${list.length} of ${STK.length} companies${hasIdx ? ' · you already own most of these through your index fund' : ''}</span></div>
-    <div class="ideas">${list.map(([t, n, sec, r, tags, what, why, risk]) => { const R = riskLbl(r); return `<div class="idea"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="tkr">${t}</span><b>${n}</b>${owned.has(t) ? '<span class="pill g">You own it</span>' : ''}</div>
-      <div class="row" style="gap:6px;margin:4px 0"><span class="pill ${R[0]}">${R[1]}</span><span class="pill">${sec}</span></div>
+    <div class="ideas">${list.map(([t, n, sec, r, tags, what, why, risk]) => { const R = riskLbl(r); return `<details class="idea"><summary><span class="tkr">${t}</span><div class="in"><b>${n}</b><span class="tiny sub">${sec}</span></div><span class="pill ${R[0]}">${R[1]}</span>${owned.has(t) ? '<span class="pill g">Owned</span>' : ''}</summary>
       <p class="small"><b>What it does:</b> ${what}</p><p class="small"><b class="up">Why investors own it:</b> ${why}</p><p class="small"><b class="dn">Main risk:</b> ${risk}</p>
-      <div class="row" style="gap:6px;margin-top:auto;padding-top:6px"><button class="chip" data-scgo="${t}">${I('target')}Grade it</button><button class="chip" data-q="${esc('Should I buy ' + n + ' stock?')}">${I('ai')}Ask</button></div></div>`; }).join('') || '<p class="sub small">No companies match those filters.</p>'}</div></div>
+      <div class="row" style="gap:6px;margin-top:auto;padding-top:6px"><button class="chip" data-scgo="${t}">${I('target')}Grade it</button><button class="chip" data-q="${esc('Should I buy ' + n + ' stock?')}">${I('ai')}Ask</button></div></details>`; }).join('') || '<p class="sub small">No companies match those filters.</p>'}</div></div>
   <div class="card mt"><div class="hd"><h2>Ready-made baskets, sized to your money</h2><span class="pill ai">Explore budget ${fmt(explore)}</span></div>
     <p class="small sub" style="margin:0 0 12px">Owning 5–6 picks across sectors beats betting on one. Sized from your ${fmt(P.total)} portfolio: up to 10% for picks (${fmt(explore)}), no single stock over 5% (${fmt(cap)}). The other 90% stays in your index funds.</p>
     ${seg('data-bsk', bk[0], BASKETS.map(b => [b[0], b[1]]))}
     <p class="small" style="margin:12px 0">${bk[2]}</p>
     <div class="buys">${bk[3].map((t, i) => { const x = STK.find(s => s[0] === t), R = riskLbl(x[3]); return `<div class="buy"><span class="tk" style="background:${PCOL[i % PCOL.length]}">${t}</span><div style="min-width:0"><b>${x[1]}</b><span class="tiny sub">${x[2]} · ${R[1].toLowerCase()}</span></div><b class="num">${fmt(per)}</b></div>`; }).join('')}</div>
     <p class="tiny mute" style="margin:12px 0 0">Buy in 2–3 pieces over a few weeks rather than all at once. Write down why you bought each one; sell when that reason stops being true, not because the price dipped. Descriptions reflect each company as of late 2026 and are educational, not advice. Check the latest 10-K on SEC.gov before buying.</p></div>`;
+}
+
+/* ---------- Next dollar: the order to put money, with time to each step; fee drag ---------- */
+function nextDollar(X) {
+  const { sp, A, P } = X, spend = X.spend, kept = P ? Math.max(0, P.kept3) : 0, k401 = sp.accts.filter(a => a.type === '401(k)'), roth = sp.accts.filter(a => a.type === 'Roth IRA');
+  const iraIn = sum(roth.map(a => (+a.contrib || 0) * 12)), hd = X.highDebt, hdBal = sum(hd.map(d => d.bal));
+  const L = [['Starter emergency fund', Math.max(0, 1000 - A.cash), '$1,000 in savings keeps small surprises off a card.'],
+    ['401(k) up to the employer match', k401.some(a => +a.contrib > 0) ? 0 : null, 'Free money: a typical match is 50–100% on the first 3–6% of pay. Ask HR; it may not cost you anything extra per month.'],
+    ['Pay off debt above ~8%', hdBal, hd.length ? `${hd.map(d => `${esc(d.name)} ${d.apr}%`).join(', ')}. Paying a ${hd[0].apr}% card is a guaranteed ${hd[0].apr}% return.` : 'None. Nice.'],
+    ['Emergency fund: 3 months', spend ? Math.max(0, 3 * spend - Math.max(A.cash, 1000)) : null, spend ? `${fmt(3 * spend)} total, in a high-yield savings account.` : 'Import spending to size this.'],
+    [`Roth IRA (${fmt(LIMITS.ira)} a year)`, Math.max(0, LIMITS.ira - iraIn), `Tax-free growth forever. You put in ${fmt(iraIn)} a year now.`],
+    [`401(k) toward the ${fmt(LIMITS.k401)} limit`, null, 'Lowers taxes now. Raise it 1% with every raise.'],
+    ['Taxable brokerage and other goals', null, 'Broad index funds; a home down payment; anything else.']];
+  let t = 0, cur = -1; const rows = L.map(([n, gap, d], i) => { const done = gap === 0, m = gap && kept ? gap / kept : null; if (!done && cur < 0) cur = i; const start = t; if (m) t += m;
+    return `<div class="ladder ${done ? 'done' : i === cur ? 'now' : ''}"><span class="lk">${done ? I('check') : i + 1}</span><div><b>${n}</b><span class="tiny sub">${d}</span></div><div class="n">${done ? '<b class="up">Done</b>' : gap ? `<b class="num">${fmt(gap)}</b><span class="tiny sub">${m ? (start < 0.5 ? '' : `from ~${futMonth(Math.round(start))} · `) + `${m < 1 ? 'under a month' : Math.ceil(m) + ' mo'}` : 'to go'}</span>` : `<span class="tiny sub">${i === 1 ? 'check with HR' : 'ongoing'}</span>`}</div></div>`; });
+  const fee = sp.inv.fee == null ? 0.5 : +sp.inv.fee, bal = Math.max(0, X.A.invest), mo = Math.max(+X.A.invContrib || 0, 100), yrs = 30, grow = r => fv(bal, mo, 7 - r, yrs), base = grow(0.03);
+  return `<div class="card mt plan"><div class="hd"><h2>${I('target')} Where your next dollar should go</h2><span class="pill ai">${kept ? `${fmt(kept)}/mo to put to work` : 'add income & spending to time it'}</span></div>
+    <p class="small sub" style="margin:0 0 12px">Each step only after the one before it. ${cur >= 0 ? `You're on step <b>${cur + 1}</b>: put your next dollar there.` : ''} Times assume all of what you keep each month goes to the current step.</p>${rows.join('')}</div>
+    <div class="card mt"><div class="hd"><h2>What fees really cost</h2><span class="sub small">${fmt(bal)} now + ${fmt(mo)}/mo for ${yrs} years at 7%</span></div>
+      <div class="slider"><span class="small">Your yearly fee</span><input type="range" min="0" max="2" step="0.05" value="${fee}" data-ifee="1" aria-label="Yearly fee percent"><b class="num small">${fee.toFixed(2)}%</b></div>
+      <div class="grid g3" style="gap:10px;margin-top:10px">${[['With a 0.03% index fund', fmt(base, { short: 1 }), ''], [`With your ${fee.toFixed(2)}%`, fmt(grow(fee), { short: 1 }), ''], ['Fees take', fmt(base - grow(fee), { short: 1 }), 'dn']].map(([l, v, c]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num ${c}">${v}</b></div>`).join('')}</div>
+      <p class="small" style="margin:10px 0 0">A fee sounds tiny but comes off every year, compounding. Typical costs: broad index ETFs 0.03–0.10%, target-date funds 0.08–0.75%, actively managed funds 0.5–1%, financial advisors often ~1% on top. Look up any fund's "expense ratio" on the provider's site.</p></div>
+    <p class="disc">Education only, not investment advice. Order follows common planning guidance; your situation (taxes, job benefits, goals) may change it.</p>`;
 }

@@ -136,3 +136,20 @@ Script: `crash.py`. Everything uses the realistic daily simulation with the oil 
 - **Circuit breakers:** cut drawdowns but whipsaw in choppy years (2002–13 returns fall). Optional, not adopted.
 - **Exposure caps:** the most reliable way to cut drawdowns, at a cost of 2–4 pts/yr.
 - **Caveat:** the 2x streams here are approximated as 2/3 of the 3x stream plus 1/3 cash.
+
+## Round: autonomous search batch (2026-12-03)
+
+Scripts: `batch1.py`, `batch2.py`, `btcsleeve.py`, `fomc.py`, `overnight.py`, `yf_more.py`.
+
+- **2x approximation checked against real funds.** Simulated 2x tracks real SSO (12.0% vs 12.3%/yr) and QLD (18.1% vs 17.1%/yr) for 2007–26, with daily correlation 0.97–0.99. The 2/3-of-3x approximation is within 0.4%/yr of an exact 2x stream.
+- **Factor ETFs** (small value IJS/IJJ, equal-weight RSP, dividend growth VIG, momentum MTUM/PDP, low-vol USMV, quality QUAL, all with a 10-month trend filter): each is 1.5–10.4%/yr on its own. Adding them to the machine helps 2002–13 (+1.2 pts) but hurts 2014–26 (−1.3 to −1.6 pts). Not adopted.
+- **Bitcoin trend sleeve** (BTC-USD, 20/50/100-day MA ensemble, monthly rebalanced, beside the machine):
+  - A 10% sleeve over 2015–26 lifts CAGR from 20.0% to 25.2% and cuts DD from 47% to 45%.
+  - **All of the gain came from 2015–21.** In 2022–26 a 10% sleeve gave 25.0% vs 25.4% without it, with DD 25% vs 27%.
+  - If BTC trend earned only 10%/yr, the sleeve would be about neutral (20.3% vs 19.9%). Daily correlation with the machine is 0.19.
+  - Verdict: an optional 5–10% satellite and a bet on crypto, not a proven edge.
+- **Pre-FOMC / announcement-day drift:**
+  - 1994–2010: the S&P averaged 34.6 bp on announcement days vs 2.6 bp on normal days (t=3.2).
+  - 2011–26: it vanished (12.9 bp, t=0.6, then 5.0 bp, t=−0.1).
+  - Decayed after publication. Failed.
+- **Overnight vs daytime:** almost all gains come overnight, but trading in and out daily at 2 bp/day loses to buy-and-hold for SPY and QQQ since 2010. IWM is mixed. Failed after costs.

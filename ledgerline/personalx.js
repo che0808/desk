@@ -15,7 +15,7 @@ function paydaysP(sp) {
 }
 function forecastP(X) {
   const { sp, A } = X; if (!X.P || !A.has) return null;
-  const t0 = todayISO(), pays = paydaysP(sp), bills = billsP(sp, A, 30), rec = new Set(recurringP(sp).map(r => r.k));
+  const t0 = X.asOf || todayISO(), pays = paydaysP(sp), bills = billsP(sp, A, 30, X.asOf), rec = new Set(recurringP(sp).map(r => r.k));
   const tx = sp.txns, end = tx[tx.length - 1].date, from = addDays(end, -60);
   const flex = sum(tx.filter(t => t.date > from && t.amt < 0 && ['need', 'want', 'unc'].includes(CATS_P[t.cat] || 'unc') && !rec.has(merchantKey(t.desc) + '|' + t.cat)).map(t => -t.amt)) / 60;
   const chk = sum(sp.accts.filter(a => a.type === 'Checking').map(a => +a.bal || 0)), start = chk || A.cash, days = []; let bal = start;
@@ -66,7 +66,7 @@ function oddP(sp, P) {
 function spendInsightsP(X) {
   const { sp, P } = X; if (!P || !P.pk) return '';
   const Br = bridgeP(sp, P), O = oddP(sp, P);
-  return `<div class="grid g2 mt"><div class="card"><div class="hd"><h2>Why ${mName(P.k)} was different</h2><span class="sub small">vs ${mName(P.pk)}</span></div>${bridgeView(Br, false, 'What you kept')}</div>
+  return `<div class="grid g2 mt" style="align-items:start"><div class="card"><div class="hd"><h2>Why ${mName(P.k)} was different</h2><span class="sub small">vs ${mName(P.pk)}</span></div>${bridgeView(Br, false, 'What you kept')}</div>
     <div class="card"><div class="hd"><h2>${I('bolt')} Worth a second look</h2>${O.odd.length + O.hikes.length ? `<span class="pill w">${O.odd.length + O.hikes.length}</span>` : '<span class="pill g">All normal</span>'}</div>
     ${O.hikes.map(h => `<div class="vrow"><div><b>${esc(h.name)} raised its price</b><span class="tiny sub">${fmt2(h.from)} → ${fmt2(h.to)}. Check for a cheaper plan or cancel.</span></div><div class="n"><b class="num dn">+${fmt2(h.yr)}</b><span class="tiny sub">a year</span></div></div>`).join('')}
     ${O.odd.map(o => `<div class="vrow"><div><b>${esc(pretty(o.t.desc))}</b><span class="tiny sub">${dLabel(o.t.date)} · ${esc(o.t.cat)} · ${o.why}</span></div><div class="n"><b class="num">${fmt(-o.t.amt)}</b></div></div>`).join('')}

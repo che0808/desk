@@ -113,7 +113,7 @@ function minOnly(bal, apr, pay) { const r = apr / 100 / 12; let b = bal, m = 0, 
 function payoff(debts, extra, method, noRoll) {
   const ds = debts.filter(d => d.bal > 0).map(d => Object.assign({}, d)); if (!ds.length) return null;
   const order = () => ds.filter(d => d.bal > 0.005).sort(method === 'snowball' ? (a, b) => a.bal - b.bal : (a, b) => b.apr - a.apr);
-  const budget = sum(ds.map(d => d.min)) + extra; let m = 0, interest = 0; const series = [[0, sum(ds.map(d => d.bal))]], paidOff = [], first = {};
+  const budget = sum(ds.map(d => d.min)) + extra; let m = 0, interest = 0; const series = [[0, sum(ds.map(d => d.bal))]], snaps = [Object.fromEntries(ds.map(d => [d.id, d.bal]))], paidOff = [], first = {};
   while (ds.some(d => d.bal > 0.005) && m < 600) { m++;
     for (const d of ds) if (d.bal > 0) { const i = d.bal * d.apr / 100 / 12; d.bal += i; interest += i; }
     let left = budget;
@@ -121,8 +121,8 @@ function payoff(debts, extra, method, noRoll) {
     if (noRoll) left = Math.min(left, extra);
     for (const d of order()) { if (left <= 0.005) break; const p = Math.min(left, d.bal); d.bal -= p; left -= p; if (m === 1) first[d.id] = (first[d.id] || 0) + p; }
     for (const d of ds) if (d.bal <= 0.005 && !paidOff.find(x => x.id === d.id)) { d.bal = 0; paidOff.push({ id: d.id, name: d.name, m }); }
-    series.push([m, sum(ds.map(d => Math.max(0, d.bal)))]); }
-  return { months: m, interest, series, paidOff, first, never: m >= 600, budget, order: debts.filter(d => d.bal > 0).slice().sort(method === 'snowball' ? (a, b) => a.bal - b.bal : (a, b) => b.apr - a.apr) };
+    series.push([m, sum(ds.map(d => Math.max(0, d.bal)))]); snaps.push(Object.fromEntries(ds.map(d => [d.id, Math.max(0, d.bal)]))); }
+  return { months: m, interest, series, snaps, paidOff, first, never: m >= 600, budget, order: debts.filter(d => d.bal > 0).slice().sort(method === 'snowball' ? (a, b) => a.bal - b.bal : (a, b) => b.apr - a.apr) };
 }
 const fv = (pv, mo, r, yrs) => { const i = r / 100 / 12; let b = pv; for (let k = 0; k < yrs * 12; k++) b = b * (1 + i) + mo; return b; };
 function recurringP(sp) {
@@ -134,8 +134,8 @@ function recurringP(sp) {
     if (ms.size >= 2 && arr.length / ms.size <= 1.4 && Math.max(...amts) / Math.min(...amts) <= 1.7) out.push({ k, name: pretty(arr[arr.length - 1].desc), cat: arr[0].cat, amt: avg(amts), day: Math.round(avg(arr.map(t => +t.date.slice(8, 10)))) }); }
   return out.sort((a, b) => b.amt - a.amt);
 }
-function billsP(sp, A, days = 30) {
-  const t0 = todayISO(), out = [], rec = recurringP(sp).filter(r => r.cat !== 'Savings & investing' && !(A.loans.length && r.cat === 'Loan payments'));
+function billsP(sp, A, days = 30, asOf) {
+  const t0 = asOf || todayISO(), out = [], rec = recurringP(sp).filter(r => r.cat !== 'Savings & investing' && !(A.loans.length && r.cat === 'Loan payments'));
   for (let i = 0; i <= days; i++) { const d = addDays(t0, i), dom = +d.slice(8, 10);
     for (const r of rec) if (r.day === dom) out.push({ date: d, name: r.name, cat: r.cat, amt: r.amt });
     for (const a of A.cards.concat(A.loans)) if (+a.bal > 0 && +a.due === dom) out.push({ date: d, name: a.name, cat: a.g === 'card' ? `Minimum ${fmt(+a.min)} · balance ${fmt(+a.bal)}` : 'Loan payment', amt: +a.min || 0, acct: a.id }); }

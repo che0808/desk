@@ -8,6 +8,35 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 
 > You're using 62% of your limit, which can pull your credit score down. That balance costs about $38.53 a month in interest. Paying only the minimum takes 4 years 7 months and $1,266 in interest. Pay $207 this month: it's your highest rate.
 
+## v10: accuracy pass and polish
+
+**Every number re-checked.** A separate script recomputes 25 figures straight from the raw transactions and compares them with what each page shows. All 25 match: income, spending, net worth, card use, budgets, calendar, merchant totals, safe-to-spend, sales, margin, break-even, books balancing, loan payments and pricing.
+
+**Forecasts backtested.** We cut the data off at earlier dates, ran the forecast, then compared it with what actually happened next.
+- Personal 30-day forecast (5 test dates): income within about 3%, spending within about 6% on average, low point usually within about $150.
+- Business 13-week forecast (5 test dates): error of 3–10% of sales. The actual result landed inside the "likely" range every time.
+
+**Business forecast fixes:**
+- Payroll paid twice a month is now detected correctly.
+- Newer businesses are no longer understated: weekly averages use the history that actually exists.
+- A damped sales trend is built in.
+- Bills due on the 31st still land in 30-day months.
+- The Plan page shows the likely range and the trend it used, and warns when there are under 8 weeks of history.
+
+**Facts refreshed (late 2026):**
+- 2026 IRA $7,500, 401(k) $24,500, HSA $4,400 / $8,750.
+- High-yield savings about 4%.
+- Car-loan and mortgage rates by credit tier (Experian).
+- SBA 7(a) about 9.5–13.5%.
+- Pattern-day-trader rule replaced by intraday margin rules (FINRA, June 2026).
+- Fidelity's savings-by-age guideline.
+
+**Fixes and polish:**
+- The business "unusual charges" card no longer flags routine payroll and rent.
+- One-off vendor payments are no longer projected over a year.
+- New "Everyday spending" panel.
+- Section tabs on phones keep the chosen tab in view and fade at the edge when more tabs are off-screen.
+
 ## v9: deeper Spending, Plan, Checkup, Credit and Invest; less scrolling
 
 - **Section tabs everywhere** (sticky at the top), so each page shows one focused view instead of one long scroll. Checkup areas fold open; only areas that need attention start open. Activity shows 50 rows with "Show more". Stock ideas expand on tap.

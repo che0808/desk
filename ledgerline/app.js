@@ -147,8 +147,10 @@ function pageBody() {
 function render() {
   applyTheme();
   if (!hasData(S.p) && !hasData(S.b)) { app.innerHTML = viewLanding(); wire(); return; }
-  app.innerHTML = shell(pageBody()); if (UI.anim) countUp(); UI.anim = false; wire();
+  app.innerHTML = shell(pageBody()); if (UI.anim) countUp(); UI.anim = false; wire(); segFit();
 }
+/* keep the chosen section tab in view on narrow screens, and fade the edge when more tabs are off-screen */
+function segFit() { document.querySelectorAll('.stabs .seg').forEach(s => { const on = s.querySelector('button.on'); if (on && s.scrollWidth > s.clientWidth) s.scrollLeft = Math.max(0, on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2); const f = () => s.classList.toggle('more', s.scrollLeft + s.clientWidth < s.scrollWidth - 4); f(); s.onscroll = f; }); }
 /* live update: rebuild the page off-screen and patch only what changed, so a slider keeps working mid-drag */
 function morph(a, b) {
   if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
@@ -166,7 +168,7 @@ function liveRender() {
   if (liveQ) return; liveQ = requestAnimationFrame(() => { liveQ = 0;
     if (!hasData(S.p) && !hasData(S.b)) return; const t = document.createElement('div'); t.innerHTML = shell(pageBody());
     const ac = [...app.childNodes], bc = [...t.childNodes]; for (let i = 0; i < Math.max(ac.length, bc.length); i++) { if (!ac[i]) app.appendChild(bc[i]); else if (!bc[i]) ac[i].remove(); else morph(ac[i], bc[i]); }
-    app.querySelectorAll('.fade-in').forEach(e => e.classList.remove('fade-in')); wire(); });
+    app.querySelectorAll('.fade-in').forEach(e => e.classList.remove('fade-in')); wire(); document.querySelectorAll('.stabs .seg').forEach(s => s.classList.toggle('more', s.scrollLeft + s.clientWidth < s.scrollWidth - 4)); });
 }
 /* numbers count up from zero when a page opens */
 function countUp() {

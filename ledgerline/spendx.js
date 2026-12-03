@@ -9,7 +9,7 @@ const MODEX = b => b ? { M: MB, CATS: CATS_B, col: c => PAL[Object.keys(CATS_B).
 const isSpend = (b, t) => t.amt < 0 && MODEX(b).M.spendTypes.includes(MODEX(b).CATS[t.cat] || 'unc');
 function catMonthly(sp, b, months) { const o = {}, ix = Object.fromEntries(months.map((k, i) => [k, i])); for (const t of sp.txns) { const i = ix[mKey(t.date)]; if (i == null || !isSpend(b, t)) continue; (o[t.cat] = o[t.cat] || months.map(() => 0))[i] -= t.amt; } return o; }
 function merchantsOf(sp, b, months) { const set = new Set(months), o = {};
-  for (const t of sp.txns) { if (!set.has(mKey(t.date)) || !isSpend(b, t) || (!b && (CATS_P[t.cat] === 'debt' || t.cat === 'Housing'))) continue; const k = merchantKey(t.desc) || t.desc; const m = o[k] = o[k] || { name: pretty(t.desc), cat: t.cat, total: 0, n: 0, last: t.date, amts: [] }; m.total -= t.amt; m.n++; m.amts.push(-t.amt); if (t.date > m.last) m.last = t.date; }
+  for (const t of sp.txns) { if (!set.has(mKey(t.date)) || !isSpend(b, t) || (!b && (CATS_P[t.cat] === 'debt' || t.cat === 'Housing'))) continue; const k = merchantKey(t.desc) || t.desc; const m = o[k] = o[k] || { k, name: pretty(t.desc), cat: t.cat, total: 0, n: 0, last: t.date, amts: [] }; m.total -= t.amt; m.n++; m.amts.push(-t.amt); if (t.date > m.last) m.last = t.date; }
   return Object.values(o).map(m => Object.assign(m, { avg: m.total / m.n })).sort((a, b2) => b2.total - a.total); }
 function dailyOf(sp, b, k, keep) { const n = new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate(), d = Array(n).fill(0); for (const t of sp.txns) if (mKey(t.date) === k && isSpend(b, t) && (!keep || keep(t))) d[+t.date.slice(8, 10) - 1] -= t.amt; return d; }
 /* everyday spending: leaves out rent, payroll, bills and other repeating charges so patterns aren't driven by the 1st of the month */
@@ -48,7 +48,7 @@ function viewSpendP2(X) {
     body = `<div class="grid g12"><div class="card">${donut(donutItems(items), 'Spent')}
       <h2 style="margin-top:14px">The 50/30/20 check</h2><div class="stack" style="margin-top:10px"><i style="width:${pct(inc ? needs / Math.max(inc, needs + wants) : 0)};background:var(--c1)"></i><i style="width:${pct(inc ? wants / Math.max(inc, needs + wants) : 0)};background:var(--c3)"></i><i style="flex:1;background:var(--c4)"></i></div>
       ${bar('Needs', needs, 0.5, 'var(--c1)')}${bar('Wants', wants, 0.3, 'var(--c3)')}${bar('Saved', saved, 0.2, 'var(--c4)')}
-      <p class="small sub" style="margin:10px 0 0">${inc ? (wants / inc > 0.3 ? `Wants are ${pct(wants / inc)} of income. Trimming toward 30% frees about ${fmt((wants - 0.3 * inc) / n)} a month.` : saved / inc >= 0.2 ? 'You hit the 20% savings target.' : `You keep ${pct(saved / inc)}. Each 5 points closer to 20% is about ${fmt(0.05 * inc / n)} a month.`) : ''}</p></div>
+      <p class="small sub" style="margin:10px 0 0">${inc ? (wants / inc > 0.3 ? `Wants are ${pct(wants / inc)} of income. Trimming toward 30% frees about ${fmt((wants - 0.3 * inc) / n)} a month.` : saved / inc >= 0.2 ? 'You hit the 20% savings target.' : `You keep ${pct(saved / inc)}. Each 5 points closer to 20% is about ${fmt(0.05 * inc / n)} a month.`) : ''}</p>${everydayBox(sp, cur)}</div>
       <div class="card"><div class="hd"><h2>By category</h2><span class="sub small">${fmt(tot)} · tap to dig in</span></div>${catRows(items, inc, 'income')}</div></div>${spendInsightsP(X)}`;
   } else if (tab === 'bud') body = budgetsP(X);
   else if (tab === 'trend') body = trendsTab(sp, false, P.months.slice(-6), P.months.slice(-6).map(k => P.M[k].inc));
@@ -56,6 +56,13 @@ function viewSpendP2(X) {
   else if (tab === 'rec') body = recurTabP(X);
   else body = calTab(sp, false, P.months);
   return head + body;
+}
+/* everyday spending (no rent, loans or repeating bills): what a normal day costs */
+function everydayBox(sp, cur) {
+  const ev = everyday(sp, false), T = sp.txns.filter(t => cur.includes(mKey(t.date)) && isSpend(false, t) && ev(t)); if (T.length < 5) return '';
+  const today = todayISO(), days = sum(cur.map(k => mKey(today) === k ? +today.slice(8, 10) : new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate())), tot = -sum(T.map(t => t.amt));
+  const big = T.slice().sort((a, b) => a.amt - b.amt)[0];
+  return `<h2 style="margin-top:18px">Everyday spending</h2><p class="sub tiny" style="margin:2px 0 10px">Leaves out rent, loans and repeating bills.</p><div class="grid g3 kp3">${[['Per day', fmt(tot / days), `${fmt(tot / days * 7)} a week`], ['Purchases', String(T.length), `about ${(T.length / days * 7).toFixed(1)} a week`], ['Typical buy', fmt(tot / T.length), `largest ${fmt(-big.amt)}, ${esc(pretty(big.desc))}`]].map(([l, v, s]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num">${v}</b><div class="tiny mute">${s}</div></div>`).join('')}</div>`;
 }
 function budgetsP(X) {
   const { sp, P } = X, k = P.k, L3 = P.months.slice(-3), CM = catMonthly(sp, false, L3), now = mKey(todayISO()) === k, dIn = new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate(), day = now ? new Date().getDate() : dIn;
@@ -81,13 +88,15 @@ function trendsTab(sp, b, months, incomes) {
       ${rows.map(r => `<tr><td><i class="kd" style="background:${M.col(r.c)}"></i>${esc(r.c)}</td><td class="num">${fmt(avg(r.v))}</td><td class="num hm">${fmt(r.a)} → ${fmt(r.z)}</td><td class="num">${trendCell(r.v)}</td><td class="hm">${spark(r.v, M.col(r.c))}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function merchTab(sp, b, months, n) {
+  /* months (in all history) a merchant shows up in: a single visit ever isn't projected over a year */
+  const moBy = {}; for (const t of sp.txns) if (t.amt < 0) { const k = merchantKey(t.desc) || t.desc; (moBy[k] = moBy[k] || new Set()).add(mKey(t.date)); } const seenMo = k => moBy[k] ? moBy[k].size : 0;
   const L = merchantsOf(sp, b, months), M = MODEX(b), perYr = 12 / n, freq = L.filter(m => m.n >= Math.max(3, n * 3) && m.avg < 60).sort((x, y) => y.n - x.n)[0], small = sp.txns.filter(t => months.includes(mKey(t.date)) && isSpend(b, t) && -t.amt < 15), top = L[0];
   const conc = b ? (() => { const cg = L.filter(m => CATS_B[m.cat] === 'cogs'), t = sum(cg.map(m => m.total)); return cg[0] && t ? [cg[0], cg[0].total / t] : null; })() : null;
   return `<div class="grid g3 kp3">${[[b ? 'Vendors paid' : 'Places you spent', String(L.length), `${months.length} month${months.length > 1 ? 's' : ''}`], [b ? 'Top vendor' : 'Top merchant', top ? esc(top.name) : '—', top ? `${fmt(top.total)} · ${pct(top.total / (sum(L.map(m => m.total)) || 1))} of spending` : ''], [b ? 'Small purchases' : 'Small purchases', String(small.length), `under $15 · ${fmt(-sum(small.map(t => t.amt)))} total`]].map(([l, v, s]) => `<div class="mini"><div class="tiny sub">${l}</div><b class="num" style="font-size:17px">${v}</b><div class="tiny mute">${s}</div></div>`).join('')}</div>${b ? '' : '<p class="tiny mute" style="margin:8px 2px 0">Rent and loan payments are left out here; they\'re under Recurring.</p>'}
     ${freq ? `<div class="verdict w mt"><div><b>${esc(freq.name)}: ${freq.n} visits, ${fmt(freq.total)}</b><p class="small" style="margin:4px 0 0">About ${fmt2(freq.avg)} each time. Cutting visits in half saves about <b>${fmt(freq.total / 2 * perYr)} a year</b>. Small, frequent purchases are usually the easiest place to find money.</p></div></div>` : ''}
     ${conc && conc[1] > 0.5 ? `<div class="verdict w mt"><div><b>${esc(conc[0].name)} is ${pct(conc[1])} of your supply spending</b><p class="small" style="margin:4px 0 0">Relying on one supplier is a risk if they raise prices or run short. One competing quote a year keeps them honest.</p></div></div>` : ''}
     <div class="card mt"><div class="tscroll"><table class="trt"><thead><tr><th>${b ? 'Vendor' : 'Merchant'}</th><th class="num">${b ? 'Payments' : 'Visits'}</th><th class="num hm">Avg</th><th class="num">Total</th><th class="num hm">Yearly pace</th></tr></thead><tbody>
-      ${L.slice(0, 25).map(m => `<tr><td class="wr"><i class="kd" style="background:${M.col(m.cat)}"></i><b>${esc(m.name)}</b><div class="tiny sub">${esc(m.cat)} · last ${dLabel(m.last)}</div></td><td class="num">${m.n}</td><td class="num hm">${fmt2(m.avg)}</td><td class="num"><b>${fmt(m.total)}</b></td><td class="num hm">${fmt(m.total * perYr)}</td></tr>`).join('')}</tbody></table></div>${L.length > 25 ? `<p class="tiny mute" style="margin:8px 0 0">Top 25 of ${L.length}.</p>` : ''}</div>`;
+      ${L.slice(0, 25).map(m => `<tr><td class="wr"><i class="kd" style="background:${M.col(m.cat)}"></i><b>${esc(m.name)}</b><div class="tiny sub">${esc(m.cat)} · last ${dLabel(m.last)}</div></td><td class="num">${m.n}</td><td class="num hm">${fmt2(m.avg)}</td><td class="num"><b>${fmt(m.total)}</b></td><td class="num hm">${seenMo(m.k) > 1 ? fmt(m.total * perYr) : '<span class="mute">one-off</span>'}</td></tr>`).join('')}</tbody></table></div>${L.length > 25 ? `<p class="tiny mute" style="margin:8px 0 0">Top 25 of ${L.length}.</p>` : ''}</div>`;
 }
 function recurTabP(X) {
   const { sp } = X, R = recurringP(sp), cancel = new Set(sp.cancel || []), subs = R.filter(r => r.cat === 'Subscriptions'), bills = R.filter(r => r.cat !== 'Subscriptions'), saveYr = sum(R.filter(r => cancel.has(r.k)).map(r => r.amt * 12));

@@ -63,7 +63,7 @@ const LESSONS = [
   L('Risk', 'Where to park short-term money', 'For money you need within about 2 years.', 'High-yield savings accounts (FDIC insured, withdraw any time), Treasury bills (4 to 52 weeks, backed by the US government, interest is free of state tax), CDs (fixed rate, penalty to withdraw early) and money market funds (very low risk). Stocks can easily be down 20% exactly when you need the money.', 'Money for rent, tuition, a car or a move belongs here, not in stocks.', /t.?bills?|treasur|\bcds?\b|money market|high.yield|park/, '#3b82f6'),
   L('Risk', 'Crypto', 'High risk, high volatility.', 'Bitcoin and other crypto assets have risen enormously and have also fallen 70% or more several times. They don\'t produce earnings or interest, so their price depends on what the next buyer will pay. Many planners suggest keeping crypto to 5% or less of what you invest.', 'Only invest what you could watch drop by half without selling.', /crypto|bitcoin|\bbtc\b|ethereum/, '#ec4899'),
   L('Risk', 'The reality of day trading', 'Most people lose.', 'Research on day traders is sobering. A study of Brazilian day traders found that about 97% of those who kept at it for more than 300 days lost money. Costs, taxes and competing against professionals with better data add up.', 'If you trade, use a small "learning" amount you can afford to lose, and keep the rest in long-term index funds.', /day trad/, '#ef4467'),
-  L('Risk', 'Pattern day trader rule', 'The $25,000 rule.', 'Under FINRA\'s pattern day trader rule, making four or more day trades within five business days in a margin account requires at least $25,000 in the account, or the broker restricts trading. The rule has been under review, so check your broker\'s current policy.', 'Small accounts that trade often get flagged quickly.', /pattern day|\bpdt\b/, '#64748b'),
+  L('Risk', 'Pattern day trader rule', 'The old $25,000 rule, and what replaced it.', 'For years, FINRA\'s pattern day trader rule required $25,000 in a margin account to make four or more day trades in five business days. The SEC approved FINRA\'s change in April 2026, and from June 4, 2026 the rule was replaced with intraday margin requirements. Brokers may keep the old limits until October 2027, and the $2,000 minimum to trade on margin still applies.', 'Check your broker\'s current day-trading policy. Fewer limits doesn\'t change the odds: most frequent traders still lose money.', /pattern day|\bpdt\b/, '#64748b'),
   L('Risk', 'Margin', 'Investing with borrowed money.', 'Margin is a loan from your broker to buy more than you could with your own cash. It magnifies gains and losses, you pay interest, and if prices fall far enough the broker can sell your holdings without asking (a margin call).', 'Avoid margin until you have years of experience.', /margin/, '#ef4467')
 ];
 
@@ -359,7 +359,8 @@ const FUNDS = {
   fid: ['Fidelity', [['FSKAX', 'Fidelity Total Market Index'], ['FTIHX', 'Fidelity Total International Index'], ['FXNAX', 'Fidelity U.S. Bond Index']], 'Mutual funds with $0 minimums. Set up automatic investments under "Transfers".'],
   sch: ['Schwab', [['SWTSX', 'Schwab Total Stock Market Index'], ['SWISX', 'Schwab International Index'], ['SWAGX', 'Schwab U.S. Aggregate Bond Index']], 'Schwab index mutual funds, $1 minimums. Use "Automatic Investing" to buy every month.']
 };
-const LIMITS = { year: 2026, ira: 7500, k401: 24500 };
+/* IRS Notice 2025-67 (401k, IRA) and Rev. Proc. 2025-19 (HSA) */
+const LIMITS = { year: 2026, ira: 7500, k401: 24500, hsa: 4400, hsaF: 8750 };
 function investPlan(X) {
   const sp = S.p, iv = sp.inv, st = styleOf(iv), w = MIXES[st], mo = +sp.grow.mo, A = X.A, P = X.P, out = [];
   const cards = X.highDebt.filter(d => d.g === 'card'), spare = P ? Math.max(0, P.kept3) : 0, spend = X.spend;
@@ -368,7 +369,7 @@ function investPlan(X) {
     out.push(['r', `Your best "investment" right now is ${esc(top.name)}`, `Paying off ${fmt(tot)} of card debt at up to ${top.apr}% is a guaranteed ${top.apr}% return. Stocks have averaged about 10% a year, with no guarantee. Put every spare dollar${spare ? ` (about ${fmt(spare)} a month lately)` : ''} on your cards${pl && !pl.never ? `: they're gone by <b>${futMonth(pl.months)}</b>` : ''}. Keep only your current automatic investing going until then.`]); }
   if (spend && A.cash < spend) out.push(['w', 'Build a 1-month cushion before investing more', `You have ${fmt(A.cash)} in cash, less than one month of spending (${fmt(spend)}). Park savings in a high-yield savings account first.`]);
   const roth = Math.min(mo, Math.round(LIMITS.ira / 12)), rest = Math.max(0, mo - roth);
-  out.push(['g', `Then invest ${fmt(mo)} a month, automatically`, `Put ${fmt(roth)}/mo in a <b>Roth IRA</b> (${LIMITS.year} limit: ${fmt(LIMITS.ira)} a year, if you earn under about $150k single)${rest ? ` and the other ${fmt(rest)}/mo in your 401(k) or a regular brokerage account` : ''}. Schedule it for the day after payday so you never see the money.`]);
+  out.push(['g', `Then invest ${fmt(mo)} a month, automatically`, `Put ${fmt(roth)}/mo in a <b>Roth IRA</b> (${LIMITS.year} limit: ${fmt(LIMITS.ira)} a year, if you earn under $153k single or $242k married)${rest ? ` and the other ${fmt(rest)}/mo in your 401(k) or a regular brokerage account` : ''}. Schedule it for the day after payday so you never see the money.`]);
   return { out, st, w, mo, roth, rest };
 }
 const SC = [

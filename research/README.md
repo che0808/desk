@@ -153,3 +153,23 @@ Scripts: `batch1.py`, `batch2.py`, `btcsleeve.py`, `fomc.py`, `overnight.py`, `y
   - 2011–26: it vanished (12.9 bp, t=0.6, then 5.0 bp, t=−0.1).
   - Decayed after publication. Failed.
 - **Overnight vs daytime:** almost all gains come overnight, but trading in and out daily at 2 bp/day loses to buy-and-hold for SPY and QQQ since 2010. IWM is mixed. Failed after costs.
+
+## Round: maximum growth (2026-12-03)
+
+**The user's goal is the highest yearly return.** Scripts: `maxcagr.py`, `maxcombo.py`. All runs use the realistic simulation, 4 tranches and the oil filter.
+
+| Setup | 2002–26 | 2002–13 | 2014–26 | Max DD | Worst single rebalance-date run |
+|---|---|---|---|---|---|
+| 2x funds @ 1.0x | 17.7% | 14.8% | 20.5% | 47% | 15.7% |
+| 2x funds @ 1.5x | 23.8% | 19.9% | 27.4% | 67% | 18.6% |
+| **2x funds @ 1.75x** | **26.3%** | 22.1% | 30.2% | 75% | 16.1% |
+| 2x funds @ 2.0x | 28.2% | 24.0% | 32.2% | 83% | **−100% (wiped out)** |
+| 3x funds @ 1.5x | 22.7% | 21.1% | 24.2% | 83% | **−100%** |
+
+- **1.75x on 2x funds is the highest leverage where no rebalance schedule hits zero.** Above that, at least one schedule is wiped out in March 2020; only the 4-tranche split keeps the average alive.
+- **Adding a BTC trend sleeve, 2015–26:**
+  - 1.75x + 20% BTC: 38.9%/yr, DD 67%; 2022–26: 36.2%.
+  - 1.75x + 30% BTC: 43.5%/yr, DD 62%; 2022–26: 34.4%.
+  - Much of the BTC benefit comes from 2015–21.
+- **Max-growth setup now reported weekly:** 2x funds @ 1.75x, 4 tranches, oil filter, plus a 20% BTC trend sleeve.
+- **Margin:** the total exposure is often more than 3x the account. That exceeds a standard Reg-T margin account (2x), so it needs portfolio margin or index futures (e.g. Micro E-mini).

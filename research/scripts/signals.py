@@ -42,12 +42,12 @@ try:
 except Exception:
     d_txt = "n/a"
 spike = yoy > 0.25
-overlay = 0.0 if spike else 1.5
+overlay = 0.0 if spike else 1.0   # 1.0x: 1.5x risked total loss in March 2020 on some rebalance dates (see README)
 final = w * Lvt * overlay
 final = final[final > 0.0005].sort_values(ascending=False)
 
 print(f"Decision as of {t.date()} for next month")
-print(f"Oil filter: WTI {oil_m.strftime('%b %Y')} vs a year earlier {yoy:+.0%} -> {'SPIKE: hold CASH' if spike else 'calm: run system at 1.5x'}")
+print(f"Oil filter: WTI {oil_m.strftime('%b %Y')} vs a year earlier {yoy:+.0%} -> {'SPIKE: hold CASH' if spike else 'calm: run system at 1.0x'}")
 print(f"  early warning: latest monthly {o.index[-1].strftime('%b %Y')} {latest_yoy:+.0%}; latest daily {d_txt}")
 print(f"Vol-target leverage {Lvt:.2f}x x overlay {overlay}x = total {Lvt*overlay:.2f}x of account")
 print("Top-5 strategies by 3-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))

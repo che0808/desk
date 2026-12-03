@@ -96,3 +96,20 @@ Scripts: `maxit.py`, `dip2.py`. Rules are picked on 2002–13 and checked on 201
   - It beats constant leverage at the same average in both periods, by about 2–5%/yr, with similar or lower drawdowns.
   - Example: 1.5x→2x after a 10% dip makes 26.1% (DD 41%) in 2002–13 and 40.5% (DD 54%) in 2014–26. The same-average constant 1.74x makes 21.5%/46% and 37.6%/55%.
   - It does **not** help a simple market-plus-trend system in 1927–2001. So the effect may be specific to the diversified machine. Treat it as a strong candidate.
+
+## Round: realistic daily simulation, a reality check (2026-12-03)
+
+Scripts: `dmach.py`, `drift.py`, `grid.py`, `fragile.py`, `tax.py`.
+
+`drift.py` simulates the real thing day by day. At each rebalance it buys actual positions, lets them drift, and carries a real margin loan. Drawdowns are measured daily.
+
+**Findings:**
+- **Hidden drawdown:** the monthly model understated max drawdown. With 1.5x on the last trading day of each month, the true worst is **65%** (2020-02-19 to 2020-03-18), not 49%.
+- **Timing fragility:** results depend heavily on the rebalance day. Exact month-end gives 30.6% for 2014–26. Shifting the rebalance −10 to +10 trading days gives a median of only **17.5%**, a median DD of 85%, and a **total wipeout** at −10 days. On that date, ~9x effective exposure (1.5x × vol-target 2x × 3x ETFs) hit March 2020.
+- **Robust settings across all rebalance days:**
+  - 1.0x + oil: median 13.5% (2002–13) and 18.2% (2014–26), DD about 65%.
+  - 0.75x + oil: 11.1% / 15.2%, DD about 50%.
+- **Parameter grid** (top-k, lookback, EW share): picking on 2002–13 *hurts* 2014–26 (correlation −0.57). Keep the defaults; the grid median in test was 32.8% at month-end.
+- **Dropping strategies:** no stream is reliably harmful (leave-one-out correlation −0.09). Keep all.
+- **Taxes:** in a taxable account the monthly turnover makes nearly all gains short-term. 1.0x + oil: 15.9% pre-tax becomes about 11.4% after a 30% tax. Use a Roth IRA or other tax-advantaged account if possible.
+- **Change made:** `signals.py` now defaults to **1.0x** when oil is calm, not 1.5x. Buy-the-dip leverage is **not** recommended, because it adds leverage exactly when crash risk is highest.

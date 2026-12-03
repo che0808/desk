@@ -19,7 +19,7 @@ function viewGoals(X) {
       <div class="ubar fbar" style="margin:12px 0"><i style="width:${(100 * p).toFixed(1)}%;background:var(--grad)"></i></div>
       <div class="gin"><label class="field">Goal<input type="number" data-goal="${g.id}" data-k="target" value="${g.target}" step="100" inputmode="decimal"></label><label class="field">Saved<input type="number" data-goal="${g.id}" data-k="saved" value="${g.saved}" step="50" inputmode="decimal"></label></div>
       <div class="slider" style="margin:10px 0 0"><span class="small">Months</span><input type="range" min="1" max="120" value="${mo}" data-goal="${g.id}" data-k="months" aria-label="Months to goal"><b class="num small">${mo}</b></div>
-      <div class="row tiny" style="justify-content:space-between;margin-top:8px;gap:8px"><span><b>Keep it in:</b> ${where[0]}</span><button class="btn ghost" data-delgoal="${g.id}" style="min-height:28px;padding:0 8px;color:var(--mute)">Remove</button></div></div>`).join('')}</div>
+      <div class="row tiny" style="justify-content:space-between;margin-top:8px;gap:8px"><span><b>Keep it in:</b> ${where[0]}</span><button class="btn ghost" data-delgoal="${g.id}" style="min-height:34px;padding:0 10px;color:var(--mute)">Remove</button></div></div>`).join('')}</div>
     ${!rows.length ? '<p class="sub small">Add something you\'re saving for: an emergency fund, a move, a car, a trip.</p>' : ''}</div>
     <div class="card mt"><h2>How to actually hit them</h2><div class="slist" style="margin-top:8px">
       <div class="it"><span class="pill g">1</span><div class="small"><b>One account per goal.</b> Most online banks (Ally, SoFi, Capital One 360, Marcus) let you make free sub-accounts or "buckets". Seeing "Car: $1,240" makes it real.</div></div>

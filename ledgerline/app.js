@@ -4,7 +4,7 @@ const NAV = {
   b: [['home', 'Home', 'home'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
 };
 const MODE = () => isBiz() ? MB : MP;
-const fileInput = (cls = '') => `<input type="file" class="file ${cls}" accept=".csv,text/csv" hidden multiple>`;
+const fileInput = (cls = '') => `<input type="file" class="file ${cls}" accept=".csv,text/csv,.json,application/json" hidden multiple>`;
 
 function shell(body) {
   const sp = SP(), key = isBiz() ? 'b' : 'p', nm = shortName(sp) || (isBiz() ? 'Your business' : 'You');
@@ -94,6 +94,7 @@ function openSettings() {
     <span class="tiny mute" style="font-weight:500">Paste an Anthropic API key to have Claude answer your questions with your real numbers. Get one at console.anthropic.com (usage is billed to your Anthropic account, typically a few cents per question). The key is saved <b>only in this browser</b>, is never included in exports, and is sent only to Anthropic.</span>
     <div class="row" style="gap:8px"><input type="password" id="s_key" placeholder="${aiKey() ? '•••••••• saved' : 'sk-ant-…'}" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-s="key">${aiKey() ? 'Replace' : 'Save'}</button>${aiKey() ? '<button class="btn" data-s="nokey" style="color:var(--neg)">Remove</button>' : ''}</div></div>
   <div class="field">Appearance${seg('data-theme-set', S.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+  <div class="field">Install as an app<span class="tiny sub" style="font-weight:500">${window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'You are using the installed app. ✓' : `<b>iPhone/iPad:</b> open this page in Safari, tap Share, then <b>Add to Home Screen</b>. <b>Android/Chrome:</b> ${UI.installEvt ? '' : 'tap ⋮ then <b>Install app</b>, or '}use the button below. <b>Computer:</b> click the install icon in the address bar. It opens full-screen, works offline, and keeps your data on this device.`}</span>${UI.installEvt ? '<button class="btn p" data-s="install" style="margin-top:6px">Install Ledgerline</button>' : ''}</div>
   <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn" data-s="sample">Load sample data</button><button class="btn" data-s="clear" style="color:var(--neg)">Delete ${isBiz() ? 'business' : 'personal'} data</button></div>
   <p class="tiny mute" style="margin:0">Everything is stored in this browser only. Clearing your browser data removes it.</p>
   <button class="btn p" data-x>Done</button></div></div>`;
@@ -104,6 +105,7 @@ function openSettings() {
   const so = d.querySelector('#s_open'); if (so) so.onchange = e => { sp.open = +e.target.value || 0; save(); };
   const sm = d.querySelector('#s_min'); if (sm) sm.onchange = e => { sp.minCash = +e.target.value || 0; save(); };
   d.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = () => { S.theme = b.dataset.themeSet; save(); applyTheme(); d.querySelectorAll('[data-theme-set]').forEach(x => x.classList.toggle('on', x === b)); });
+  { const ib = d.querySelector('[data-s="install"]'); if (ib) ib.onclick = async () => { const ev = UI.installEvt; if (!ev) return; ev.prompt(); const r = await ev.userChoice; UI.installEvt = null; d.remove(); toast(r && r.outcome === 'accepted' ? 'Installed. Open it from your home screen.' : 'Install cancelled'); }; }
   d.querySelector('[data-s="key"]').onclick = () => { const v = d.querySelector('#s_key').value.trim(); if (!v) return; if (!/^sk-ant-/.test(v) && !confirm("That doesn't look like an Anthropic key (they start with sk-ant-). Save it anyway?")) return; setAiKey(v); d.remove(); openSettings(); toast('Claude connected. Open the assistant and ask anything.'); };
   const nk = d.querySelector('[data-s="nokey"]'); if (nk) nk.onclick = () => { setAiKey(''); d.remove(); openSettings(); toast('Claude key removed from this browser.'); };
   d.querySelector('[data-s="sample"]').onclick = () => { d.remove(); loadSamples(isBiz() ? 'b' : 'p'); };
@@ -120,7 +122,9 @@ function readFiles(files) {
   const sp = SP(), M = MODE(); let n = 0, added = 0;
   if (isSample(sp)) { if (isBiz()) S.b = blankB(); else S.p = blankP(); CHAT[isBiz() ? 'b' : 'p'].length = 0; }
   fs.forEach(f => { const r = new FileReader(); r.onload = () => { const s2 = SP();
-    try { const res = readBankCSV(String(r.result)); added += addTxns(M, s2, res.rows); if (isBiz() && res.open != null && isFinite(res.open) && !s2.open) s2.open = Math.round(res.open * 100) / 100; } catch (e) { toast(e.message); }
+    const txt = String(r.result);
+    if (/^\s*\{/.test(txt) || isBrokerCSV(txt)) { try { S.mode = 'personal'; const k = /^\s*\{/.test(txt) ? importSnapshot(JSON.parse(txt)) : importBrokerCSV(txt); const p = S.p; p.view = 'invest'; p.inv.tab = 'trades'; save(); render(); window.scrollTo(0, 0); toast(`Loaded ${k} trades. Stored only on this device.`); } catch (e) { toast(e.message || 'Could not read that file'); } ++n; return; }
+    try { const res = readBankCSV(txt); added += addTxns(M, s2, res.rows); if (isBiz() && res.open != null && isFinite(res.open) && !s2.open) s2.open = Math.round(res.open * 100) / 100; } catch (e) { toast(e.message); }
     if (++n === fs.length && added) { s2.view = 'home'; UI.anim = true; save(); render(); toast(`Imported ${added} transactions into ${isBiz() ? 'Business' : 'Personal'}`); } }; r.readAsText(f); });
 }
 function goTo(view, ds = {}) {
@@ -216,3 +220,6 @@ function wire() {
   const q = $('#q'); if (q) q.oninput = () => { UI.q = q.value; const p = q.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
 }
 UI.anim = true; render();
+
+/* installable app: keep the browser's install prompt for the Settings button */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); UI.installEvt = e; });

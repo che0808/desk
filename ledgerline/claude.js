@@ -30,6 +30,7 @@ function snapshotP() {
   if (sp.goals.length) L.push('Goals: ' + sp.goals.map(g => `${g.name} ${$n(g.saved)} of ${$n(g.target)} in ${g.months} mo`).join('; ') + '.');
   const r = sp.ret; L.push(`Retirement inputs: age ${r.age}, retire at ${r.retAge}, wants ${$n(r.spend)}/mo (today's $), expects ${$n(r.ss)}/mo Social Security, saving ${$n(r.mo)}/mo, ${r.rate}% withdrawal rate. Target nest egg ${$n((r.spend - r.ss) * 12 / (r.rate / 100))}.`);
   const bl = X.bills.slice(0, 8); if (bl.length) L.push('Upcoming bills (30 days): ' + bl.map(b => `${b.name} ${$n(b.amt)} on ${b.date}`).join('; ') + '.');
+  { const BS = typeof brkSummary === 'function' ? brkSummary() : null; if (BS) L.push(BS.text); }
   return L.join('\n');
 }
 function snapshotB() {

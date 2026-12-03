@@ -145,8 +145,8 @@ function viewInvest(X) {
   const sp = S.p, iv = sp.inv, P = portfolio(sp), prof = profileOf(iv.quiz), tab = iv.tab;
   const stack = P.total && P.H.length ? BUCKETS.filter(b => P.by[b[0]]).map(b => `<i style="width:${(100 * P.share(b[0])).toFixed(2)}%;background:${b[2]}" title="${b[1]} ${pct(P.share(b[0]))}"></i>`).join('') : '';
   const yrs = 30, B30 = backtest(MIXES[styleOf(iv)], P.total, X.A.invContrib, yrs), f30 = B30 ? B30.med.v : fv(P.total, X.A.invContrib, 7, yrs);
-  const hero = `<div class="card ihero"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">Your investments${isSample(sp) ? ' · sample prices' : ''}</div><div class="big num">${fmt(P.total)}</div>
-      ${P.gain != null ? `<span class="pill ${P.gain >= 0 ? 'g' : 'r'}" style="${P.gain >= 0 ? 'background:rgba(47,214,156,.2);color:#7cf0c6' : 'background:rgba(255,107,136,.2);color:#ffb0c0'}">${P.gain >= 0 ? '▲' : '▼'} ${fmt(Math.abs(P.gain))} (${pct(Math.abs(P.gain) / (P.basis || 1), 1)}) all time</span>` : ''}</div>
+  const hero = `<div class="card ihero"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">Your investments${isSample(sp) ? ' · sample prices' : ''}</div><div class="big num">${fmt(P.total, { dp: P.total > 0 && P.total < 10 ? 2 : 0 })}</div>
+      ${P.gain != null ? `<span class="pill ${P.gain >= 0 ? 'g' : 'r'}" style="${P.gain >= 0 ? 'background:rgba(47,214,156,.2);color:#7cf0c6' : 'background:rgba(255,107,136,.2);color:#ffb0c0'}">${P.gain >= 0 ? '▲' : '▼'} ${fmt(Math.abs(P.gain), { dp: Math.abs(P.gain) < 10 ? 2 : 0 })} (${pct(Math.abs(P.gain) / (P.basis || 1), 1)}) all time</span>` : ''}</div>
       <div class="row" style="gap:26px"><div class="stat"><b>${fmt(X.A.invContrib)}/mo</b><span>you add</span></div><div class="stat"><b>${fmt(f30, { short: 1 })}</b><span>in 30 yrs (historical median)</span></div><div class="stat"><b>${styleOf(iv)}</b><span>your mix</span></div></div></div>
     ${stack ? `<div class="stack" style="margin-top:22px">${stack}</div><div class="legend" style="color:rgba(255,255,255,.7)">${BUCKETS.filter(b => P.by[b[0]]).map(b => `<span><i style="background:${b[2]}"></i>${b[1]} ${pct(P.share(b[0]))}</span>`).join('')}</div>` : ''}
     <div class="chips" style="justify-content:flex-start">${['Should I invest or pay off debt?', 'What does bullish mean?', 'How should I invest for a few months?'].map(chipQ).join('')}</div></div>`;
@@ -203,6 +203,8 @@ function viewInvest(X) {
       <div class="card mt"><div class="hd"><h2>How the ${st} mix did in the worst years</h2><span class="pill">${I('shield')}Real data</span></div>
         <div class="scroll"><table><tr><th>Year</th><th>What happened</th><th class="n">All stocks</th><th class="n">${st}</th></tr>${crash.map(([y, n, r, s]) => `<tr><td><b>${y}</b></td><td>${n}</td><td class="n dn">${pct(s, 0)}</td><td class="n ${r < 0 ? 'dn' : 'up'}">${r > 0 ? '+' : ''}${pct(r, 0)}</td></tr>`).join('')}</table></div>
         <p class="small" style="margin:12px 0 0"><b>The plan when it drops:</b> keep the automatic investments running. You're buying shares on sale. Investors who sold in 2008 or March 2020 locked in losses that buyers-and-holders recovered within a few years or months.</p></div>`;
+  } else if (tab === 'trades') {
+    body = viewTrades(X);
   } else if (tab === 'lab') {
     body = viewLab(X);
   } else if (tab === 'ports') {
@@ -263,7 +265,7 @@ function viewInvest(X) {
       <div class="lgrid">${list.map(lessonCard).join('') || '<p class="sub">No lessons match. Try asking the assistant instead.</p>'}</div>
       <p class="disc">Education only, not investment, tax or legal advice. Ledgerline doesn't recommend buying or selling any specific security.</p>`;
   }
-  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
+  return `<div class="ph"><div><div class="eyebrow">Invest · learn, plan and check</div><h1>Grow your <em>money</em></h1></div>${seg('data-itab', tab, [['overview', 'My plan'], ['trades', 'Your trades'], ['ports', 'Portfolios'], ['lab', 'Strategy Lab'], ['long', 'Long-term'], ['stocks', 'Stocks'], ['short', 'Short-term'], ['learn', 'Learn']])}</div>${hero}${body}`;
 }
 const lessonCard = l => `<details class="lesson"><summary><span class="li" style="background:${l.c}">${I(l.cat === 'Risk' ? 'shield' : l.cat.startsWith('Short') ? (/^bear/i.test(l.t) ? 'bear' : 'bull') : l.cat === 'Long-term' ? 'grow' : l.cat.startsWith('Tax') ? 'doc' : 'book')}</span><div><b>${l.t}</b><span>${l.s}</span></div></summary><div class="lb"><p>${l.b}</p><div class="why"><b>Why it matters:</b> ${l.w}</div>${PRO[l.t] ? `<div class="pro"><b>Going deeper:</b> ${PRO[l.t]}</div>` : ''}<button class="chip" data-q="${esc('Explain ' + l.t.toLowerCase())}" style="margin-top:10px">${I('ai')}Ask a follow-up</button></div></details>`;
 function openHoldForm(id) {
@@ -284,6 +286,7 @@ function openHoldForm(id) {
 }
 function wireInvest() {
   const iv = S.p.inv, A = (sel, fn) => app.querySelectorAll(sel).forEach(fn);
+  wireTrades();
   A('[data-itab]', b => { if (!b.dataset.go) b.onclick = () => { iv.tab = b.dataset.itab; save(); render(); }; });
   A('[data-quiz]', b => b.onclick = () => { iv.quiz[b.dataset.quiz] = +b.dataset.v; if (profileOf(iv.quiz)) iv.style = profileOf(iv.quiz).name; save(); render(); });
   A('[data-act="retake"]', b => b.onclick = () => { iv.quiz = {}; iv.quizOpen = true; save(); render(); });

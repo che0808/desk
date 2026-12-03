@@ -32,7 +32,7 @@ function checkup(X) {
   /* 3. cash & emergency fund */
   const cashA = sp.accts.filter(a => a.g === 'cash'), chk = sum(cashA.filter(a => a.type === 'Checking').map(a => +a.bal || 0)), sav = cashA.filter(a => a.type === 'Savings'), hy = sav.filter(a => /high|hys|ally|marcus|sofi|wealthfront|capital one 360|amex|discover/i.test(a.name));
   const em = spend ? A.cash / spend : null, extraChk = spend ? Math.max(0, chk - 1.2 * spend) : 0, savLow = sum(sav.filter(a => !hy.includes(a)).map(a => +a.bal || 0));
-  sec('cash', 'Cash & emergency fund', 'wallet', em == null ? 'w' : em >= 3 ? 'g' : em >= 1 ? 'w' : 'r', em == null ? 'Add your checking and savings.' : `Your cash covers ${em.toFixed(1)} months of spending.`,
+  sec('cash', 'Cash & emergency fund', 'wallet', em == null ? 'w' : em >= 3 ? 'g' : em >= 1 ? 'w' : 'r', em == null ? (cashA.length ? `You have ${fmt(A.cash, { dp: A.cash < 10 ? 2 : 0 })} in cash. Import your bank activity so I can measure how many months that covers.` : 'Add your checking and savings.') : `Your cash covers ${em.toFixed(1)} months of spending.`,
     [['Cash total', fmt(A.cash)], ['Months covered', em == null ? 'n/a' : em.toFixed(1), em >= 3 ? 'up' : 'dn', 'goal 3–6'], ['In checking', fmt(chk)], ['In savings', fmt(sum(sav.map(a => +a.bal || 0))), '', hy.length ? 'high-yield ✓' : '']],
     [em != null && em < 3 ? `To reach 3 months you need ${fmt(3 * spend - A.cash)} more. At ${fmt(Math.max(50, kept * 0.5))}/mo that's ${Math.ceil((3 * spend - A.cash) / Math.max(50, kept * 0.5))} months.` : null,
      extraChk > 200 ? `${fmt(extraChk)} is sitting in checking beyond what you need for a month of bills. In a high-yield savings account at ~${HYSA}% that earns about ${fmt(extraChk * HYSA / 100)} a year.` : null,
@@ -76,13 +76,20 @@ function checkup(X) {
        singles.length ? `Single stocks are ${pct(sum(singles.map(val)) / PF.total)} of the portfolio (${singles.map(h => esc(h.sym)).join(', ')}). Keep each under 5% and all of them under ~10%.` : null,
        crypto.length ? `Crypto is ${pct(sum(crypto.map(val)) / PF.total)}. Fine at ≤5% if you can watch it drop 70%.` : null].concat(PF.warn.filter(w => w[0] !== 'g').map(w => w[1])).filter(Boolean), 'invest');
     if (trades.length) act(null, 'Rebalance your portfolio', `Direct your next deposits to: ${trades.filter(t => t[1] > 0).map(t => t[0].toLowerCase()).join(', ') || 'your index funds'}.`, 'invest'); }
+  /* 7b. trading habits (from an imported brokerage history) */
+  const BS = typeof brkSummary === 'function' ? brkSummary() : null;
+  if (BS) { const st = BS.st, bad = st.flags.filter(f => f[0] !== 'g');
+    sec('trade', 'Trading habits', 'bolt', bad.some(f => f[0] === 'r') ? 'r' : bad.length ? 'w' : 'g', `${st.all.n} closed trades, ${st.all.net >= 0 ? 'up' : 'down'} ${fmt2(Math.abs(st.all.net))} realized.`,
+      [['Win rate', pct(st.all.wr), '', `${st.all.w} won · ${st.all.l} lost`]].concat(Object.entries(st.by).map(([k, g]) => [KIND_LBL[k], (g.net >= 0 ? '+' : '') + fmt2(g.net), g.net >= 0 ? 'up' : 'dn', `${g.n} trade${g.n > 1 ? 's' : ''}`])),
+      bad.map(f => f[1]), 'trades');
+    if (bad.length) act(null, 'Set a per-trade and daily loss limit', `Your history shows: ${bad.map(f => f[1].toLowerCase()).slice(0, 2).join('; ')}. Fixed limits stop small losses from turning into big ones.`, 'trades'); }
   /* 8. accounts & taxes */
   const roth = sp.accts.filter(a => a.type === 'Roth IRA'), k401 = sp.accts.filter(a => a.type === '401(k)'), brk = sp.accts.filter(a => a.type === 'Brokerage'), hsa = sp.accts.filter(a => a.type === 'HSA');
   const iraIn = sum(roth.map(a => (+a.contrib || 0) * 12)), iraRoom = Math.max(0, LIMITS.ira - iraIn), brkIn = sum(brk.map(a => (+a.contrib || 0) * 12));
   sec('tax', 'Accounts & taxes', 'doc', !roth.length && !k401.length ? 'w' : iraRoom > 0 && brkIn > 0 ? 'w' : 'g', `Using ${roth.length + k401.length + hsa.length} tax-advantaged account${roth.length + k401.length + hsa.length === 1 ? '' : 's'}.`,
     [['Roth IRA', roth.length ? `${fmt(iraIn)}/yr in` : 'none', '', `${LIMITS.year} limit ${fmt(LIMITS.ira)}`], ['401(k)', k401.length ? `${fmt(sum(k401.map(a => (+a.contrib || 0) * 12)))}/yr in` : 'none on file', '', `limit ${fmt(LIMITS.k401)}`], ['Taxable brokerage', brk.length ? `${fmt(brkIn)}/yr in` : 'none'], ['HSA', hsa.length ? 'yes' : 'none on file']],
     [!k401.length ? 'No 401(k) on file. If your job offers one with a match, contribute at least enough to get the full match: it\'s an instant 50–100% return.' : null,
-     roth.length && iraRoom > 0 ? `You have ${fmt(iraRoom)} of Roth IRA room left this year. Growth in a Roth is never taxed, so it's the best place for long-term money after any 401(k) match.` : !roth.length ? `No Roth IRA. At your income it's usually the best account for long-term investing (${fmt(LIMITS.ira)}/yr limit).` : null,
+     roth.length && iraRoom > 0 ? `You have ${fmt(iraRoom)} of Roth IRA room left this year. Growth in a Roth is never taxed, so it's the best place for long-term money after any 401(k) match.` : !roth.length ? `No Roth IRA. For most people early in their career it's usually the best account for long-term investing (${fmt(LIMITS.ira)}/yr limit).` : null,
      brkIn > 0 && iraRoom > 0 ? `You're adding to a taxable brokerage while your Roth IRA has room. Redirect that ${fmt(brkIn)}/yr to the Roth first.` : null,
      'Where to hold what: bonds and trend/trading strategies inside IRAs or 401(k)s (their income and frequent sales are taxed otherwise); broad stock index funds work fine in a taxable account.'].filter(Boolean), 'invest');
   if (roth.length && iraRoom > 600 && kept > 0) act(null, `Fill more of your Roth IRA (${fmt(iraRoom)} room)`, `Even ${fmt(Math.min(iraRoom / 12, Math.max(50, kept * 0.25)))}/mo more gets you closer, tax-free forever.`, 'invest');
@@ -103,13 +110,13 @@ function viewCheckup(X) {
   <div class="card hello ckhero"><div class="row" style="gap:22px;align-items:center;flex-wrap:wrap">${ring(C.score, C.score >= 75 ? '#2fd69c' : C.score >= 55 ? '#ffb547' : '#ff6b88', 'Checkup score')}
     <div style="flex:1;min-width:220px"><div class="big" style="font-size:22px">${C.score >= 80 ? 'Strong overall.' : C.score >= 60 ? 'Solid, with clear fixes.' : 'Some real problems, all fixable.'}</div><p style="margin:8px 0 12px;opacity:.85">I checked ${C.out.length} areas: <b>${cnt('g')}</b> good, <b>${cnt('w')}</b> worth a look, <b>${cnt('r')}</b> need attention.${C.worth > 0 ? ` The fixes below are worth about <b>${fmt(C.worth)} a year</b>.` : ''}</p>
     <div class="chips" style="justify-content:flex-start">${C.out.map(o => `<a class="pill ${o.status}" href="#ck-${o.id}">${o.title}</a>`).join('')}</div></div></div></div>
-  <div class="card mt plan"><div class="hd"><h2>${I('ai')} Do these, in this order</h2><span class="pill ai">${C.acts.length} actions</span></div>
-    <ol class="cklist">${C.acts.map(a => `<li><div><b>${a.title}</b><p class="small sub" style="margin:3px 0 0">${a.how}</p></div><div class="n">${a.impact ? `<b class="up num">+${fmt(a.impact)}</b><span class="tiny sub">per year</span>` : '<span class="tiny sub">long-term</span>'}${a.go ? `<button class="go" data-go="${a.go}">Open →</button>` : ''}</div></li>`).join('')}</ol></div>
+  <div class="card mt plan"><div class="hd"><h2>${I('ai')} Do these, in this order</h2><span class="pill ai">${C.acts.length} action${C.acts.length === 1 ? '' : 's'}</span></div>
+    <ol class="cklist">${C.acts.map(a => `<li><div><b>${a.title}</b><p class="small sub" style="margin:3px 0 0">${a.how}</p></div><div class="n">${a.impact ? `<b class="up num">+${fmt(a.impact)}</b><span class="tiny sub">per year</span>` : '<span class="tiny sub">long-term</span>'}${a.go ? `<button class="go" data-go="${a.go === 'trades' ? 'invest" data-itab="trades' : a.go}">Open →</button>` : ''}</div></li>`).join('')}</ol></div>
   <div class="ckgrid mt">${C.out.map(s => `<div class="card ck" id="ck-${s.id}"><div class="hd"><h2>${I(s.icon)} ${s.title}</h2><span class="pill ${s.status}">${lbl[s.status]}</span></div>
     <p style="margin:0 0 12px;font-weight:600">${s.summary}</p>
     <div class="ckrows">${s.rows.map(([k, v, c, sub]) => `<div><span>${k}</span><b class="num ${c || ''}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`).join('')}</div>
     ${s.finds.length ? `<ul class="ckfind">${s.finds.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
-    ${s.go ? `<button class="go" data-go="${s.go}" style="margin-top:8px">Open ${({ spend: 'Spending', accounts: 'Accounts', credit: 'Credit', invest: 'Invest', plan: 'Plan' })[s.go] || s.go} →</button>` : ''}</div>`).join('')}</div>
+    ${s.go ? `<button class="go" data-go="${s.go === 'trades' ? 'invest" data-itab="trades' : s.go}" style="margin-top:8px">Open ${({ trades: 'Your trades', spend: 'Spending', accounts: 'Accounts', credit: 'Credit', invest: 'Invest', plan: 'Plan' })[s.go] || s.go} →</button>` : ''}</div>`).join('')}</div>
   <div class="row mt" style="gap:8px"><button class="btn" data-go="txns">${I('list')}All activity</button><button class="btn" data-go="accounts">${I('wallet')}Accounts</button></div>
   <p class="disc">This checkup uses the balances and transactions you've entered. Guides (30% housing, 50/30/20, 3-month emergency fund) are common planning rules of thumb, not laws. Rates for savings, refinancing and balance transfers vary; check current offers.</p>`;
 }

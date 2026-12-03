@@ -149,7 +149,8 @@ function scoreP(sp, P, A) {
   if (A.has && P && P.inc3 > 0) parts.push(['Debt load', A.mins ? 15 * cl((0.4 - A.mins / P.inc3) / 0.3) : 15, 15, A.mins ? `Minimum debt payments take ${pct(A.mins / P.inc3)} of income. Under 10% is ideal.` : 'No debt payments. Nice.']);
   if (A.has || (P && P.save3)) { const contrib = A.invContrib + (P ? Math.max(0, P.save3 - A.invContrib) : 0), inc = P ? P.inc3 : 0;
     parts.push(['Investing for later', inc ? 15 * cl(contrib / inc / 0.1) : A.invest > 0 ? 10 : 0, 15, inc ? `You put ${pct(contrib / inc)} of income toward savings and investing. 10% or more earns full marks.` : 'Add income data to measure this.']); }
-  if (!parts.length) return null;
+  /* a score needs real income and spending; one or two account balances alone would make it meaningless */
+  if (!parts.length || !(P && P.inc3 > 0 && P.spend3 > 0)) return null;
   const score = Math.round(100 * sum(parts.map(p => p[1])) / sum(parts.map(p => p[2]))), [label, cls, col] = gradeLabel(score);
   return { score, label, cls, col, parts };
 }
@@ -256,7 +257,9 @@ function actionsP(X) {
   if (P && P.inc3) { const L = P.M[P.k], din = L.cats['Dining out'] ? -L.cats['Dining out'] : 0;
     if (din / P.inc3 > 0.08) out.push(['w', `Dining out was ${fmt(din)} in ${mName(P.k)}`, `That's ${pct(din / L.inc)} of what you earned. Cooking a few more meals to cut it by a third frees about ${fmt(din / 3)} a month.`, 'How can I save more money?']);
     { const C = coachP(X); if (C) out.push([C[0], C[1], C[2], 'How can I save more money?']); } }
-  if (!X.highDebt.some(d => d.g === 'card') && A.has && A.cash >= spend * 3 && A.invContrib === 0) out.push(['g', 'Start investing automatically', 'Your cards are clear and your cushion is solid. Even $100 a month into a low-cost index fund adds up over time.', 'Should I invest or pay off debt?']);
+  if (!P) out.push(['w', 'Import your bank activity', `I can see your balances${A.has ? ` (${fmt(A.cash, { dp: A.cash < 10 ? 2 : 0 })} in cash)` : ''} but not your income or spending yet. Download the last 3 months as a CSV from your bank and card websites and drop them here. Then I can tell you your saving rate, emergency fund and where money leaks.`, 'How do I import my bank CSV?']);
+  if (!P && A.has && A.cash < 1000) out.push(['w', 'Build a $1,000 starter emergency fund', `You have ${fmt(A.cash, { dp: A.cash < 10 ? 2 : 0 })} in cash. $1,000 set aside covers most surprise bills (car repair, phone, a doctor visit) without a credit card. Automate a small amount every payday until you get there.`, 'How big should my emergency fund be?']);
+  if (!X.highDebt.some(d => d.g === 'card') && A.has && spend > 0 && A.cash >= spend * 3 && A.invContrib === 0) out.push(['g', 'Start investing automatically', 'Your cards are clear and your cushion is solid. Even $100 a month into a low-cost index fund adds up over time.', 'Should I invest or pay off debt?']);
   if (!out.length) out.push(['g', "You're on track", 'No urgent moves. Keep paying everything on time and let your savings grow.', 'How healthy are my finances?']);
   return out.slice(0, 4);
 }

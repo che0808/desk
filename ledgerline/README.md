@@ -27,6 +27,7 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 - **Evidence engine:** every projection is tested against real US market history, 1872–2025 (S&P 500 total return, 10-year Treasuries and CPI, computed from Robert Shiller's data). Plans show the worst, typical and best outcome across every historical starting year, not a single assumed return.
 - **Plan:** debt payoff, savings goals (monthly amount, where to keep the money, whether your goals fit what you keep), and a retirement planner (your number via the 4% rule, odds of reaching it historically, how much to invest to hit it in 3 of 4 periods, and how long withdrawals lasted).
 - **Coaching:** blunt when it should be, e.g. "you keep 6% of what you earn; you need $X more a month: that's about N extra hours".
+- **Your trades (Invest tab):** load a brokerage history and get a private review: realized result, win rate, average win vs. loss, profit factor, a running-total chart, results by type (index funds, single stocks, crypto, options, event contracts), an event-contract scorecard (average price paid → the win rate needed to break even vs. the actual one), holdings & mix vs. target, and a **habits coach** that flags fire sales, selling the index fund to place bets, raising bet size right after a loss, one trade dominating the result, plus your own per-trade and daily loss limits. Reads a Ledgerline snapshot (`.json`) or a Robinhood account-activity CSV (realized gains worked out first-in, first-out; options expirations included). Feeds the Checkup ("Trading habits") and the assistant.
 - **Invest (its own page):**
   - **My plan:** exactly what to do with your money, in order, with specific index funds (ETFs, Fidelity or Schwab), dollars per fund per month, and setup steps.
   - **Portfolios:** 9 proven setups with exact tickers and percentages (one-fund VT, target-date, Bogleheads three-fund, Buffett 90/10, dividend growth, growth tilt, small-cap value tilt, all-weather style, conservative), who each is for, the catch, fees, dollars per fund from your monthly amount, and how a historical proxy of each did since 1928. The ones that fit your style are marked.
@@ -71,7 +72,7 @@ It answers from your own numbers and shows the reasoning, so you learn as you go
 
 ## Privacy
 
-Everything runs in the browser. Data is saved only on this device. Nothing is uploaded, except that if you connect Claude, your question and a text summary of your numbers are sent to Anthropic's API to answer it.
+Everything runs in the browser. Data is saved only on this device, including any brokerage history you load (Settings → reset or Your trades → Remove deletes it). Installable as an app (Add to Home Screen / Install); the service worker caches only the site's own files for offline use, never your data. Nothing is uploaded, except that if you connect Claude, your question and a text summary of your numbers are sent to Anthropic's API to answer it.
 
 ## Accounting and math notes
 

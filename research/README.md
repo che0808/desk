@@ -75,3 +75,12 @@ Scripts: `news_test.py`, `epu2.py`, `fng.py`, `cape.py`.
 - **Contrarian EPU rule:** add leverage when news uncertainty is high. Combined with the oil filter it made 35.0%/yr, against 31.5% for the same average leverage, with max DD 50%. On the plain market it was inconsistent: a tie in 1988–2001, worse in 2002–13, better in 2014–26. Treated as a candidate, not adopted.
 - **Crypto Fear & Greed:** no edge. "Buy extreme fear" made +110–143% in 2018–21 and +7–12% in 2022–26, versus 17.1% for plain BTC trend. Exiting on extreme greed didn't help.
 - **CAPE timing:** fails as a market-timing signal. It does predict 10-year returns: 8.0%/yr from the cheapest quintile, 3.0%/yr from the priciest.
+
+## Round: new asset classes, crypto baskets, faster oil (2026-12-03)
+
+Scripts: `yf_get.py`, `newstreams.py`, `pool2.py`, `cryptopool.py`, `oilfast.py`. They use 70 ETFs from Yahoo, total return, some going back to 1996.
+
+- **7 new streams:** country momentum, industry-ETF momentum, commodity trend, currency trend, credit trend, managed-futures-style trend on all 70 ETFs, and global top-5 momentum. All were weak on their own (−3% to 9%/yr).
+- **Adding them to the machine made it worse.** With the oil filter, 2014–26 went from 34.1% to 31.4–31.8%. Not adopted.
+- **Crypto baskets:** BTC+ETH and a 5-coin trend basket improved 2018–21 but lowered 2022–26 compared with the GBTC trend stream. Not adopted.
+- **Faster oil filter** (daily WTI with no lag, instead of monthly WTI with a 2-month lag): better in 2008–13 (44–50%) but much worse in 2014–26 (25–28% vs 34%). The current lagged rule stays.

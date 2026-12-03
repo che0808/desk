@@ -36,6 +36,8 @@ The "machine" plus an oil-shock filter. The scripts are `ultimate.py`, `ult2.py`
 
 Expect less in live trading. The strategy pool was chosen with hindsight, and the leverage stacks on funds that are already leveraged.
 
+**Superseded for actual use:** the monthly numbers above are optimistic. The setup to follow is in "Round: self-generated ideas" below. It is 70% core (1.5x, 2x funds, exposure cap 2.5x, 4 weekly tranches, oil filter with immediate exit, breaker −25% in 20 days) plus a 30% Bitcoin trend sleeve. On the realistic daily sim it made 38%/yr in 2015–26 with a worst drop of 25%.
+
 ## What held up
 
 | Finding | Script |
@@ -189,6 +191,35 @@ Scripts: `ratio.py`, `ratio2.py`. The search covered 50 core configurations: lev
 - **Breaker:** whipsawed on its own, but works well combined with the exposure cap.
 - **Margin:** with 2x funds and the cap, account-level borrowing is usually about 1.3–1.8x, which fits a standard margin account.
 - **Yearly results, chosen family (cap 2.0 shown):** 2015 +3%, 2016 +21%, 2017 +163%, 2018 −5%, 2019 +61%, 2020 +108%, 2021 +39%, 2022 −14%, 2023 +64%, 2024 +40%, 2025 +16%, 2026 YTD +9%.
+
+## Round: self-generated ideas (2026-12-03)
+
+Scripts: `ideas_core.py`, `ideas_sleeve.py`, `ideas_final.py`. These were Claude's own ideas, all run on the realistic daily sim with 4 tranches and 2x funds. Core ideas were judged on 2002–13 vs 2014–26; Bitcoin-sleeve ideas on 2015–20 vs 2021–26. An idea passes only if it improves both periods.
+
+| Core idea | 2002–13 | 2014–26 | 2002–26 (ratio) | Verdict |
+|---|---|---|---|---|
+| Base (1.5x, cap 2.5x, breaker −20%/10d) | 13.8% / 26% | 22.2% / 32% | 18.1% / 32% (0.57) | — |
+| Oil exit: all tranches leave immediately | 14.6% / 26% | 22.8% / 32% | 18.8% / 32% (0.59) | **pass** |
+| Vol target 25% / 35% | 13.7 / 13.9% | 21.4 / 22.3% | 17.6 / 18.2% | fail / no change |
+| Breaker −15% in 5d / −15% in 10d | 12.8 / 12.3% | 21.9 / 19.7% | 17.4 / 16.0% | fail (whipsaw) |
+| Breaker −25% in 10d | 14.2% / 23% | 23.3% / 32% | 18.8% / 32% (0.58) | pass |
+| Breaker −25% in 20d | 14.2% / 23% | 22.9% / 29% | 18.6% / 29% (0.65) | **pass** |
+| **Combined: oil exit now + breaker −25%/20d** | **14.9% / 24%** | **23.6% / 29%** | **19.3% / 29% (0.67)** | **adopted** |
+
+The breaker setting was picked from 6 variants, so there is some selection risk. Both neighbouring −25% settings also passed, so a looser breaker looks genuinely better than a tight one.
+
+| BTC-sleeve idea (on new core) | 2015–20 | 2021–26 | 2015–26 (ratio) | Verdict |
+|---|---|---|---|---|
+| Baseline 30% BTC trend (20/50/100-day) | 49.0% / 25% | 28.1% / 23% | 38.3% / 25% (1.55) | kept |
+| Sleeve size scaled by BTC volatility | 51.8% | 26.4% | 38.7% (1.57) | fail (worse recently) |
+| 30% split BTC/ETH | 36.9% | 30.4% | 33.6% / 27% | fail |
+| Faster trend (10/20/50) | 48.8% | 25.4% | 36.7% | fail |
+| Slower trend (50/100/200) | 48.3% | 29.3% | 38.5% (1.52) | fail (mixed, no better ratio) |
+| Rebalance only when off by >10 points | 49.8% | 27.7% | 38.4% (1.54) | fail (no real change) |
+| Momentum tilt 20/40% toward the recent winner | 56.0% | 26.7% | 40.7% / 26% (1.58) | fail: wins the training period, loses the test period |
+| 25% BTC trend + 10% gold trend | 41.4% / 23% | 26.4% / 20% | 33.7% / 23% (1.47) | fail (lower return and ratio) |
+
+**New chosen setup** (70% new core + 30% BTC trend): **2015–26 38.3%/yr, worst drop 25%; 2022–26 25.3%/yr, worst drop 23%**. The old setup made 37.1% and 23.6%. Core alone: 2002–26 19.3%/29%, and 2022–26 27.5%. By year: 2015 0%, 2016 +21%, 2017 +172%, 2018 −7%, 2019 +69%, 2020 +111%, 2021 +43%, 2022 −14%, 2023 +74%, 2024 +44%, 2025 +19%, 2026 YTD +18%. The +18% in 2026 (vs +10% before) comes almost entirely from leaving immediately when the oil spike signal turned on.
 
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 

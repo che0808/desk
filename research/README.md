@@ -117,3 +117,22 @@ Scripts: `dmach.py`, `drift.py`, `grid.py`, `fragile.py`, `tax.py`.
   - 1.0x + oil: **15.9% (DD 33%) in 2002–13, 20.0% (DD 59%) in 2014–26**, +9% in 2026 YTD.
   - 1.5x: 21.1% / 24.2%, but DD 83%.
   - **The robust expectation is about 16–20%/yr pre-tax with a possible ~60% drawdown.** SPY was 9.8%/yr in 2002–26 with a 55% DD.
+
+## Round: crash protection (2026-12-03)
+
+Script: `crash.py`. Everything uses the realistic daily simulation with the oil filter. The tranche results use 4 weekly tranches; the robustness check covers all rebalance days from −10 to +10.
+
+| Setup | 2002–13 CAGR / DD | 2014–26 CAGR / DD | Worst 2014–26 across rebalance days |
+|---|---|---|---|
+| Base: 1.0x, 3x funds | 15.9% / 33% | 20.0% / 59% | 15.1%, DD up to 69% |
+| **3x → 2x funds, 1.0x** | 14.8% / **26%** | **20.5% / 47%** | 17.0%, DD up to 55% |
+| 3x → 2x funds, 1.25x | 17.5% / 32% | 24.2% / 57% | 18.9%, DD up to 68% |
+| Circuit breaker −20% in 10 days → cash | 14.2% / 33% | 21.5% / 42% | 13.3% |
+| Circuit breaker −10% in 5 days | 8.4% / 26% | 18.3% / 47% | whipsaws |
+| Total-exposure cap 2x (counting embedded leverage) | 11.7% / 18% | 17.3% / 33% | 15.0%, DD up to 38% |
+| 2x funds + cap 2x + breaker, 1.25x | 11.4% / 22% | 17.5% / 26% | 14.9%, DD up to 32% |
+
+- **Swap 3x funds for 2x funds:** UPRO→SSO, TQQQ→QLD, TMF→UBT. Return stays about the same and the worst drop falls by about 12 points, because 3x funds lose more to volatility decay. Adopted.
+- **Circuit breakers:** cut drawdowns but whipsaw in choppy years (2002–13 returns fall). Optional, not adopted.
+- **Exposure caps:** the most reliable way to cut drawdowns, at a cost of 2–4 pts/yr.
+- **Caveat:** the 2x streams here are approximated as 2/3 of the 3x stream plus 1/3 cash.

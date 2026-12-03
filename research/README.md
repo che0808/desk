@@ -113,3 +113,7 @@ Scripts: `dmach.py`, `drift.py`, `grid.py`, `fragile.py`, `tax.py`.
 - **Dropping strategies:** no stream is reliably harmful (leave-one-out correlation −0.09). Keep all.
 - **Taxes:** in a taxable account the monthly turnover makes nearly all gains short-term. 1.0x + oil: 15.9% pre-tax becomes about 11.4% after a 30% tax. Use a Roth IRA or other tax-advantaged account if possible.
 - **Change made:** `signals.py` now defaults to **1.0x** when oil is calm, not 1.5x. Buy-the-dip leverage is **not** recommended, because it adds leverage exactly when crash risk is highest.
+- **Fix for timing luck: 4 weekly tranches.** Split the account into 4 sleeves, each rebalanced monthly but in a different week (month-end −15, −10, −5 and 0 trading days).
+  - 1.0x + oil: **15.9% (DD 33%) in 2002–13, 20.0% (DD 59%) in 2014–26**, +9% in 2026 YTD.
+  - 1.5x: 21.1% / 24.2%, but DD 83%.
+  - **The robust expectation is about 16–20%/yr pre-tax with a possible ~60% drawdown.** SPY was 9.8%/yr in 2002–26 with a 55% DD.

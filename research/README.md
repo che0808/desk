@@ -56,3 +56,22 @@ Expect less in live trading. The strategy pool was chosen with hindsight, and th
 - **Machine learning on all economic variables** (`macro_ml.py`).
 - **Switching between strategies on economic signals:** tested on 5M systems (`mega2.py`).
 - **Holding gold during oil spikes.**
+
+## Round: news and sentiment data (2026-12-03)
+
+**Sources:**
+- Economic Policy Uncertainty (newspaper-based, 1985+)
+- Equity Market Volatility news tracker
+- Caldara–Iacoviello Geopolitical Risk (1900+)
+- SF Fed Daily News Sentiment (1980+)
+- Crypto Fear & Greed (2018+)
+- Shiller CAPE (1871+)
+
+Scripts: `news_test.py`, `epu2.py`, `fng.py`, `cape.py`.
+
+**Results:**
+- **News overlay rules:** 447 tested. 175 were positive in training, and 42% of those stayed positive in the test period, against 36% for scrambled signals. So the edge is weak overall.
+- **Independent era:** 17 rules also passed the market check back to 1926 or 1985. Most of them use news uncertainty (EPU).
+- **Contrarian EPU rule:** add leverage when news uncertainty is high. Combined with the oil filter it made 35.0%/yr, against 31.5% for the same average leverage, with max DD 50%. On the plain market it was inconsistent: a tie in 1988–2001, worse in 2002–13, better in 2014–26. Treated as a candidate, not adopted.
+- **Crypto Fear & Greed:** no edge. "Buy extreme fear" made +110–143% in 2018–21 and +7–12% in 2022–26, versus 17.1% for plain BTC trend. Exiting on extreme greed didn't help.
+- **CAPE timing:** fails as a market-timing signal. It does predict 10-year returns: 8.0%/yr from the cheapest quintile, 3.0%/yr from the priciest.

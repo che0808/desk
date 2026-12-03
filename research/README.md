@@ -189,3 +189,13 @@ Scripts: `ratio.py`, `ratio2.py`. The search covered 50 core configurations: lev
 - **Breaker:** whipsawed on its own, but works well combined with the exposure cap.
 - **Margin:** with 2x funds and the cap, account-level borrowing is usually about 1.3–1.8x, which fits a standard margin account.
 - **Yearly results, chosen family (cap 2.0 shown):** 2015 +3%, 2016 +21%, 2017 +163%, 2018 −5%, 2019 +61%, 2020 +108%, 2021 +39%, 2022 −14%, 2023 +64%, 2024 +40%, 2025 +16%, 2026 YTD +9%.
+
+## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
+
+The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:
+
+- **Most loved:** the top 10 by % Buy (SPGI, MSFT, AVGO, MU, AMZN, META, AMD, NOW, AMAT, SNOW).
+- **Least loved:** the bottom 10 (QCOM, CMCSA, PEP, PFE, XOM, NKE, ADBE, PYPL, MRNA, BRK.B).
+- **Benchmark:** SPY.
+
+At the snapshot, targets implied +23% on average and 89% of the stocks had targets above their price. That matches the long-documented optimism bias in analyst targets.

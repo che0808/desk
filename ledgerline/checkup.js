@@ -76,6 +76,7 @@ function checkup(X) {
        singles.length ? `Single stocks are ${pct(sum(singles.map(val)) / PF.total)} of the portfolio (${singles.map(h => esc(h.sym)).join(', ')}). Keep each under 5% and all of them under ~10%.` : null,
        crypto.length ? `Crypto is ${pct(sum(crypto.map(val)) / PF.total)}. Fine at ≤5% if you can watch it drop 70%.` : null].concat(PF.warn.filter(w => w[0] !== 'g').map(w => w[1])).filter(Boolean), 'invest');
     if (trades.length) act(null, 'Rebalance your portfolio', `Direct your next deposits to: ${trades.filter(t => t[1] > 0).map(t => t[0].toLowerCase()).join(', ') || 'your index funds'}.`, 'invest'); }
+  { const FP = typeof forecastP === 'function' ? forecastP(X) : null; if (FP && FP.low.bal < 0) act(null, `Avoid an overdraft around ${dLabel(FP.low.d)}`, `At your usual pace checking dips to ${fmt(FP.low.bal)}. Move money in from savings before then or keep everyday spending under ${fmt(FP.perDay)} a day.`, 'home'); }
   /* 7b. trading habits (from an imported brokerage history) */
   const BS = typeof brkSummary === 'function' ? brkSummary() : null;
   if (BS) { const st = BS.st, bad = st.flags.filter(f => f[0] !== 'g');

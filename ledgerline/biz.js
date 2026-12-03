@@ -63,7 +63,7 @@ function sampleBiz() {
   }
   return T.filter(t => t.amt !== 0);
 }
-function loadSampleBiz() { const sp = S.b = blankB(); sp.txns = sampleBiz().map(t => Object.assign({ id: uid(), cat: categorize(MB, sp, t.desc, t.amt) }, t)); sp.open = 18500; sp.name = 'Northside Coffee Roasters (sample)'; }
+function loadSampleBiz() { const sp = S.b = blankB(); sp.txns = sampleBiz().map(t => Object.assign({ id: uid(), cat: categorize(MB, sp, t.desc, t.amt) }, t)); sp.open = 18500; sp.name = 'Northside Coffee Roasters (sample)'; sp.ind = 'cafe'; }
 
 /* ---------------- the books ---------------- */
 const DEP_MONTHS = 60;
@@ -222,9 +222,11 @@ function viewHomeB(X) {
     ${kpi('Cash in 13 weeks', 'Projected from your recurring bills and recent weekly averages.', fmt(K.fEnd), `Low point ${fmt(K.fMin, { short: 1 })}`, K.fMin < sp.minCash ? 'dn' : 'sub', spark(F.weeks.map(w => w.cash), 'var(--ai)'))}
   </div>
   <div class="grid g21 mt"><div class="card"><div class="hd"><h2>Cash balance</h2><span class="sub small">Actual and next 13 weeks</span></div>${cashChartB(X)}</div>
-    <div class="card"><div class="hd"><h2>What to know</h2></div>${insList(ins.slice(0, 4))}${ins.length > 4 ? `<details style="margin-top:10px"><summary class="small sub" style="cursor:pointer;font-weight:600">${ins.length - 4} more</summary><div style="margin-top:10px">${insList(ins.slice(4))}</div></details>` : ''}</div></div>
-  <div class="grid g2 mt"><div class="card"><div class="hd"><h2>Sales, costs &amp; profit</h2><span class="sub small">By month</span></div>${barsChart(B.months.slice(-6).map(k => ({ label: MON[+k.slice(5) - 1], a: B.M[k].revenue, b: B.M[k].exp + B.M[k].dep, line: B.M[k].ni })), ['Sales', 'Costs', 'Profit'])}</div>
-    <div class="card"><div class="hd"><h2>Where the money goes</h2><button class="btn ghost" data-go="spend">See all</button></div>${catRows(top, K.rev3, 'sales')}<p class="tiny mute" style="margin:8px 0 0">Monthly average, last 3 months. Tap a category to dig in.</p></div></div>
+    <div class="card"><div class="hd"><h2>Your week</h2><span class="sub small">Avg sales per day · 90 days</span></div>${(() => { const SPt = salesPatterns(sp, B); return SPt ? dowChart(SPt) + `<p class="small" style="margin:10px 0 0">${SPt.best ? `<b>${DOWF[SPt.best[0]]}</b> is your best day at ${fmt(SPt.best[1])}${SPt.worst && SPt.worst[0] !== SPt.best[0] ? `; <b>${DOWF[SPt.worst[0]]}</b> is slowest at ${fmt(SPt.worst[1])}` : ''}.` : ''} ${SPt.closed.length ? `Closed ${SPt.closed.map(i => DOWF[i] + 's').join(' and ')}.` : ''} Break-even is about <b>${fmt(ckB(X).be / (SPt.daysOpen || 26))}</b> a day.</p>` : '<p class="sub">No sales yet.</p>'; })()}</div></div>
+  <div class="card plan mt"><div class="hd"><h2>${I('ai')} Do this next</h2><button class="btn ghost" data-go="checkup">Full checkup</button></div>${(() => { const C = ckB(X); return `<ol class="cklist cols3">${C.acts.slice(0, 3).map(a => `<li><div><b>${a.title}</b><p class="small sub" style="margin:3px 0 0">${a.how}</p></div><div class="n">${a.impact ? `<b class="up num">+${fmt(a.impact, { short: 1 })}</b><span class="tiny sub">a year</span>` : '<span class="tiny sub">protects cash</span>'}</div></li>`).join('')}</ol>`; })()}<details style="margin-top:10px"><summary class="small sub" style="cursor:pointer;font-weight:600">What else I noticed (${ins.length})</summary><div style="margin-top:10px">${insList(ins)}</div></details></div>
+  <div class="grid g2 mt"><div class="card"><div class="hd"><h2>Why profit changed</h2><span class="sub small">${mLabel(K.k)} vs ${K.pk ? mLabel(K.pk) : ''}</span></div>${K.pk ? bridgeView(bridgeB(sp, B, K.k, K.pk), true) + '<button class="go" data-q="Why did profit change last month?">Explain it in detail →</button>' : '<p class="sub">Needs two months of data.</p>'}</div>
+    <div class="card"><div class="hd"><h2>Sales, costs &amp; profit</h2><span class="sub small">By month</span></div>${barsChart(B.months.slice(-6).map(k => ({ label: MON[+k.slice(5) - 1], a: B.M[k].revenue, b: B.M[k].exp + B.M[k].dep, line: B.M[k].ni })), ['Sales', 'Costs', 'Profit'])}</div></div>
+  <div class="mt"><div class="card"><div class="hd"><h2>Where the money goes</h2><button class="btn ghost" data-go="spend">See all</button></div>${catRows(top, K.rev3, 'sales')}<p class="tiny mute" style="margin:8px 0 0">Monthly average, last 3 months. Tap a category to dig in.</p></div></div>
   <details class="more"><summary>How the health score works</summary><div><table><tr><th>Part</th><th class="n">Points</th><th>Why</th></tr>${H.parts.map(p => `<tr><td><b>${p[0]}</b></td><td class="n">${Math.round(p[1])} / ${p[2]}</td><td style="white-space:normal">${p[3]}</td></tr>`).join('')}</table></div></details>`;
 }
 function viewPlanB(X) {
@@ -240,6 +242,7 @@ function viewPlanB(X) {
       <div class="slider"><span class="small">Minimum cash</span><input type="range" min="0" max="50000" step="1000" value="${sp.minCash}" data-min="1" aria-label="Minimum cash"><b class="num small">${fmt(sp.minCash, { short: 1 })}</b></div>
       <div class="grid g2" style="margin-top:12px;gap:10px"><div><div class="sub tiny">Cash in 13 weeks</div><div class="num" style="font-size:22px;font-weight:700">${fmt(K.fEnd)}</div></div><div><div class="sub tiny">Lowest point</div><div class="num ${K.fMin < sp.minCash ? 'dn' : ''}" style="font-size:22px;font-weight:700">${fmt(K.fMin)}</div></div></div>
       ${sp.scen.rev || sp.scen.exp ? '<button class="btn" data-act="reset" style="margin-top:12px">Reset</button>' : ''}</div></div>
+  ${leversB(X)}
   <div class="grid g2 mt"><div class="card"><div class="hd"><h2>Can I afford it?</h2><span class="pill ai">${I('ai')}Instant answer</span></div>
       ${seg('data-affk', a.kind, [['hire', 'Hire someone'], ['monthly', 'Monthly cost'], ['one', 'One-time buy']])}
       <div class="row" style="margin-top:12px;align-items:flex-end"><label class="field" style="flex:1;min-width:140px">${a.kind === 'hire' ? 'Monthly pay' : a.kind === 'monthly' ? 'Cost per month' : 'Price'}<input type="number" id="aff_amt" value="${a.amt}" min="0" step="100" inputmode="decimal"></label>

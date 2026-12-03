@@ -10,6 +10,8 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
 
 ## Personal side
 
+- **Next 30 days & safe to spend (Home):** a day-by-day projection of checking from detected paychecks, bills and your everyday spending pace, with a per-day safe-to-spend that keeps every upcoming bill covered.
+- **Why this month was different (Spending):** what-you-kept bridge (income, each category, paycheck-count effects), unusual charges and real subscription price hikes.
 - **Checkup (full diagnostic):** one page that grades 9 areas (cash flow, spending by category vs. typical ranges, cash & emergency fund, every card, every loan, credit, diversification & rebalancing, accounts & taxes, retirement), shows the numbers behind each, and ranks the fixes by dollars per year (e.g. pay down card debt, cancel subscriptions, 0% balance transfer, refinance a 7.9% auto loan, move idle cash to high-yield savings, fill Roth IRA room, rebalance).
 - **Money score (0–100):** built from saving rate, emergency fund, credit card use, debt load and investing.
 - **Accounts in one place:** checking, savings, credit cards, student, auto and other loans, 401(k), IRA, brokerage, crypto.
@@ -40,6 +42,10 @@ Most money apps show numbers: "Balance $1,850, minimum $57." Ledgerline explains
   - Stock and portfolio ideas are labeled as ideas to research, not buy calls. No live prices: they're entered by hand for now.
 
 ## Business side
+
+- **Business Checkup (v8):** grades 10+ areas against typical ranges for your industry (café/restaurant, retail, services, trades, e-commerce, salon, solo, other): profitability and prime cost, every cost line vs. benchmark, break-even (per month, per day open, and the day of the month profit starts), cash & runway, sales patterns (trend, swings, best/worst weekday, closed days), estimated-tax set-aside and shortfall with the next due date, sustainable owner draw, debt coverage (DSCR) and borrowing capacity, vendor price creep and unusual charges, and an owner-earnings (SDE) valuation range. Actions are ranked by dollars per year.
+- **Why profit changed:** a profit bridge that splits the month-over-month change into sales volume, gross margin and each cost line, and spots calendar effects like a third payroll run.
+- **Profit levers (Plan):** price, volume, supplier-cost and fixed-cost sliders showing monthly profit, break-even and value impact, plus the break-even volume loss for a price rise.
 
 - **Health score,** plus a plain-English summary of the month.
 - **Profit & loss.**

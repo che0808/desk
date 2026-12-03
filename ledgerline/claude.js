@@ -40,6 +40,7 @@ function snapshotB() {
   L.push(`Last 3 months avg: revenue ${$n(K.rev3)}/mo, expenses ${$n(K.exp3)}/mo, net income ${$n(K.ni3)}/mo, net margin ${$p(K.nm)}, gross margin ${$p(K.gm)}. Revenue growth vs prior 3 mo: ${$p(K.revGrowth)}.`);
   L.push(`Cash ${$n(K.cash)} (${K.buf.toFixed(1)} months of expenses). Minimum cash target ${$n(sp.minCash)}. 13-week forecast low ${$n(K.fMin)}, ending ${$n(K.fEnd)}.${K.runway ? ` Runway ${K.runway.toFixed(1)} months.` : ''} Fixed costs ~${$n(K.fixed)}/mo.`);
   const ex = {}; for (const k of B.months.slice(-3)) for (const [c, v] of Object.entries(B.M ? B.M[k].cats || {} : {})) if (v < 0) ex[c] = (ex[c] || 0) - v / 3;
+  try { const C = ckB(X); L.push(`Industry for benchmarks: ${indOf(sp).n}. Business checkup score ${C.score}/100. Break-even sales ${$n(C.be)}/mo. Findings: ` + C.out.map(o => `${o.title} [${o.status}]: ${o.summary.replace(/<[^>]+>/g, '')}`).join(' | ') + '. Ranked actions: ' + C.acts.map(a => `${a.title}${a.impact ? ` (~${$n(a.impact)}/yr)` : ''}`).join('; ') + '.'); if (K.pk) { const Br = bridgeB(sp, B, K.k, K.pk); if (Br) L.push(`Profit bridge ${K.pk}→${K.k}: ` + Br.D.map(x => `${x.l} ${$n(x.v)}`).join(', ') + '.'); } } catch (e) {}
   if (Object.keys(ex).length) L.push('Top costs (avg/mo): ' + Object.entries(ex).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, v]) => `${c} ${$n(v)}`).join(', ') + '.');
   return L.join('\n');
 }

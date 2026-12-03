@@ -1,7 +1,7 @@
 /* Ledgerline app shell: landing, navigation, shared views (activity, category detail), settings, import, events. */
 const NAV = {
   p: [['home', 'Home', 'home'], ['checkup', 'Checkup', 'target'], ['accounts', 'Accounts', 'wallet'], ['credit', 'Credit', 'shield'], ['spend', 'Spending', 'pie'], ['invest', 'Invest', 'grow'], ['plan', 'Plan', 'plan'], ['txns', 'Activity', 'list']],
-  b: [['home', 'Home', 'home'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
+  b: [['home', 'Home', 'home'], ['checkup', 'Checkup', 'target'], ['spend', 'Spending', 'pie'], ['plan', 'Plan', 'plan'], ['reports', 'Reports', 'doc'], ['txns', 'Activity', 'list']]
 };
 const MODE = () => isBiz() ? MB : MP;
 const fileInput = (cls = '') => `<input type="file" class="file ${cls}" accept=".csv,text/csv,.json,application/json" hidden multiple>`;
@@ -69,9 +69,9 @@ function viewSpendB(X) {
   const items = Object.entries(cs).sort((a, b) => b[1] - a[1]).map(([c, v]) => [c, v, ps && ps[c] ? v / ps[c] - 1 : null, PAL[Object.keys(CATS_B).indexOf(c) % PAL.length]]);
   const fixedC = ['Rent', 'Payroll', 'Software', 'Insurance', 'Utilities', 'Interest expense'], fixed = sum(items.filter(i => fixedC.includes(i[0])).map(i => i[1]));
   return `<div class="ph"><div><div class="eyebrow">Spending · ${n === 1 ? mName(cur[0]) : mLabel(cur[0]) + ' – ' + mLabel(cur[cur.length - 1])}</div><h1>Where the money <em>goes</em></h1></div>${seg('data-sper', sp.sper, [['1', 'Last month'], ['3', '3 months'], ['all', 'All time']])}</div>
-  <div class="grid g12"><div class="card">${donut(items.slice(0, 7).map(i => [i[0], i[1], i[3]]), 'Spent')}
+  <div class="grid g12"><div class="card">${donut(donutItems(items), 'Spent')}
     <div class="grid g2" style="gap:10px;margin-top:16px"><div><div class="sub tiny">Total spent</div><div class="num" style="font-size:20px;font-weight:700">${fmt(tot)}</div><div class="tiny sub">${pct(tot / (rev || 1))} of sales</div></div><div><div class="sub tiny">Fixed costs <span class="tip" data-t="Costs that stay about the same no matter how much you sell: rent, payroll, software, insurance, utilities, interest." tabindex="0">?</span></div><div class="num" style="font-size:20px;font-weight:700">${fmt(fixed)}</div><div class="tiny sub">${pct(fixed / (tot || 1))} of spending</div></div></div></div>
-    <div class="card"><div class="hd"><h2>By category</h2><span class="sub small">Tap to dig in</span></div>${catRows(items, rev, 'sales')}</div></div>`;
+    <div class="card"><div class="hd"><h2>By category</h2><span class="sub small">Tap to dig in</span></div>${catRows(items, rev, 'sales')}</div></div>${vendorCard(X)}`;
 }
 function viewTxns() {
   const sp = SP(), M = MODE(), q = UI.q.toLowerCase(), list = sp.txns.filter(t => (!UI.onlyUnc || t.cat === 'Uncategorized') && (!q || t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q))).slice().reverse();
@@ -140,7 +140,7 @@ function pageBody() {
   if (!hasData(sp)) return viewOnboard();
   if (sp.view === 'txns') return viewTxns();
   if (isBiz()) { const X = bizCtx();
-    return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : viewHomeB(X); }
+    return !X ? viewOnboard() : sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendB(X)) : sp.view === 'plan' ? viewPlanB(X) : sp.view === 'reports' ? viewReportsB(X) : sp.view === 'checkup' ? viewCheckupB(X) : viewHomeB(X); }
   const X = perCtx();
   return sp.view === 'spend' ? (UI.drill ? viewDrill(UI.drill) : viewSpendP(X)) : sp.view === 'plan' ? viewPlanP(X) : sp.view === 'invest' ? viewInvest(X) : sp.view === 'checkup' ? viewCheckup(X) : sp.view === 'credit' ? viewCredit(X) : sp.view === 'accounts' ? viewAccountsP(X) : viewHomeP(X);
 }
@@ -212,6 +212,7 @@ function wire() {
   live('[data-min]', v => fmt(v, { short: 1 }), (r, v) => sp.minCash = v);
   live('[data-extra]', v => fmt(v), (r, v) => sp.extra = v);
   live('[data-grow]', v => fmt(v), (r, v) => sp.grow[r.dataset.grow] = v);
+  if (isBiz()) wireBizx();
   if (!isBiz() && sp.view === 'invest') wireInvest(); if (!isBiz() && sp.view === 'credit') wireCredit(); if (!isBiz() && sp.view === 'plan') wirePlanX();
   A('[data-cat]', s => s.onchange = () => { const t = sp.txns.find(x => x.id === s.dataset.cat); if (!t) return; t.cat = s.value; const key = merchantKey(t.desc);
     const same = sp.txns.filter(x => x !== t && merchantKey(x.desc) === key && x.cat !== s.value && Math.sign(x.amt) === Math.sign(t.amt));

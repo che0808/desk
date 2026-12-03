@@ -84,3 +84,15 @@ Scripts: `yf_get.py`, `newstreams.py`, `pool2.py`, `cryptopool.py`, `oilfast.py`
 - **Adding them to the machine made it worse.** With the oil filter, 2014–26 went from 34.1% to 31.4–31.8%. Not adopted.
 - **Crypto baskets:** BTC+ETH and a 5-coin trend basket improved 2018–21 but lowered 2022–26 compared with the GBTC trend stream. Not adopted.
 - **Faster oil filter** (daily WTI with no lag, instead of monthly WTI with a 2-month lag): better in 2008–13 (44–50%) but much worse in 2014–26 (25–28% vs 34%). The current lagged rule stays.
+
+## Round: maximizing the system (2026-12-03)
+
+Scripts: `maxit.py`, `dip2.py`. Rules are picked on 2002–13 and checked on 2014–26, always on top of the oil filter.
+
+- **Selling after the system falls fails.** Equity-curve trend exits and drawdown cuts lose 2–30%/yr against plain 1.5x. They sell near bottoms and miss rebounds.
+- **Taking profit after a big run:** small, mixed effect.
+- **Seasonality, S&P trend checks, pressing winners:** no improvement out of sample.
+- **Buying the dip works on the machine.** Raise leverage when the system is more than 5–15% below its high, for example 1.25x → 2x or 1.5x → 2x.
+  - It beats constant leverage at the same average in both periods, by about 2–5%/yr, with similar or lower drawdowns.
+  - Example: 1.5x→2x after a 10% dip makes 26.1% (DD 41%) in 2002–13 and 40.5% (DD 54%) in 2014–26. The same-average constant 1.74x makes 21.5%/46% and 37.6%/55%.
+  - It does **not** help a simple market-plus-trend system in 1927–2001. So the effect may be specific to the diversified machine. Treat it as a strong candidate.

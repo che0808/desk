@@ -173,3 +173,19 @@ Scripts: `batch1.py`, `batch2.py`, `btcsleeve.py`, `fomc.py`, `overnight.py`, `y
   - Much of the BTC benefit comes from 2015–21.
 - **Max-growth setup now reported weekly:** 2x funds @ 1.75x, 4 tranches, oil filter, plus a 20% BTC trend sleeve.
 - **Margin:** the total exposure is often more than 3x the account. That exceeds a standard Reg-T margin account (2x), so it needs portfolio margin or index futures (e.g. Micro E-mini).
+
+## Round: best return-to-drawdown with at least 20%/yr (2026-12-03)
+
+Scripts: `ratio.py`, `ratio2.py`. The search covered 50 core configurations: leverage 1.0–2.0x, total-exposure cap (counting the leverage inside funds) of none/2/2.5/3/3.5x, and with or without a circuit breaker (−20% in 10 days → cash until the next rebalance). Each was run with a 0/10/20/30% BTC trend sleeve. All runs use the realistic sim, 4 tranches, 2x funds and the oil filter.
+
+| Pick | 2015–26 CAGR / DD | 2022–26 CAGR / DD | Core alone 2002–26 |
+|---|---|---|---|
+| Best ratio: cap 2.0x + breaker + 30% BTC | 35.2% / 23% (ratio 1.52) | 20.7% / 20% | 15.9% / 27% |
+| **Chosen: lev 1.5x, cap 2.5x, breaker, 30% BTC trend** | **37.1% / 25%** (1.46) | **23.6% / 23%** | 18.1% / 32% |
+| Core only, best ≥20%: lev 1.75x, cap 3.5x, breaker | 2002–26: 20.5% / 41% | | |
+
+- **Why cap 2.5x was chosen:** it clears 20% in the recent 2022–26 window with margin to spare, while cap 2.0x only just does.
+- **The BTC sleeve does most of the work.** Its benefit relies on crypto's 2015–21 run, so it's a real but uncertain diversifier.
+- **Breaker:** whipsawed on its own, but works well combined with the exposure cap.
+- **Margin:** with 2x funds and the cap, account-level borrowing is usually about 1.3–1.8x, which fits a standard margin account.
+- **Yearly results, chosen family (cap 2.0 shown):** 2015 +3%, 2016 +21%, 2017 +163%, 2018 −5%, 2019 +61%, 2020 +108%, 2021 +39%, 2022 −14%, 2023 +64%, 2024 +40%, 2025 +16%, 2026 YTD +9%.

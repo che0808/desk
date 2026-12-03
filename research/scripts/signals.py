@@ -43,7 +43,7 @@ except Exception:
     d_txt = "n/a"
 spike = yoy > 0.25
 import os
-LEV = float(os.environ.get('LEV', '1.75'))  # max-growth setting chosen by the user (2x funds, 4 tranches); >1.75x hit zero on some rebalance dates
+LEV = float(os.environ.get('LEV', '1.5'))  # best return/drawdown setup (see README): 2x funds, total exposure cap 2.5x, breaker, 30% BTC trend sleeve
 overlay = 0.0 if spike else LEV
 final = w * Lvt * overlay
 final = final[final > 0.0005].sort_values(ascending=False)

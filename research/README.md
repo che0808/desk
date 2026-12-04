@@ -901,6 +901,33 @@ Scripts: `b25core.py`, `b25s.py`, `b25m.py` (+ `crash_*_v7_lag.py`). Check: the 
 3. Missing some trades barely matters. Being a day late on the core or BTC is fine.
 4. Expect roughly 2–4 points/yr less than the backtest if execution is merely decent (2x costs or slightly late).
 
+## Round: batch 26, the BTC execution vehicle (2026-12-04)
+
+Script: `b26.py`.
+
+**Live spreads** (2026-12-04 midday):
+- IBIT 3.5bp, FBTC 2.3bp, GBTC 2.6bp, BITB 3.6bp, BTC (Grayscale mini) 4.5bp.
+- **Median dollar volume:** IBIT about $1.8B/day, FBTC $230M, GBTC $94M.
+- **Tracking vs BTC-USD since launch:** IBIT −1.07%/yr, FBTC −1.03%, GBTC −1.96% (fee 1.5%; avoid). This includes fees and close-time mismatch.
+- A realistic cost per switch through IBIT/FBTC is about **0.05%**, below the backtest's 0.2%.
+
+| BTC trend sleeve (alone) | 2017–20 | 2021–26 | switches/yr |
+|---|---|---|---|
+| 24/7, 0.20% per switch (backtest baseline) | 154.6% / DD 49% | 23.1% / 50% | 60 |
+| 24/7, 0.05% | 162.6% / 47% | 27.8% / 48% | 60 |
+| **Weekday-only execution (ETF), 0.05%** | 165.7% / 55% | **24.3% / 60%** | 52 |
+| Weekday-only + 2% band, 0.05% | 170.5% / 56% | 21.0% / 59% | 26 |
+| Weekday-only, 0.20% | 158.6% / 56% | 20.3% / 61% | 52 |
+| 24/7, 1.0% (app crypto spread) | 115.7% / 58% | **0.6% / 65%** | 60 |
+
+- **Real ETF check:** since IBIT's launch, the signal from BTC-USD executed at IBIT weekday closes made **21.1%/yr**. The 24/7 version made 19.0% and buy-and-hold 2.6–3.1%.
+- **Weekday-only execution costs little return.** It does deepen the sleeve's own drawdown (about 60% vs 48–50%), because weekend crashes can't be exited until Monday. At a 25% sleeve weight that is roughly 3 points more account drawdown in a bad BTC weekend.
+- **Recommended vehicle and order:**
+  - **IBIT** (or FBTC), traded near the US close: market-on-close, or a limit order at the bid/ask in the last minutes.
+  - Use the BTC-USD-based signal from `signals.py` (prior day).
+  - Never use an app's crypto trading with a spread markup.
+  - The optional 2% band halves trades but lowered 2021–26 here; keep daily as the default.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

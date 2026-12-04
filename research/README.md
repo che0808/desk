@@ -1353,6 +1353,48 @@ Strategy momentum worked before 2009 and did not afterwards, with much deeper dr
 
 **PLAYBOOK change:** "Why you should NOT expect those numbers" now says this. The planning guidance says to plan near the **low end** of 12–20%/yr.
 
+## Round: batch 41, the oil filter on 14 international markets (2026-12-04)
+
+Script: `scripts/b41.py` (same data as batch 40; fixed rule: cash when monthly WTI, 2-month lag, is >25% above a year earlier). Oil spikes hit every market at the same time, so this tests *other markets over the same ~25 spells*, not new spells.
+
+**Whole history per market:**
+
+| Market | Start | Months out | 1x no filter | 1x + oil | 2x no filter | 2x + oil | Beats random timing (2x) |
+|---|---|---|---|---|---|---|---|
+| Japan | 1970 | 23% | 8.7% / DD 73% | 10.5% / 63% | 6.7% / 99% | 12.2% / 96% | 98% |
+| UK | 1984 | 25% | 8.3% / 49% | 9.0% / 39% | 8.9% / 82% | 11.7% / 69% | 99% |
+| Germany | 1988 | 27% | 11.4% / 71% | 10.5% / 57% | 13.4% / 95% | 13.7% / 90% | 83% |
+| Hong Kong | 1987 | 27% | 9.5% / 64% | 10.1% / 59% | 7.9% / 90% | 11.5% / 88% | 89% |
+| Canada | 1979 | 26% | 9.4% / 49% | 9.6% / 42% | 10.8% / 78% | 12.8% / 72% | 94% |
+| France | 1990 | 27% | 6.7% / 63% | 7.4% / 52% | 4.7% / 92% | 8.0% / 81% | 94% |
+| Switzerland | 1990 | 27% | 9.5% / 53% | 8.7% / 42% | 11.9% / 86% | 11.7% / 79% | 80% |
+| Netherlands | 1992 | 28% | 9.1% / 67% | 10.3% / 51% | 10.0% / 95% | 14.4% / 82% | 99% |
+| Euro Stoxx 50 | 2007 | 25% | 4.5% / 59% | 10.0% / 38% | 1.2% / 87% | 14.6% / 64% | 100% |
+| Australia | 1992 | 27% | 8.1% / 52% | 8.8% / 36% | 10.0% / 81% | 12.6% / 61% | 98% |
+| Korea | 1996 | 31% | 9.8% / 64% | 12.2% / 64% | 7.7% / 91% | 16.0% / 91% | 96% |
+| Taiwan | 1997 | 30% | 8.0% / 65% | 11.1% / 48% | 7.2% / 92% | 15.9% / 83% | 98% |
+| Brazil* | 1993 | 28% | 32.1% / 64% | 27.6% / 64% | 50.8% / 92% | 44.8% / 94% | 80% |
+| Mexico | 1991 | 27% | 14.8% / 48% | 12.2% / 48% | 20.8% / 78% | 17.6% / 78% | 70% |
+
+*Brazil's index is in nominal currency through the 1990s inflation.
+
+Summary (2x):
+- The filter raises return in 11 of 14 markets (median +3.0%/yr) and lowers the worst drop in 11 of 14.
+- The median market beats 95% of random timings with the same spells.
+
+**But by period (2x funds, oil filter minus no filter):**
+
+| Period | Markets | Filter adds return in | Median effect/yr | Median drawdown change |
+|---|---|---|---|---|
+| 1980–99 | 11 | **0%** | **−13.3%** | 0 points |
+| 2000–09 | 13 | 100% | +9.5% | −21 points |
+| 2010–26 | 14 | 93% | +4.0% | −1 point |
+
+- **The oil filter's timing is real on independent markets**, unlike the trend rule in batch 40: it is better than random in most markets, and helpful in 2000–09 and 2010–26.
+- **But it can cost a lot for a whole decade.** In the 1990s it kept 2x portfolios out of the 1991 and 1999 rallies in every market, about −13%/yr. That matches the US pre-2000 proxy (batch 35: the filter cost the core in 1977–99).
+- Because every market shares the same ~25 spells, this is not 14 independent confirmations. The 2000s are carrying the result.
+- **No rule change.** The PLAYBOOK now warns that the oil filter can lag for a decade, as in the 1990s.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

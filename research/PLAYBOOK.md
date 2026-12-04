@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 40", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 41", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -109,7 +109,9 @@ Expect roughly 25–45 orders a month (README batch 19).
 - **A bear market without an oil spike** (batch 35):
   - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–35% in 2022** (about 20–25% of the whole account).
   - A stock bear market with rising rates but no oil spike is the main weakness left. No tested fix helped (batches 35–36). The only real lever is less leverage: no-margin Version B, or Version A with an exposure cap of 2.0.
-- The oil filter is "insurance": most of its 23 spells since 1950 cost a little, and a few (1974, 1987, 2008) saved a lot. **Right now (Dec 2026) it is ON**, so the core is in cash.
+- The oil filter is "insurance": most of its 23 spells since 1950 cost a little, and a few (1974, 1987, 2008) saved a lot.
+  - On 14 international markets (batch 41) it helped in 11 overall and beat random timing.
+  - But in the 1990s it cost every market a lot, because it missed the 1991 and 1999 rallies. Expect it to lag for long stretches. **Right now (Dec 2026) it is ON**, so the core is in cash.
 
 **What would make it fail:**
 - The trend and momentum effects stop working.

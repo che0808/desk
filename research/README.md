@@ -2413,6 +2413,17 @@ The 2x results rank the same way. Abroad (2x, variant minus current):
 
 The daily 200-day switch to cash is the robust middle, and it stays. This also replaces an earlier memory-note finding that monthly checks were more robust for 3x: that came from a 1999–2026 test only, and it does not hold over 1970–89.
 
+## Batch 92: absolute-momentum check on the top-5 picks — rejected
+
+Idea: if a top-5 strategy's own 12-month return is negative, hold cash in its slot instead (top-5 is relative strength, and this adds an absolute check). Script: `scripts/b92.py`. Pre-registered: it must help in every era of the long SIMPLE proxy before the real test is run.
+
+| SIMPLE proxy (oil filter on) | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| Current top-5 | 12.5% / DD 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| Top-5, cash if its 12-month return < 0 | 12.0% / 63% | 21.8% / 28% | 25.1% / 32% | 12.6% / 24% | 19.9% / 29% |
+
+**Verdict: rejected.** Within ±0.6 points in every era, and worse in 1929–49 and 2014–26. The top-5 picks are rarely negative over 12 months, and the trend legs and the oil filter already handle bear markets. The real test was not run.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -2227,6 +2227,17 @@ The BTC trend sleeve is out of bitcoin entirely on 31% of days and holds 47% cas
 
 **Verdict: rejected.** This is not a new edge, just more stock exposure. B gains 1–2 points but its worst drop deepens by 2–3 points. C gains nothing in 2021–26, and with its 3x core the drop deepens by 5 points. Bitcoin's downtrends (2018, 2022) overlap with stock sell-offs, so the cash is most useful exactly when bitcoin is out.
 
+## Batch 82: a dip-buy rule on bitcoin — rejected (fails on other coins)
+
+Idea: let the idle dip reserve buy bitcoin on short-term dips, using the S&P rule A (RSI(2) below 10 while above the 200-day average; sell on a close above the 5-day average). Pre-registered: before any whole-account test, the edge must be positive on most of 8 other coins in **both** 2014–19 and 2020–26. Script: `scripts/b82.py`. Edge = average daily return while in a trade minus the average of all days.
+
+| Rule | 2014–19 | 2020–26 |
+|---|---|---|
+| RSI(2)<10 and above 200-day (rule A) | positive in 2 of 8 coins, median −30 bp (BTC +13) | positive in 8 of 9, median +13 bp (BTC +31) |
+| RSI(2)<10 in any trend | 0 of 9, median −47 bp | 5 of 9, median +5 bp |
+
+**Verdict: rejected.** Coins swung from no edge or a negative one to a positive one, which looks like a regime, not a stable effect. Crypto moves 3–5% a day, so edges of 10–30 bp over a few hundred days are within noise. Crypto has mostly shown short-term *momentum*, which is what the existing trend sleeve already uses (batch 43). No whole-account test was run.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

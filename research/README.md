@@ -865,6 +865,42 @@ Scripts: `b24.py`, `b24b.py`. Data: CBOE PutWrite (PUT) and BuyWrite (BXM) index
   - The risk is selling crash insurance right before a crash.
   - Not adopted.
 
+## Round: batch 25, execution stress test (2026-12-04)
+
+Scripts: `b25core.py`, `b25s.py`, `b25m.py` (+ `crash_*_v7_lag.py`). Check: the rebuilt BTC sleeve and dip trio match the originals (correlation 1.000).
+
+| Whole account | MARGIN 70/30 + dip trio, 2015–20 | MARGIN, 2021–26 | NO-MARGIN SIMPLE 60/25/15, 2015–20 | NO-MARGIN SIMPLE, 2021–26 |
+|---|---|---|---|---|
+| Baseline | 57.7% | 31.7% / DD 25% | 44.3% | 24.9% / DD 18% |
+| 2x trading costs everywhere | 53.2% | 27.5% / 26% | 41.5% | 22.2% / 20% |
+| 5x trading costs everywhere | 40.6% | 15.8% / 33% | 33.7% | 14.5% / 25% |
+| Late execution* | 54.0% | 27.9% / 28% | 41.6% | 22.3% / 21% |
+| Skip 10% of dip trades & BTC switches (median / 5th pct of 200 runs) | — | 31.4% / 29.9% | — | 24.8% / 23.8% |
+| Skip 25% | — | 31.2% / 28.8% | — | 24.8% / 23.2% |
+
+\* Core decisions use 1-day-old signals; BTC executes 1 day late; dip trades buy at the next open instead of the close.
+
+**Pieces:**
+- **Core:**
+  - 2x costs: −0.4 to −1.1 points/yr.
+  - 5x costs: −2.5 to −4.2.
+  - 1-day-stale signals: about no effect.
+- **BTC sleeve** (2021–26):
+  - Cost per switch 0.2% (baseline): 24.0%/yr.
+  - 0.4%: 17.9%.
+  - 1.0%: **1.3%**.
+  - A day late: no effect.
+- **Dip trio** (excess per unit):
+  - 2015–20: 7.2% baseline → 4.0% if bought at the next open.
+  - 2021–26: 4.4% → 1.4%.
+  - Costs ×5: about zero.
+
+**Practical rules that follow:**
+1. **Buy BTC through a tight-spread spot bitcoin ETF** (about 1–2bp spreads), not an app's crypto trading with a built-in spread or markup. The BTC edge dies at about 1% per switch. The optional 2% band (batch 20) halves the number of switches.
+2. **Dip trades must use market-on-close orders.** Next-open entry loses more than half the edge.
+3. Missing some trades barely matters. Being a day late on the core or BTC is fine.
+4. Expect roughly 2–4 points/yr less than the backtest if execution is merely decent (2x costs or slightly late).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

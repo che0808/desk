@@ -1118,6 +1118,26 @@ Worse in both halves for the margin core, and a wash for SIMPLE. **Rejected; kee
 
 The 12-month change adds about +2 points/yr to A in 2021–26 and very little to B. The PLAYBOOK table was updated. Its *planning* numbers (15–22%/yr in a normal decade, about 10% in a bad one) stay as they were, because 2014–26 was a strong period (batch 14/22 findings).
 
+## Round: batch 34, margin leverage and exposure cap re-check with the 12-month core (2026-12-04). NO CHANGE
+
+Script: `scripts/b34.py`. Margin full core, breaker −25%/20 days, oil filter, top-5 by 12 months. "−20% day" is the loss on a 1987-style day at the core's 95th-percentile exposure (from its 60-day beta to the US market).
+
+| Leverage, cap | 2002–13 | 2014–26 | 2002–26 | Return / DD | 2022 | Worst year | −20% day |
+|---|---|---|---|---|---|---|---|
+| 1.25x, cap 2.5 | 13.5% / DD 25% | 23.5% / 27% | 18.6% / 27% | 0.68 | −0% | −12% | −51% |
+| **1.5x, cap 2.5 (current)** | **13.8% / 25%** | **24.0% / 27%** | **19.0% / 27%** | **0.69** | −0% | −12% | −51% |
+| 1.75x, cap 2.5 | 13.8% / 25% | 24.4% / 28% | 19.2% / 28% | 0.70 | −0% | −12% | −52% |
+| 1.5x, cap 2.0 | 11.9% / 20% | 19.9% / 29% | 16.0% / 29% | 0.55 | +0% | −9% | −42% |
+| 1.5x, cap 3.0 | 14.5% / 33% | 22.6% / 36% | 18.6% / 36% | 0.51 | −1% | −15% | −61% |
+| 1.75x, cap 3.0 | 14.8% / 33% | 22.3% / 36% | 18.6% / 36% | 0.52 | −1% | −15% | −61% |
+
+- **The 2.5x exposure cap is what binds.** Leverage settings of 1.25–1.75x give nearly the same results under it.
+  - 1.75x adds +0.4 points in 2014–26 only, with a point more drawdown. That fails "improves both halves".
+  - A 3.0x cap raises drawdowns to 36% and *lowers* 2014–26 returns.
+  - A 2.0x cap is safer in a one-day crash (−42% vs −51% of the core) but costs about 2–4 points/yr.
+- **2022 (stocks and bonds down together):** about flat for every setting. The oil filter had the core in cash for most of 2022 (WTI was up >25% y/y), so that year is a lucky save, not proof the core handles rate shocks.
+- **Keep 1.5x with cap 2.5.** A more cautious option for someone worried about a one-day crash is cap 2.0: about 16%/yr instead of 19%, and a one-day crash costs about 42% of the core instead of 51%.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

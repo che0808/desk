@@ -2101,6 +2101,27 @@ S&P RSI(2) edge per day in a trade:
 - Oil spikes often coincide with bear markets (2008, 2022). Leveraged dip-buying with 4x the usual money in the 2022 bear market would have pushed drawdowns from 17–23% to 34–46%.
 - The oil filter's cash is protection and must stay cash. Rejected.
 
+## Batch 76: idle cash in short Treasuries (SHY) instead of T-bills — rejected
+
+Much of the account sits in cash (the dip reserve on about three days in four, the BTC sleeve's cash part, the whole core during oil-filter months). Idea: hold it in SHY (1–3 year Treasuries), which usually pays a little more than T-bills. Pre-registered: adopt only if better in both halves and never more than 1 point worse in any calendar year. Script: `scripts/b76.py`.
+
+| Whole account (60/25/15) | 2015–20 | 2021–26 | 2015–26 | worst year vs current |
+|---|---|---|---|---|
+| B, T-bills (current) | 44.3% / DD 20% | 25.2% / DD 17% | 34.5% / DD 20% | — |
+| B, SHY in dip reserve | 44.5% / 19% | 24.8% / 18% | 34.4% / 19% | −0.6 pts |
+| B, SHY reserve + BTC cash | 44.7% / 19% | 24.9% / 19% | 34.5% / 19% | −1.6 pts |
+| B, SHY for all idle cash | 44.8% / 19% | 23.7% / 23% | 33.9% / 23% | −4.6 pts |
+| C, T-bills (current) | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% | — |
+| C, SHY in dip reserve | 50.2% / 23% | 28.1% / 23% | 38.8% / 23% | −0.6 pts |
+| C, SHY reserve + BTC cash | 50.4% / 23% | 28.0% / 22% | 38.9% / 23% | −1.1 pts |
+| C, SHY for all idle cash | 50.5% / 23% | 26.9% / 25% | 38.3% / 25% | −4.5 pts |
+
+SHY minus T-bills by year: +0.4% to +2.6% in 2015–20, but −5.9% in 2022 and negative in 2021, 2023, 2024 and 2026.
+
+Pre-2000 check (2-year Treasury total return minus T-bills, from FRED DGS2/DTB3): +1.2%/yr in 1976–99 and +0.5%/yr in 2000–26, but negative in 9 of the 24 years from 1976 to 1999 (1977–80, 1994: −2% to −5%). During oil-spike months it **lost** 0.8%/yr before 2000. That is exactly when the core sits in cash: oil spikes come with rising rates, and short bonds fall when rates rise.
+
+**Verdict: rejected.** Every variant is worse in 2021–26 and fails the worst-year test. Keep idle cash in T-bills or a money-market fund. The small gain in calm years is paid back, with interest, in the years when it matters (2022, 1979–80).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

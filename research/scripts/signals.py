@@ -79,12 +79,16 @@ if NOMARGIN:
     CORE_W, BTC_W, DIP_W = 0.60, 0.25, 0.15
     gb = ybars("GBTC"); bt = ybars("BTC-USD")
     H, t_px, t_me = holdings(C, gb)
+    SIMPLE = os.environ.get("SIMPLE") == "1"  # batch 20: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
+    if SIMPLE:
+        w = pd.Series(0.0, index=N); w[top5.index] += 0.1
+        w["SPY 1x + 200d trend"] += 0.25; w["QQQ 1x + 200d trend"] += 0.25
     emb_w = sum(w[c] * emb_nm(c, BOOST) for c in w.index)
     tot_nm = 0.0 if spike else min(Lvt * LEV, 1.0, (2.5 if BOOST else 2.0) / max(emb_w, 1e-9))  # no margin: capital <= 100% of sleeve
     sw = (w * tot_nm * CORE_W)[lambda x: x > 0]               # stream -> fraction of ACCOUNT
     tk = to_tickers(H, sw.to_dict(), BOOST)
     btc_frac = sum(float(bt.iloc[-1] > bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
-    print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''} (60% core / 25% BTC trend / 15% dip reserve) ===")
+    print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''}{' SIMPLE (top-5 + SPY/QQQ trend)' if SIMPLE else ''} (60% core / 25% BTC trend / 15% dip reserve) ===")
     print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its 60%.")
     if spike: print("  Oil spike -> the whole core sleeve (60% of account) sits in T-bills / a money-market fund.")
     print("Core holdings (% of whole account):")

@@ -723,6 +723,37 @@ Script: `b19.py`. **Illustrative only, not tax advice.**
   - Commissions are $0 at most brokers; spreads are already modelled.
   - Next step: check whether a simplified core with fewer, larger positions keeps the results.
 
+## Round: batch 20, simpler to run (2026-12-04)
+
+Scripts: `b20.py` (core variants via `crash_nm_v.py` with a pluggable weight rule), `b20b.py` (BTC sleeve), `b20c.py` (mix). Settings: no margin, liquid 2x funds, tranches, breaker, oil exit. All rules were pre-registered before seeing results.
+
+| No-margin core | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| Base (31 streams, 15+ tickers) | 11.4% / DD 19% | 15.7% / 28% | 13.6% / 28% |
+| (a) drop positions < 1% of account, re-spread | 11.4% / 19% | 16.6% / 27% | 14.1% / 27% |
+| **(b) SIMPLE: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each)** | **12.5% / 21%** | **19.2% / 30%** | **15.9% / 30%** |
+| (b') top-5 only | 12.3% / 24% | 15.9% / 33% | 14.2% / 33% |
+
+- **SIMPLE (about 8 tickers) earns more than the full core in both periods**, with about 2 points more drawdown.
+  - In the 60/25/15 mix: 2021–26 **24.9% / DD 18%** (base 22.6% / 18%); 2015–26 34.4% / 19%.
+  - Core 5y median 16.2% (base 14.5%).
+  - The trade-off is the same as BOOST: more US large-cap concentration. A −20% day at high exposure costs about 47% of the core (base 38%).
+  - Added as **`SIMPLE=1 NOMARGIN=1 signals.py`**. Recommended for small accounts that find 15+ positions impractical. Not yet tested combined with BOOST or margin.
+- **Folding all SPY-based streams into one SSO line and QQQ-based into one QLD** is pure bookkeeping: identical returns, fewer orders. The signals output already does this.
+- **BTC sleeve whipsaw: a 2% band** (switch on above MA+2%, off below MA−2%):
+
+  | BTC sleeve | 2015–20 | 2021–26 | changes/yr |
+  |---|---|---|---|
+  | Daily, current | 115.6% / DD 49% | 23.1% / 50% | 58–63 |
+  | Band 1% | 114.4% / 55% | 28.9% / 48% | 35–37 |
+  | Band 2% | 113.8% / 54% | 29.4% / 48% | 27–28 |
+  | Band 3% | 113.7% / 58% | 24.7% / 49% | 22–25 |
+  | Band 5% | 110.7% / 61% | 22.6% / 50% | 18–19 |
+  | Weekly checks | 138.6% / 57% | 19.2% / 44% | 21–22 |
+
+  - Bands halve the trading. They give a deeper 2015–20 drawdown and a better 2021–26 return, which fails "improve both periods".
+  - **Optional convenience only (2% band): about 28 changes/yr instead of about 60, with similar results.** Weekly checks are inconsistent; rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

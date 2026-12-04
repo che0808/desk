@@ -285,6 +285,22 @@ Scripts: `etf_fetch.py`, `mr_lib.py`, `mr_scan.py`, `mr_overlay2.py`, `mr_ibs.py
 
 **Margin note:** the add-on adds up to 0.5x of exposure. If the core is fully invested and the broker's margin cannot fit it, skip the add-on that day.
 
+## Round: batch 4–5, crypto dips, hedges, liquidity, funding rates (2026-12-04)
+
+Scripts: `b4.py`, `b4b.py`, `b5.py`–`b5d.py`. All results are overlays on the chosen system plus the trio, judged on both periods and a shuffled-timing null.
+
+- **BTC dip-buy (RSI(2) < 10 in uptrend, 0.25x):** 40.9%/DD24% vs 38.3%/25% without, beat the null, and stacked with the trio for 49.3%/26%. Its pre-2021 t-stats were only 0.5–1.2 and every ETH version failed. **Promising, not adopted.**
+- **Mega-cap stock dips (IBS basket):** 44.7%/25% and beat the null, but the 10 names were chosen with hindsight (today's giants). **Rejected for bias.**
+- **Short hedges** (short SPY/QQQ when IBS > 0.8/0.9 or RSI(2) > 90 in downtrends): none beat the null. **Failed.**
+- **Hold dip buys overnight only (close → open):** worse than holding to the next close. **Failed.**
+- **Industry 1-week reversal (FF 49):** t = 1.7 / 0.7 / 1.0 across eras, which is less than its costs. **Failed.**
+- **Fed net liquidity** (balance sheet − TGA − RRP, rising over 4/13/26 weeks, used as a core filter): cut core returns from 18.5% to 3–7% in 2003–14. **Failed badly.**
+- **VIX term-structure inversion → core to cash:** 2007–14 return fell from 23.6% to 13.8% and drawdown rose. **Failed.**
+- **BTC funding rates (Binance perp, 2019+):** consistent pattern. When the 30-day funding rate is above 20–30%/yr (crowded longs) BTC lagged; when it is negative (fear), BTC did much better. As sleeve rules:
+  - Cash when crowded (> 30%) gave ratio 1.63 vs a null 95th of 1.60.
+  - +1x BTC when funding < 0 gave 43.1% (ratio 1.80) vs a null 95th of 43.1% (1.75).
+  - **Borderline**, from few episodes. **Watch list, not adopted.**
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

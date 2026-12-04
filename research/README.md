@@ -2264,6 +2264,23 @@ The real cores, daily:
 
 **Verdict: rejected for the cores.** It helps in 2000–13 (2001–02) but costs 2–3 points a year in 2014–26. It sold after the 2020 crash and gave false alarms in 2019, 2023 and 2025, and it did nothing in 2022, which had no unemployment rise. The cores already hold SPY/QQQ with 200-day trend filters, so most of its protection is already there. A useful finding for a plain index investor, but not for this system.
 
+## Batch 84: gold instead of T-bills while the oil filter has the core in cash — rejected
+
+Oil spikes are inflation scares, and gold is the classic inflation hedge. Idea: during oil-filter months, hold gold (GLD) instead of T-bills, either always or only when gold is above its 10-month average. Script: `scripts/b84.py`. Pre-2000 data: monthly London gold price from the public `datasets/gold-prices` file, 1971–2026. Pre-registered: gold must beat T-bills during spikes before and after 2000, and the real cores must improve in both 2005–13 and 2014–26.
+
+Gold minus T-bills during oil-filter months, per year: 1971–85 **+26%**, 1986–99 −7%, 2000–12 +9%, 2013–26 −5%. By episode, one stands out, 1979–80 at +63%. Most others were between −11% and +3%; 2021–22 was −8%.
+
+| Core | 2005–13 | 2014–26 | 2005–26 |
+|---|---|---|---|
+| B, current (T-bills in spikes) | 15.4% / DD 20% | 20.8% / 28% | 18.6% / 28% |
+| B, gold in spikes | 22.0% / 30% | 19.1% / 28% | 20.3% / 30% |
+| B, gold in spikes if above 10-month average | 20.7% / 27% | 20.1% / 28% | 20.3% / 28% |
+| C, current | 18.6% / 26% | 22.6% / 33% | 20.9% / 33% |
+| C, gold in spikes | 25.4% / 30% | 20.9% / 33% | 22.7% / 33% |
+| C, gold in spikes if above 10-month average | 24.1% / 29% | 21.9% / 33% | 22.8% / 33% |
+
+**Verdict: rejected.** The whole gain comes from the 2005–12 gold bull market, plus 1979–80 before 2000. Since 2013 it costs 1–2 points a year, and in 2005–13 it deepened the worst drop. Gold is not a reliable oil-spike hedge outside the 1970s. The oil filter's cash is meant to be safe, and it should stay safe.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

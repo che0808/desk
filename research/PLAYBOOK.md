@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 69", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 70", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -29,7 +29,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
   *Check it every trading day near the close and act the same day (batch 47): acting one day late cost about 13 points in the 2020 crash.*
 - **Bitcoin trend sleeve.** Hold the sleeve's share in BTC in proportion to how many of BTC's 20-, 50- and 100-day averages the price is above (0, 1/3, 2/3 or all of it). The rest sits in T-bills.
 - **Dip add-on.** A rule is traded only while its off-switch says ON.
-  - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average.
+  - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average. *Confirmed abroad (batch 70): positive in 10–11 of 14 foreign markets, but about half the US size.*
   - **B.** QQQ closes in the bottom 20% of its day's range: buy, sell at the next close. *Unconfirmed (batch 42): it failed on 14 international markets and may be a US-only or data-mined effect. It is optional; skipping it costs about 1–2 points/yr in the 2021–26 backtest.*
   - **C.** Monday and SPY is down: buy, sell at Tuesday's close.
   - Use SSO/QLD at half size.

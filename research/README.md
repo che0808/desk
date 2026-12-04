@@ -487,6 +487,24 @@ Scripts: `b11.py`, `b11b.py`. All runs use margin at T-bill + 3%, the dip trio v
 
 **Honest expectation: roughly 20–30%/yr, not 44%.** The upper part of the backtest comes from Bitcoin's early manias. Even if the BTC edge disappears, the rest still makes about 20%. A losing calendar year within any 5 years is likely (56–74% of paths). Twelve-month blocks understate long drawdowns, so real drops can be bigger than shown.
 
+## Round: batch 12, a version with NO margin (2026-12-04)
+
+Scripts: `crash_nm.py` (MAXTOT caps account exposure; 1.0 = no borrowing, leverage only inside 2x funds), `b12.py`, `b12b.py`. This version suits cash accounts, IRAs and small accounts.
+
+- **Core without margin:** 11.7%/yr with a 26% drawdown (2002–26), vs 17.7% / 30% with margin at T-bill + 3%. Most core streams are 1x, so leverage has to come from borrowing.
+- **Whole account without margin** (monthly rebalanced). The "dip reserve" is cash that goes into SSO/QLD when a trio rule fires, with the off-switch on.
+
+| No-margin mix | 2015–26 | 2021–26 | Worst year |
+|---|---|---|---|
+| 70% core / 30% BTC | 30.5% / DD 23% | 20.6% / 19% | −13% |
+| **60% core / 25% BTC / 15% dip reserve** | **30.5% / 18%** | **20.9% / 18%** | −13% |
+| 55 / 30 / 15 | 33.3% / 21% | 21.4% / 21% | −15% |
+| 50 / 30 / 20 | 34.2% / 22% | 21.7% / 22% | −16% |
+| 55 / 30 / 15, core cut 3%/yr | 31.2% / 22% | 19.4% / 22% | −16% |
+| *With margin: 70 / 30 + trio (reference)* | *44.2% / 25%* | *31.7% / 25%* | *−18%* |
+
+**For a small or beginner account, the no-margin 60/25/15 mix has the best ratio (about 30% / 18%), at about 20% a year recently.** Margin adds about 10 points a year in the backtest, at the cost of bigger drops, borrowing risk and margin calls.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

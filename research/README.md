@@ -2374,6 +2374,21 @@ With the calendar trades, the reserve is busy more often, so maybe it deserves m
 
 **Verdict: rejected; keep 15%.** The reserve and the core earn about the same over the long run, so changing the split hardly moves the return. A bigger reserve only shaves 1–2 points off the worst drop in some eras and costs a little in others. The real 2015–26 test was not needed under the pre-registered rule.
 
+## Batch 90: a band around the 200-day average for the trend legs — rejected (US-recent only)
+
+Idea: cut false switches by going in only when the price is b% above the 200-day average and out only when it is b% below. Script: `scripts/b90.py`. Pre-registered: a band must beat no band in every US era since 1950, and in most of 14 foreign markets in both 1990–2009 and 2010–26.
+
+| US total market 3x, S&P 200-day signal | 1950–69 | 1970–89 | 1990–2009 | 2010–26 | Switches/yr |
+|---|---|---|---|---|---|
+| **No band (current)** | 34.3% / DD 34% | 22.8% / 42% | 14.6% / 65% | 17.8% / 53% | 5.9 |
+| 1% band | 30.6% / 37% | 22.4% / 47% | 15.1% / 54% | 19.8% / 59% | 2.5 |
+| 2% band | 24.8% / 48% | 20.6% / 57% | 14.8% / 55% | 21.7% / 57% | 1.7 |
+| 3% band | 25.3% / 41% | 20.9% / 54% | 19.0% / 51% | 23.1% / 57% | 1.1 |
+
+The 2x version shows the same pattern. Abroad (2x), every band was worse than no band in most markets: in 2010–26 a band won in only 2–5 of 14 markets (median −0.8 to −1.3 points), and in 1990–2009 in 5–6 of 13.
+
+**Verdict: rejected.** A band looks great in the US since 1990 (up to +5 points a year at 3x since 2010), but it costs 4–9 points a year in 1950–69, loses in 1970–89 and loses abroad. That is the batch 67 trap again: a recent-US-only improvement. The plain 200-day switch stays.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

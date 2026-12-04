@@ -754,6 +754,35 @@ Scripts: `b20.py` (core variants via `crash_nm_v.py` with a pluggable weight rul
   - Bands halve the trading. They give a deeper 2015–20 drawdown and a better 2021–26 return, which fails "improve both periods".
   - **Optional convenience only (2% band): about 28 changes/yr instead of about 60, with similar results.** Weekly checks are inconsistent; rejected.
 
+## Round: batch 21, SIMPLE robustness and combinations (2026-12-04)
+
+Scripts: `b21a.py` (no margin), `b21b.py` (margin), `b21c.py` (mixes), `b21_common.py`, `crash_nm_v7.py`, `crash_m_v7.py`.
+
+**Robustness of SIMPLE (no-margin core). Not a knife-edge:**
+
+| Variant | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| Top-5 at 10% + SPY/QQQ legs 25% (adopted) | 12.5% / DD 21% | 19.2% / 30% | 15.9% / 30% |
+| Top-5 at 8% + legs 30% | 12.5% / 20% | 19.5% / 30% | 16.1% / 30% |
+| Top-5 at 12% + legs 20% | 12.5% / 22% | 18.8% / 30% | 15.7% / 30% |
+| Top-3 + legs 25% | 12.8% / 21% | 19.8% / 30% | 16.4% / 30% |
+| Top-7 + legs 25% | 12.5% / 19% | 19.0% / 30% | 15.8% / 30% |
+
+All variants fall within 15.7–16.4%/yr with the same drawdown. The base full core was 13.6% / 28%.
+
+**Combinations:**
+
+| Version | core 2002–13 | core 2014–26 | core 2002–26 | mix 2021–26 | core worst yr | core 5y median / P(≥20%) | −20% day, high exposure |
+|---|---|---|---|---|---|---|---|
+| **SIMPLE, no margin (60/25/15)** | 12.5% / 21% | 19.2% / 30% | 15.9% / 30% | **24.9% / DD 18%** | −14% | 16.2% / 38% | −47% of core |
+| SIMPLE + BOOST, no margin | 15.0% / 26% | 21.1% / 36% | 18.1% / 36% | 25.7% / 23% | −18% | 19.4% / 47% | −57% |
+| Margin core, current | 13.6% / 26% | 21.7% / 30% | 17.7% / 30% | — | −17% | 17.8% / 44% | −52% |
+| Margin SIMPLE | 13.3% / 29% | 21.0% / 38% | 17.2% / 38% | — | — | — | — |
+
+- **SIMPLE + BOOST:** +0.8 points/yr in the mix for +5 points of drawdown. A poor trade; not recommended.
+- **SIMPLE with margin is worse than the current margin core.** Rejected; the margin version keeps the full 31-stream core.
+- **Recommended no-margin setup: SIMPLE, without BOOST** (`SIMPLE=1 NOMARGIN=1 signals.py`).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

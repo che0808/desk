@@ -2174,6 +2174,20 @@ On 14 foreign indices (which close before the 2pm ET announcement), FOMC days be
 
 **Verdict: rejected.** It adds nothing in 2015–26 and is worse in 2021–26 on top of the batch 77 calendar trades. The contrast with the pre-holiday effect (batch 77), which held through 2026, is a useful reminder: a published edge often fades.
 
+## Batch 79: the pre-holiday effect abroad — faded since 2010 (batch 77 kept as optional, expectations lowered)
+
+The batch 67 lesson says every adoption needs a check abroad as well as before 2000. Script: `scripts/b79.py`. For each of 14 foreign indices, a pre-holiday day is a session followed by a weekday with no trading, using that market's own calendar. Edge = average return on pre-holiday days minus all other days.
+
+| | 1990–2009 | 2010–26 |
+|---|---|---|
+| Markets with a positive edge | **12 of 14** | 7 of 14 |
+| Median edge | **+14.2 bp** | +0.5 bp |
+| Mean edge | +13.7 bp | +2.2 bp |
+
+Caveat: Yahoo's foreign data has missing days that this method counts as holidays (for example, Australia shows about 450 "holidays"), which dilutes the edge somewhat. Even so, the picture matches turn-of-month (batch 71): strong abroad until about 2010, close to zero since. In the US it is still present (+11.8 bp against +4.5 bp on other days in 2014–26), but a US-only survival is weaker evidence.
+
+**Verdict:** the batch 77 pre-holiday trade stays an *optional* extra for Version C, like turn-of-month, with the expected gain cut to about 0 to +0.5 points a year. Nothing else changes. The batch 67 rule did its job: it stops us from over-trusting a 2015–26 backtest.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

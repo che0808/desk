@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 42", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 43", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -76,6 +76,9 @@ Expect roughly 25–45 orders a month (README batch 19).
 
 **Why you should NOT expect those numbers** (README batches 14, 16, 17, 22):
 - 2015–20 was Bitcoin's one-time boom. The BTC sleeve made 181%/yr in 2015–17 and only about 23% in 2024–26, and it keeps fading.
+  - The same trend rule on 8 other large coins (batch 43) worked mainly by dodging the 2018 and 2022 crypto crashes.
+  - In about 2022–26 it beat holding in only half of them.
+  - On gold, silver, oil and copper it did not work at all.
 - The US stock market made about 13%/yr since 2009, against about 10% over the long run. Borrowing was nearly free until 2022.
 - SIMPLE's edge over the full core was a 2014–26 effect (big US tech). Before 2014 the diversified version was as good or better.
 - The dip rules only work since about 1990.

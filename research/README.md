@@ -599,6 +599,37 @@ Scripts: `b15.py`, `b15b.py`; `signals.py` gains `BOOST=1` (with `NOMARGIN=1`).
 - **Weight check:** more BTC only helps because of 2015–20. In 2021–26, 60/25/15, 70/20/10 and 75/25/0 all land within 0.5 points. Keep 60/25/15.
 - **Decision:** offered as an option, `BOOST=1`, not the default. About +1.5 to +2.8 points per year, at the cost of a deeper loss in a rare overnight crash.
 
+## Round: batch 16, bad-decade stress + looking for a BTC replacement (2026-12-04)
+
+Scripts: `b16.py`, `b16b.py`.
+
+**1. If Bitcoin's edge disappears** (BTC sleeve and dip reserve earn only T-bills; 2000–01 spliced with a 2x S&P trend proxy):
+
+| No-margin mix 60/25/15, BTC = T-bills | 2000–13 | 2000–26 | rolling 5y median | rolling 5y ≥ 20%/yr | rolling 10y ≥ 20%/yr |
+|---|---|---|---|---|---|
+| Normal | 6.7% / DD 13% | 8.4% / 18% | 8.3% | 0% | 0% |
+| BOOST | 8.1% / 16% | 10.0% / 18% | 10.6% | 1% | 0% |
+| Core alone (100% core), normal | — | — | 13.1% | 22% | 4% |
+| Core alone, BOOST | — | — | 16.8% | 38% | 9% |
+
+- Honest conclusion: **without a working BTC sleeve, the no-margin version does not reach 20%/yr over long stretches.**
+- If BTC stops working, move its 25% into the core rather than leave it in cash. That gives roughly 13–17%/yr typical.
+- Reaching 20% long-run needs a working BTC sleeve or margin. The margin core is 17.7%/yr since 2002 at T-bill+3%.
+
+**2. Replacement candidate: long-only momentum (top decile of US stocks by 12-2 month return, Fama-French) with a 10-month trend filter, as a 25% sleeve. REJECTED.**
+
+| Era | 75% 2x-core proxy / 25% T-bills | 75% core / 25% momentum |
+|---|---|---|
+| 1927–49 | 5.6% / DD 64% | 6.3% / 71% |
+| 1950–74 | 13.7% / 25% | 16.3% / 29% |
+| 1975–99 | 13.1% / 46% | 15.8% / 54% |
+| 2000–13 | 9.3% / 30% | 10.7% / 37% |
+| 2014–26 | 13.4% / 19% | 16.0% / 26% |
+
+- It adds return in every era, but drawdown rises in proportion. Return/drawdown is equal or worse, so it is just more stock exposure, not a diversifier.
+- Paper decile returns also leave out momentum's heavy turnover costs, and the tradable ETF (MTUM) already failed in 2014–26 (batch 4).
+- With commodity, currency, managed-futures, gold and factor-ETF trend also rejected earlier, **no BTC-like diversifier has been found**.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

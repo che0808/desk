@@ -1676,6 +1676,33 @@ Real data, no-margin core (2002–26):
 - On real data it is just a point between B and C, with the same return per unit of drawdown. The seasonal gap vanished in 2014–26 and was reversed in 1929–49.
 - Rejected: the effect is too unstable to bet leverage on.
 
+## Round: batch 52, turn-of-month trades with the idle dip reserve (2026-12-04). OPTIONAL EXTRA FOR VERSION C
+
+Script: `scripts/b52.py`. When no dip trade is using it, the reserve buys a 2x (B) or 3x (C) S&P fund for the 4 "turn-of-month" trading days: the last day of the month plus the first 3 days of the next.
+
+S&P 500 average daily return, turn-of-month days vs other days:
+
+| Era | Turn-of-month | Other days |
+|---|---|---|
+| 1928–49 | +18.0 bp | −2.6 bp |
+| 1950–74 | +14.4 bp | −0.3 bp |
+| 1975–99 | +13.5 bp | +3.4 bp |
+| 2000–13 | +6.4 bp | +0.4 bp |
+| **2014–26** | **+5.1 bp** | **+4.8 bp** |
+
+| Whole account (band 5) | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B current | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% |
+| B + turn-of-month trades (SSO) | 45.2% / 19% | 26.4% / 18% | 35.6% / 19% |
+| C current (incl. batch 49) | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% |
+| **C + turn-of-month trades (UPRO)** | **52.1% / 23%** | **29.5% / 24%** | **40.4% / 24%** |
+| Only when above the 200-day average | worse than unfiltered in both versions | | |
+
+- One of the strongest calendar effects in history: from 1928 to 1999 almost all of the S&P's gain came on these 4 days a month.
+- **But it has faded since publication and is gone in 2014–26** (5.1 vs 4.8 bp). The +1–1.5 points/yr in 2015–26 mostly comes from being invested in a rising market, not from timing.
+- It barely changes drawdowns, because the exposure is short and uses only cash that is idle anyway.
+- **Decision:** an optional extra for Version C, with an honest expectation of about +0.5 point/yr if the effect stays dead and more if it returns. Not added to B.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

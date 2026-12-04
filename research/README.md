@@ -1703,6 +1703,30 @@ S&P 500 average daily return, turn-of-month days vs other days:
 - It barely changes drawdowns, because the exposure is short and uses only cash that is idle anyway.
 - **Decision:** an optional extra for Version C, with an honest expectation of about +0.5 point/yr if the effect stays dead and more if it returns. Not added to B.
 
+## Round: batch 53, what are the odds of 20%+ a year? (2026-12-04)
+
+Script: `scripts/b53.py`. Every rolling 5- and 10-year window from 1929 to 2026 of the SIMPLE proxy core, and of a whole account (60 core / 25 BTC-like sleeve / 15 reserve). The sleeve earns T-bills + X, and the reserve earns T-bills + 3%. The proxy tracks the real core closely where they overlap (2000–13: 12.7% vs 12.8%; 2014–26: 20.6% vs 20.8%).
+
+| | 5y median | 5y ≥ 20% | 5y < 0 | worst 5y | 10y median | 10y ≥ 20% | worst 10y |
+|---|---|---|---|---|---|---|---|
+| **B core alone** (2x legs) | 20.5% | 52% | 4% | −13.3%/yr | 20.5% | 53% | +0.8%/yr |
+| B account, sleeve = T-bills (BTC edge gone) | 14.6% | 17% | 4% | −7.3% | 14.1% | 4% | +1.6% |
+| B account, sleeve T-bills + 10% | 17.5% | 33% | 3% | −4.9% | 16.9% | 23% | +4.2% |
+| B account, sleeve T-bills + 20% | 20.4% | 53% | 1% | −2.4% | 19.9% | 49% | +6.8% |
+| B account, sleeve T-bills + 30% | 23.5% | 67% | 0% | +0.1% | 22.9% | 75% | +9.6% |
+| **C core alone** (3x legs) | 23.3% | 59% | 5% | −19.8% | 23.5% | 63% | −2.8% |
+| C account, sleeve = T-bills | 16.5% | 30% | 4% | −11.2% | 16.4% | 21% | −0.3% |
+| C account, sleeve T-bills + 10% | 19.4% | 47% | 3% | −8.9% | 19.3% | 44% | +2.3% |
+| C account, sleeve T-bills + 20% | 22.4% | 61% | 3% | −6.5% | 22.3% | 63% | +4.9% |
+| C account, sleeve T-bills + 30% | 25.5% | 73% | 1% | −4.1% | 25.4% | 82% | +7.6% |
+
+- **Even with history's help, 20%+ is roughly a coin flip, not a floor.**
+  - The B core alone beat 20%/yr in about half of all 5- and 10-year stretches since 1929. C did so in about 60%.
+  - Some 5-year stretches lost money: the 1930s, and 2000–13-type decades.
+- **The whole account only gets above 20% reliably if the BTC sleeve keeps earning roughly T-bills + 20%/yr or more.** Over the last 3 years it earned about +25%/yr; in 2015–17 it earned 181%/yr. If crypto trend-following stops paying, the account is a 14–17%/yr strategy.
+- These are backtest numbers. Subtract about 2–4 points for execution, taxes and edge decay (batches 39, 47).
+- **Planning ranges stay at 12–20%/yr for B and 14–22%/yr for C.** A target of "20% minimum every year" cannot be promised by any tested rule set. Every year above 20% in the backtest came with years far below it.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

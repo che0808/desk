@@ -75,4 +75,13 @@ for nm, ps, cc in [("A", pA, p), ("B", pB, qqq.close), ("C", pC, p)]:
     print(f"Off-switch {nm}: trailing 3-yr excess {v:+.1%} -> {'ON (trade it)' if v > 0 else 'OFF (skip this rule until it recovers)'}")
 print("Size: each rule 0.5x of account in exposure, total add-on at most 0.5x (if several fire, split it).")
 print("Preferred (no margin): use the 2x funds at HALF that size - SSO instead of SPY, QLD instead of QQQ (e.g. 25% of account in SSO = 50% SPY exposure).")
+import os as _os, pandas as _pd
+if _os.environ.get("BOOST") == "1":
+    print("VERSION C (BOOST=1, batch 49): put the dip reserve in UPRO (instead of SSO) / TQQQ (instead of QLD), same dollar amount as the 2x trade would use.")
+    _t = _pd.Timestamp(d); _bd = _pd.bdate_range(_t - _pd.Timedelta(days=10), _t + _pd.Timedelta(days=40))
+    _me = [x for i, x in enumerate(_bd[:-1]) if _bd[i + 1].month != x.month]
+    _nxt = min(x for x in _me if x >= _t); _prev_bd = _bd[_bd.get_loc(_nxt) - 1]
+    _starts = [x for i, x in enumerate(_bd[1:], 1) if _bd[i - 1].month != x.month]
+    print(f"Optional turn-of-month trade (batch 52): if no dip trade is open, buy UPRO with the dip reserve at the close of {_prev_bd.date()} "
+          f"and sell at the close of the 3rd trading day of the next month. Holidays are not modelled, so check the calendar.")
 print("Use market-on-close orders (QQQ/QLD by 3:50pm ET; SPY/SSO by 3:50pm to be safe). Edge breaks even at ~12bp cost per side.")

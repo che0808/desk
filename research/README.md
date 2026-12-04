@@ -2281,6 +2281,26 @@ Gold minus T-bills during oil-filter months, per year: 1971–85 **+26%**, 1986�
 
 **Verdict: rejected.** The whole gain comes from the 2005–12 gold bull market, plus 1979–80 before 2000. Since 2013 it costs 1–2 points a year, and in 2005–13 it deepened the worst drop. Gold is not a reliable oil-spike hedge outside the 1970s. The oil filter's cash is meant to be safe, and it should stay safe.
 
+## Batch 85: option-expiration week with the idle dip reserve — rejected
+
+Traders often say stocks drift up in the week of monthly option expiration (the week that ends on the 3rd Friday). Idea: hold UPRO/SSO with the idle dip reserve during that week. Script: `scripts/b85.py`. Pre-registered: the S&P edge must be positive in 1983–99, 2000–13 and 2014–26; 1950–82, before index options, serves as a placebo.
+
+| S&P 500, bp/day | Opex week | Week after | Other days |
+|---|---|---|---|
+| 1950–82 (placebo) | +1.9 | −2.1 | +5.5 |
+| 1983–99 | +9.8 | −2.0 | +7.8 |
+| 2000–13 | +2.2 | −0.1 | +1.9 |
+| 2014–26 | **+0.4** | +7.8 | +5.5 |
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| C, current | 50.0% / DD 23% | 28.5% / 23% | 38.9% / 23% |
+| C + opex week | 45.8% / 24% | 26.7% / 25% | 36.0% / 25% |
+| C + turn-of-month + pre-holiday (batch 77) | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% |
+| C + turn-of-month + pre-holiday + opex week | 46.8% / 24% | 28.0% / 24% | 37.2% / 24% |
+
+**Verdict: rejected.** There is no opex-week edge in any period; the days are about average or worse. Holding 3x funds for a whole week also ties up the reserve when a real dip signal might come, and since 2014 it cost about 3 points a year.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

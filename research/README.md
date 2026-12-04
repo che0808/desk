@@ -1908,6 +1908,39 @@ Script: `scripts/b63.py`. The backtests model a leveraged fund as L × index −
 - Effect on results: the legs are half the core and the core is 60% of the account. Backtests are overstated by about 0.1–0.2 points/yr for B and 0.2–0.3 for C at whole-account level. That makes **C's edge over B about 0.1–0.2 points/yr smaller** than shown.
 - This is well inside the 2–4 point execution haircut already in the planning numbers, so nothing changes.
 
+## Round: batch 64, circuit breaker for Version C (2026-12-04). ADOPTED FOR C: −25% WITHIN 10 DAYS
+
+Scripts: `scripts/b64.py` (real, scratchpad) and `scripts/b64p.py` (proxy). Pre-registered: keep −25%/20 days unless another setting is no worse anywhere and better overall.
+
+| Real C core | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| −25% / 20 days (current) | 15.3% / 26% | 22.6% / 33% | 19.0% / 33% |
+| −20% / 20 days | 14.3% / 29% | 23.4% / 35% | 18.9% / 35% |
+| −30% / 20 days | 15.3% / 26% | 24.8% / 33% | 20.1% / 33% |
+| **−25% / 10 days** | **15.3% / 26%** | **25.3% / 33%** | **20.4% / 33%** |
+| No breaker | 15.3% / 26% | 22.8% / **48%** | 19.1% / 48% |
+
+The settings differ only in 2018, 2020 and 2024 (core return, current / 10-day / none):
+- 2018: 6.0 / 9.9 / 9.9.
+- 2020: 54.4 / **68.9** / 29.7.
+- 2024: 27.6 / **49.8** / 49.7.
+
+| Proxy 1929–2026 | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | all |
+|---|---|---|---|---|---|---|
+| 3x legs, −25%/20d | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | 21.4% / 72% |
+| **3x legs, −25%/10d** | **15.3% / 70%** | **26.4% / 33%** | **28.5% / 38%** | 14.8% / 31% | **26.0% / 34%** | **22.4% / 70%** |
+| 3x legs, no breaker | 10.8% / 80% | 26.4% / 33% | 28.1% / 40% | 14.8% / 31% | 23.9% / 44% | 20.9% / 80% |
+| 2x legs, −25%/20d (B) | 13.5% / 65% | 22.0% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% | 19.0% / 65% |
+| 2x legs, −25%/10d | 12.0% / 66% | 22.3% / 27% | 24.5% / 33% | 12.6% / 26% | 20.5% / 29% | 18.7% / 66% |
+
+- **Why it makes sense:**
+  - A 3x core moves about 1.5x as fast as a 2x core. A −25%-in-20-days rule then fires in ordinary sharp corrections (Feb 2018, Aug 2024), sells near the low and misses the rebound.
+  - A 10-day window fires only in true crashes (1929–32, 2020). In 2020 it fired *and* re-entered better.
+  - The breaker itself is essential: without it, C's worst drop is 48–80%.
+- For 3x legs the 10-day window is equal or better in every era since 1929. For the 2x legs (B) the current 20-day window remains best.
+- **Adopted for Version C.** Caveat: the real-data gain comes from 3 events, and the proxy confirms the direction but not the size.
+- Updated Version C core, real 2002–26: **about 20.4%/yr, worst drop 33%**.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

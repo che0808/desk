@@ -448,6 +448,21 @@ On its own the simple version stopped beating the market after 2000, which is wh
 
 Now in `dip_signals.py`. As of 2026-12-04: RSI(2) ON (+21% trailing), QQQ IBS ON (+24%), **Monday-down OFF (−4% over the last 3 years)**.
 
+## Round: batch 10, how much does the core depend on its hand-built pool? (2026-12-04)
+
+Script: `b10.py`. Settings: realistic margin T-bill + 3%, chosen settings, one rebalance schedule.
+
+| Run | 2002–13 CAGR / DD | 2014–26 CAGR / DD |
+|---|---|---|
+| Full 31-stream pool | 15.1% / 25% | 23.3% / 34% |
+| 20 random HALF pools: median [10th–90th pct] | 15.4% [14.1–16.8] / 23% | 19.9% [16.5–23.8] / 31% |
+| 20 runs with RANDOM top-5 picks instead of 3-month momentum | 11.9% [11.1–13.0] | 17.9% [16.2–19.5] |
+
+- **Momentum selection is real:** it beat random picks in 20/20 runs in both periods, by about +3 and +5 points a year.
+- **The core is not fragile:** every random half-pool still made at least about 14% (2002–13) and about 16% (2014–26, 10th percentile).
+- **The full pool is optimistic for 2014–26.** It sits near the 90th percentile of random half-pools, so roughly **3 points a year of the recent core return may come from hindsight in building the pool**. A fairer expectation for the core is about 20%/yr, not 23%.
+- **Overlap note:** the pool already contains a "Bitcoin (GBTC) trend" stream and an "SPY RSI2 dip-buy" stream. The BTC sleeve and the RSI(2) add-on therefore add more of things the core already holds a little of.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

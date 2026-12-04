@@ -2026,6 +2026,18 @@ Script: `scripts/b70.py`. Rule A (RSI(2) < 10 above the 200-day average, exit ab
 - It is about half as strong abroad as in the US. Expect the US backtest gain from the dip sleeve to be optimistic by roughly half.
 - This supports keeping rule A, and C's choice to trade it with 3x funds. With a smaller edge, the 3x version earns less but stays positive.
 
+## Round: batch 71, Monday rule and turn-of-month effect abroad (2026-12-04)
+
+Script: `scripts/b71.py`. Edge = average return on the days held minus the average of all days, across 14 foreign indices.
+
+| | 1990–2009 | 2010–26 |
+|---|---|---|
+| Dip rule C (Monday down → hold Tuesday) | positive in 10 of 14, median +4.9 bp | **positive in 13 of 14, +6.5 bp** |
+| Turn-of-month (last day + first 3) | positive in **14 of 14**, +12.1 bp | positive in 8 of 14, **+0.7 bp** |
+
+- **Rule C is a broad effect abroad**, and stronger recently. Its US off-switch is currently OFF (the trailing 3-year excess is −4%). The off-switch stays in charge, but this supports keeping the rule in the system.
+- **The turn-of-month effect has faded worldwide since 2010**, not just in the US. This confirms batch 52: it stays only an optional extra for Version C, with low expectations.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

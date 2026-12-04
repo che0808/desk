@@ -2436,6 +2436,30 @@ Fewer re-picks would mean fewer trades. Pre-registered: switch only if a slower 
 
 **Verdict: rejected.** Slower schedules lose 0.3–2 points a year in 4 of 5 eras. Monthly re-picks (spread over 4 weekly tranches) stay.
 
+## Batch 94: how big should the BTC sleeve be? (15–35%) — keep 25%
+
+The quickest way to a higher backtest number is more bitcoin, so this measures the trade-off directly. Script: `scripts/b94.py`. The dip reserve stays at 15% with the calendar trades, and the core takes the rest. "BTC fades" = T-bills −20%/yr from 2021. The BTC safeguard is not modelled here, so the fade figures are lower than the PLAYBOOK's; compare rows, not levels.
+
+| Version, BTC share | 2015–20 | 2021–26 | BTC fades, 2021–26 | Worst year |
+|---|---|---|---|---|
+| B, 15% | 35.8% / DD 21% | 25.6% / 19% | 18.8% / 18% | −7% |
+| B, 20% | 41.2% / 20% | 26.7% / 18% | 16.5% / 17% | −10% |
+| **B, 25% (current)** | 45.4% / 19% | 26.8% / 17% | 14.6% / 17% | −12% |
+| B, 30% | 50.8% / 20% | 27.2% / 20% | 12.4% / 16% | −13% |
+| B, 35% | 56.6% / 21% | 27.1% / 23% | 10.1% / 14% | −16% |
+| C, 15% | 42.3% / 25% | 29.5% / 27% | 21.3% / 27% | −10% |
+| C, 20% | 47.3% / 24% | 28.9% / 25% | 19.7% / 25% | −13% |
+| **C, 25% (current)** | 52.4% / 23% | 30.3% / 24% | 17.3% / 23% | −13% |
+| C, 30% | 57.7% / 23% | 30.4% / 23% | 15.3% / 23% | −15% |
+| C, 35% | 63.1% / 24% | 29.5% / 25% | 12.9% / 21% | −17% |
+
+Findings:
+- Almost all of the gain from a bigger sleeve comes from bitcoin's 2015–20 boom. In 2021–26, going from 25% to 30–35% added only 0–0.4 points (B) or lost up to 0.8 (C), with a worse worst year.
+- If bitcoin fades, every extra 5 points of BTC costs about 2 points a year.
+- With only one asset's 16-year history and no pre-2000 or foreign check possible, there is no basis to change the weight.
+
+**Verdict: keep 25%.** Someone who wants more upside should know that a bigger BTC sleeve is a pure bet on bitcoin, not an edge. 30% buys about +0.4 points in a 2021–26-like period and costs about 2 points a year if bitcoin fades.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

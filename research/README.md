@@ -1138,6 +1138,44 @@ Script: `scripts/b34.py`. Margin full core, breaker −25%/20 days, oil filter, 
 - **2022 (stocks and bonds down together):** about flat for every setting. The oil filter had the core in cash for most of 2022 (WTI was up >25% y/y), so that year is a lucky save, not proof the core handles rate shocks.
 - **Keep 1.5x with cap 2.5.** A more cautious option for someone worried about a one-day crash is cap 2.0: about 16%/yr instead of 19%, and a one-day crash costs about 42% of the core instead of 51%.
 
+## Round: batch 35, rate shocks and what the oil filter is hiding (2026-12-04)
+
+Scripts: `b35.py` (cores with/without the oil filter), `b35b.py` (rate-rise filter, proxy), `b35c.py` (oil filter vs random timing on the core), `b35d.py` (bond fix on the real cores).
+
+**1. The real cores with and without the oil filter** (12-month top-5, 2002–26; oil filter on 32% of months):
+
+| Core | 2002–13 | 2014–26 | 2008 | 2021 | **2022** | 2023 |
+|---|---|---|---|---|---|---|
+| Margin, with oil filter | 13.8% / DD 25% | 24.0% / 27% | +1% | +24% | **−0%** | +64% |
+| Margin, NO oil filter | 11.6% / 47% | 19.9% / 39% | −24% | +58% | **−35%** | +63% |
+| SIMPLE, with oil filter | 12.8% / 21% | 20.8% / 28% | +1% | +18% | **+1%** | +47% |
+| SIMPLE, NO oil filter | 11.2% / 35% | 17.1% / 35% | −15% | +48% | **−30%** | +47% |
+
+**Finding: the oil filter, not the strategies, saved 2022.** In a 2022-type bear market (rates up, stocks down) *without* an oil spike, the cores would have lost about 30–35% in the year. The trend legs and the −25%/20-day breaker limit that, but don't prevent it.
+
+**2. Pre-2000 proxy, rate-shock years** (equity-only pool; annualised return / worst drop):
+
+| | 1973–74 | 1977–81 | 1994 | 2022 | 1929–99 | 2000–26 |
+|---|---|---|---|---|---|---|
+| Full + oil | −9.3% / 26% | +13.0% / 31% | −6.3% / 17% | −3.8% / 7% | +20.8% / 66% | +14.8% / 30% |
+| Full, NO oil | −11.4% / 26% | +21.1% / 31% | −6.3% / 17% | −11.5% / 18% | +21.8% / 66% | +13.6% / 54% |
+| SIMPLE, NO oil | −9.3% / 25% | +20.1% / 31% | −8.8% / 18% | −14.4% / 19% | +21.0% / 65% | +14.9% / 57% |
+| S&P 500 | −21.0% / 45% | +6.3% / 17% | +2.0% / 8% | −16.6% / 23% | +9.2% / 85% | +10.2% / 55% |
+
+- Rate-shock years cost the core roughly 6–15% at worst, less than the S&P except in 1994.
+- Before 2000 the oil filter cost the core return (e.g. 1977–81). After 2000 it halved the worst drop (54% → 30%).
+- **Is the oil filter's timing real for the core?** On 40 random time shifts of the same out-of-market spells (`b35c.py`), the real filter beats 98% of shifts on return in 1950–99 and 95% in 2000–26, and 100% on return/drawdown over 1950–2026. Being out of the market costs something, but the oil filter picks the right times to be out. **Keep it.**
+
+**3. Two pre-registered fixes, both REJECTED:**
+- **Rate-rise filter** (cash when the 1-year Treasury yield is >1.5 points above a year earlier), proxy core:
+  - helped 1954–76 (full 24.4% → 26.5%);
+  - cost 1977–99 (23.9% → 20.1%, drawdown 38%);
+  - cost 2014–26 (16.6% → 15.8%).
+  - Combined with the oil filter it is worse still in 1977–99.
+- **Bond fix** (drop TLT / 60-40 / HFEA / GEM / GTAA streams when the 2-year yield is >1.5 points above a year earlier), real cores: practically no effect. Without the oil filter, 2022 was still −34% (margin) and −30% (SIMPLE). The 2022 loss came from leveraged stock trend streams whipsawing, not from bonds.
+
+**Takeaway for the plan:** the main remaining weakness is a **stock bear market without an oil spike**. That could cost the core about 30–35% in one year (about 20–25% of the whole account). No pre-registered fix for it has passed, so it is listed in the PLAYBOOK's worst cases.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -1,0 +1,61 @@
+"""Daily dip-buy add-on check. Run at ~3:45-3:50pm ET on trading days: python3 scripts/dip_signals.py
+
+Three rules (README "short-term dip signals"), each 0.5x of account, total add-on capped at 0.5x of account:
+  A. SPY RSI(2) < 10 and SPY above its 200-day average -> buy SPY at the close; sell at the first close above the 5-day average.
+  B. QQQ closes in the bottom 20% of its day's range (IBS < 0.2) -> buy QQQ at the close, sell at the next close.
+  C. Monday and SPY is down on the day -> buy SPY at Monday's close, sell at Tuesday's close.
+Uses the live price ~10 minutes before the close as the closing price (backtest: signal agreement ~90%).
+Information only; it never places trades.
+"""
+import json, urllib.request, time
+import numpy as np, pandas as pd
+
+UA = {"User-Agent": "Mozilla/5.0"}
+
+
+def bars(sym, rng, itv):
+    d = json.load(urllib.request.urlopen(urllib.request.Request(
+        f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval={itv}", headers=UA), timeout=30))["chart"]["result"][0]
+    q = d["indicators"]["quote"][0]
+    ix = pd.to_datetime(d["timestamp"], unit="s", utc=True).tz_convert("America/New_York")
+    return pd.DataFrame({k: q[k] for k in ["open", "high", "low", "close"]}, index=ix).dropna()
+
+
+def daily_with_today(sym):
+    dd = bars(sym, "2y", "1d"); dd.index = dd.index.normalize().tz_localize(None)
+    intr = bars(sym, "1d", "5m")
+    if len(intr):
+        day = intr.index[-1].normalize().tz_localize(None)
+        today = dict(open=intr.open.iloc[0], high=intr.high.max(), low=intr.low.min(), close=intr.close.iloc[-1])
+        dd.loc[day] = pd.Series(today)
+    return dd[~dd.index.duplicated(keep="last")].sort_index(), (intr.index[-1] if len(intr) else None)
+
+
+def rsi2(p):
+    d = p.diff(); up = d.clip(lower=0).ewm(alpha=1/2).mean(); dn = (-d.clip(upper=0)).ewm(alpha=1/2).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+spy, t_spy = daily_with_today("SPY")
+qqq, _ = daily_with_today("QQQ")
+p = spy.close; r = rsi2(p); ma200 = p.rolling(200).mean(); ma5 = p.rolling(5).mean()
+inn = False
+for t in p.index[-300:-1]:  # position state through yesterday
+    if not inn and r[t] < 10 and p[t] > ma200[t]: inn = True
+    elif inn and p[t] > ma5[t]: inn = False
+d = p.index[-1]
+print(f"Prices as of {t_spy} (treat as the close)")
+if inn:
+    a = "SELL SPY at the close (closed above 5-day avg)" if p[d] > ma5[d] else "HOLD SPY (not yet above 5-day avg)"
+else:
+    a = "BUY SPY at the close" if (r[d] < 10 and p[d] > ma200[d]) else "no trade"
+print(f"A. SPY RSI(2) {r[d]:.0f} (buy <10), {'above' if p[d] > ma200[d] else 'BELOW'} 200-day avg -> {a}")
+q = qqq.iloc[-1]; ibs = (q.close - q.low) / (q.high - q.low) if q.high > q.low else 0.5
+qy = qqq.iloc[-2]; ibs_y = (qy.close - qy.low) / (qy.high - qy.low) if qy.high > qy.low else 0.5
+b = ("BUY QQQ at the close" if ibs < 0.2 else "no new trade")
+b += ("; SELL yesterday's QQQ at the close" if ibs_y < 0.2 and ibs >= 0.2 else ("; keep yesterday's QQQ (re-triggered)" if ibs_y < 0.2 else ""))
+print(f"B. QQQ close-in-range {ibs:.2f} (buy <0.20) -> {b}")
+mon = d.dayofweek == 0; down = p.iloc[-1] < p.iloc[-2]
+c = "BUY SPY at the close, sell Tuesday's close" if (mon and down) else ("SELL Monday's SPY at the close" if d.dayofweek == 1 and p.index[-2].dayofweek == 0 and p.iloc[-2] < p.iloc[-3] else "no trade")
+print(f"C. Monday-down rule: today {d.day_name()}, SPY {'down' if down else 'up'} -> {c}")
+print("Size: each rule 0.5x of account; total add-on at most 0.5x of account (if several fire, split 0.5x between them).")

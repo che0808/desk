@@ -252,6 +252,39 @@ The overlay improves both periods and beats the shuffled-timing null. At 1.0x th
 
 **Bottom line:** the classic retail day-trading edges have been competed away since about 2014–2019, the same pattern the academic studies of day-trader losses describe. What survives is short-term dip-buying in index ETFs during uptrends, held for days rather than minutes.
 
+## Round: short-term dip signals, mined systematically (2026-12-04)
+
+Scripts: `etf_fetch.py`, `mr_lib.py`, `mr_scan.py`, `mr_overlay2.py`, `mr_ibs.py`, `mr_1530.py`, `dip_signals.py`. `mr_overlay.py`, `mr_robust.py` and `mr_alloc.py` contain the bug described below and are kept for the record. The test covered 14 dip signals × 28 ETFs (387 combos), with train ≤2012 and test 2013–26:
+- RSI(2);
+- IBS: where the close sits in the day's range, 0 = at the low;
+- 3 down closes;
+- lower Bollinger band;
+- 10-day low;
+- VIX spike;
+- down Monday;
+- VIX backwardation;
+- weekly drop;
+- combinations of the above.
+
+- **37 combos passed both periods (t > 1.5 each) vs about 2 expected by chance.** Short-term dip-buying in stock ETFs is real. Bond, gold and commodity ETFs mostly did not pass.
+- **BUG FOUND AND FIXED:** the first basket test scaled exposure using trades that only started at that day's close (a look-ahead). It reported a 49-signal basket making about 30%/yr standalone with an 8% DD, and "78%/yr" combined. With correct scaling the basket makes about 6%/yr since 2013 and fails as an overlay: it raises DD and does not beat its null. **Those numbers are withdrawn.**
+- **Single signals on SPY/QQQ (0.5x overlay on the chosen system, judged against a shuffled-timing null):** 10 of the 14 train-selected candidates beat the null's 95th percentile and improved both 2015–20 and 2021–26.
+- **QQQ IBS < 0.2, hold 1 day:** works at every threshold from 0.1 to 0.3. Its in-market edge was +13 to +33 bp/day in each of 2000–08, 2009–16 and 2017–26, so it is not decaying.
+- **Deciding before the close is fine.** A signal computed from the 3:30pm (hourly bars, 2 years) or 3:50pm (5-min bars) price agrees with the true close signal 87–96% of the time. QQQ's next-day edge holds (+28 bp vs +8 bp on an average day).
+
+| Overlay on chosen system (70 core / 30 BTC) | 2015–20 | 2021–26 | 2015–26 CAGR / DD (ratio) | Null 95th |
+|---|---|---|---|---|
+| None | 49.1% | 28.1% | 38.3% / 25% (1.55) | |
+| RSI(2) SPY 0.5x (previous add-on) | 50.7% | 31.7% | 40.9% / 26% (1.55) | 40.5% |
+| QQQ IBS < 0.2, 0.5x | 58.1% | 32.0% | 44.6% / 25% (1.78) | 41.8% |
+| **All 15 index combos picked on TRAINING only, 0.1x each, cap 0.5x** (fully out of sample) | 52.7% | 33.4% | **42.8% / 26% (1.65)** | 42.0% |
+| **Trio: RSI(2) SPY + IBS QQQ + Monday-down SPY, 0.5x each, cap 0.5x** | 60.7% | 33.5% | **46.6% / 25% (1.88)** | 42.7% |
+| Trio, cap 1.0x | 64.0% | 36.2% | 49.6% / 26% (1.90) | 43.6% |
+
+**Adopted: the trio at cap 0.5x** (`scripts/dip_signals.py`). It is simple and every part was train-selected. Choosing these 3 out of the 10 passing signals used test-period results, so **expect something closer to the fully out-of-sample 43%**. The add-on is in the market only about 15% of days. It needs a check at ~3:45pm ET every trading day, with trades at the close.
+
+**Margin note:** the add-on adds up to 0.5x of exposure. If the core is fully invested and the broker's margin cannot fit it, skip the add-on that day.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

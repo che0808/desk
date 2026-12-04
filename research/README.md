@@ -1824,6 +1824,41 @@ Whole account:
 - Before 2000 buying Nasdaq dips *lost* money. Short-term dip-buying in US indices is mainly a post-1990 phenomenon, so the existing dip rules are the most fragile part of the system. That matches the batch-42 finding on international markets.
 - Rejected.
 
+## Round: batch 60, hold energy stocks while the oil filter has the core in cash (2026-12-04). REJECTED (close call)
+
+Script: `scripts/b60.py`. During oil spikes the core holds energy (with its own 200-day trend filter) instead of T-bills. The oil filter is ON right now, so this matters today.
+
+Energy vs the market during oil-spike periods (annualised):
+
+| Era | Energy | Market | T-bills | Share of days in a spike |
+|---|---|---|---|---|
+| 1950–74 | −19.9% | −38.3% | +7.8% | 3% |
+| 1975–99 | +21.8% | +22.0% | +7.4% | 16% |
+| 2000–13 | +10.0% | −2.8% | +2.7% | 40% |
+| 2014–26 | +23.5% | +0.6% | +1.2% | 22% |
+
+| SIMPLE proxy | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1950–2026 |
+|---|---|---|---|---|---|
+| Cash during spikes (current) | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% | 20.8% / **32%** |
+| Energy 1x + trend | 21.8% / 27% | 26.1% / 32% | 12.3% / 31% | 25.2% / 33% | 22.0% / **46%** |
+| Energy 2x + trend | 21.8% / 27% | 26.7% / 38% | 9.7% / 46% | 30.4% / 40% | 22.4% / 60% |
+
+| Real whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B current | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% |
+| B + XLE 1x + trend during spikes | 43.0% / 20% | 31.8% / 21% | 37.4% / 21% |
+| B + 2x XLE (DIG) + trend | 41.4% / 20% | 38.0% / 34% | 39.7% / 34% |
+| C current | 46.1% / 22% | 27.5% / 23% | 36.5% / 23% |
+| C + XLE 1x + trend | 44.0% / 22% | 34.1% / 23% | 39.0% / 23% |
+
+- The best of the new ideas so far: energy did earn well during most oil spikes, and 1x energy with a trend filter adds about +1.2 points/yr over 1950–2026.
+- **But it fails the pre-registered rules:**
+  - It is worse in real 2015–20, when the 2016–18 oil spikes came with weak energy stocks.
+  - It is slightly worse in 2000–13.
+  - Its long-run worst drawdown jumps from 32% to 46%: in 2000–01 the core was holding energy into a falling market.
+  - Its 2021–26 gain is mostly one episode (the 2021–22 energy boom).
+- The oil filter's strength is that it steps *out* of risk. Swapping cash for one concentrated sector undoes part of that. Rejected. 2x energy is clearly too risky.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

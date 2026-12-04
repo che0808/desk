@@ -928,6 +928,24 @@ Script: `b26.py`.
   - Never use an app's crypto trading with a spread markup.
   - The optional 2% band halves trades but lowered 2021–26 here; keep daily as the default.
 
+## Round: batch 28, automatic BTC safeguard (2026-12-04). ADOPTED
+
+Question: PLAYBOOK stop rule #3 says "if the BTC sleeve's trailing 3-year return falls below T-bills, move its share into the core". Should this be automatic, and what does it cost while BTC works? (Script: `scripts/b28.py`.)
+
+Rule tested: at each month-end, if the BTC trend sleeve's trailing 3-year return is below T-bills, the no-margin split goes from 60/25/15 to 85/0/15; it switches back when the sleeve recovers. Because BTC's own history is short (no pre-2000 test is possible), I also ran it on made-up "BTC fades" futures.
+
+| Scenario (SIMPLE core) | Fixed 60/25/15, 2021–26 | With safeguard, 2021–26 | 2015–26 fixed → safeguard | Months switched |
+|---|---|---|---|---|
+| Actual BTC | 24.9% / DD 18% | 24.9% / DD 18% | 34.3% → 34.3% | 0% |
+| BTC earns only T-bills from 2021 | 18.1% / 16% | 19.9% / 21% | 30.7% → 31.6% | 10% |
+| BTC trend sleeve loses 20%/yr from 2021 | 12.5% / 16% | 18.2% / 21% | 27.5% → 30.7% | 23% |
+| Loses 40%/yr from 2021 | 7.1% / 19% | 16.8% / 21% | 24.5% → 29.9% | 27% |
+| Loses 20%/yr from 2019 | 12.5% / 16% | 23.1% / 21% | 21.0% → 26.9% | 47% |
+
+Result: it costs nothing while BTC works (it never fired on real data) and protects 2–10 points/yr if BTC's edge fades. The price is a slightly deeper drawdown (~21% instead of 16–19%) once the money is in the stock core. **Adopted**: `signals.py` NOMARGIN now prints a "BTC safeguard" line and moves the 25% into the core automatically. Today: trailing 3-yr +86% vs T-bills +12%, so the safeguard is ON (BTC sleeve kept).
+
+Also considered: dip rules on IWM. Skipped, because the earlier 14-signal × 28-ETF search already covered it.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

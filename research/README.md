@@ -2012,6 +2012,20 @@ Script: `scripts/b69.py`. Margin core at different borrow costs over T-bills:
 - Each 1 point of borrow cost is worth about 0.5–0.6 points/yr of core return, and about 0.4 at whole-account level (70% core). This is a cost saving, not an edge, so it is certain if you can get the rate.
 - Box spreads (borrowing through an SPX options combination) get close to T-bills + 0.3–0.5%, but they need options approval and care. **Not for a beginner.** A broker with a low-cost margin tier is the practical step.
 
+## Round: batch 70, does dip rule A (RSI(2)) work abroad? (2026-12-04). SUPPORTED, BUT SMALLER
+
+Script: `scripts/b70.py`. Rule A (RSI(2) < 10 above the 200-day average, exit above the 5-day average) on 14 foreign indices. The edge is the average return per day in a trade minus the average of all days.
+
+| | Edge positive in | Median edge per day in trade |
+|---|---|---|
+| 1990–2009 | 10 of 14 markets | +2.8 bp |
+| 2010–26 | 11 of 14 markets | +5.1 bp |
+| US (SPY, 1990–2026, for reference) | — | about +11.8 bp |
+
+- Unlike rule B (IBS, which failed abroad in batch 42), **rule A is a real, widespread effect**: positive in most markets in both periods.
+- It is about half as strong abroad as in the US. Expect the US backtest gain from the dip sleeve to be optimistic by roughly half.
+- This supports keeping rule A, and C's choice to trade it with 3x funds. With a smaller edge, the 3x version earns less but stays positive.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

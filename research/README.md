@@ -1209,6 +1209,40 @@ SIMPLE is similar. Lower returns in most eras, with mixed drawdowns.
 - **(b) 10% vol target:** the only one that limits a no-oil 2022 (−35% → −18%). But it costs 4–8 points/yr every year with the oil filter on, at about the same drawdown. Expensive insurance against one scenario. Rejected.
 - Conclusion: the core's weakness to a no-oil bear market is the price of its leverage. Nothing cheap removes it. The honest options are to accept it (the PLAYBOOK worst case, batch 35), or to run less leverage: margin cap 2.0 (batch 34), or the no-margin version.
 
+## Round: batch 37, diversifier sleeves for a no-oil bear market (2026-12-04). NOT ADOPTED (one optional extra)
+
+Script: `scripts/b37.py`. Instead of limiting the core (batch 36), add a small sleeve that gains in stock bear markets. Sleeves are mixed at 10% or 20% of the core, rebalanced monthly. Pre-registered:
+- **MF long/short:** managed-futures-style trend on 9 ETFs (SPY, QQQ, IWM, EFA, EEM, TLT, IEF, GLD, DBC). Long if the 12-month return beats T-bills, otherwise short. Each position sized to 10% vol; gross ≤ 3. Batch 13's managed-futures stream was judged alone and found weak; here the question is whether it hedges.
+- **MF long-only:** the same, but flat instead of short.
+- **TLT when SPY < 200-day average**, otherwise T-bills.
+
+Sleeves alone:
+
+| Sleeve | 2002–13 | 2014–26 | 2008 | 2022 | Correlation with SPY |
+|---|---|---|---|---|---|
+| MF long/short | 6.6% | 7.4% | +23% | +15% | +0.05 |
+| MF long-only | 11.0% | 9.5% | +3% | −5% | +0.52 |
+| TLT when SPY < 200d | 2.8% | 0.3% | +31% | **−29%** | −0.30 |
+
+TLT fails exactly the scenario it was meant for: in 2022 bonds fell with stocks. **Rejected.**
+
+Adding MF long/short:
+
+| Core | Sleeve | With oil: 2002–13 | With oil: 2014–26 | No oil: 2008 | No oil: 2022 |
+|---|---|---|---|---|---|
+| Margin | none | 13.8% / DD 25% | 24.0% / 27% | −24% | −35% |
+| Margin | 10% MF | 13.2% / 22% | 22.6% / 25% | −20% | −31% |
+| Margin | 20% MF | 12.6% / 20% | 21.1% / 24% | −16% | −26% |
+| SIMPLE | none | 12.8% / 21% | 20.8% / 28% | −15% | −30% |
+| SIMPLE | 10% MF | 12.3% / 20% | 19.6% / 25% | −11% | −26% |
+| SIMPLE | 20% MF | 11.7% / 19% | 18.4% / 24% | −8% | −22% |
+
+MF long-only helps less: no-oil 2022 is −32% / −29% for margin at 10% / 20%.
+
+- MF long/short is a real diversifier: about zero correlation, and it gains in both 2008 and 2022. Each 10% of it cuts the no-oil bad years by about 4 points and drawdowns by 2–4 points.
+- But it costs about 0.5–1.5 points/yr of return in both halves. That fails the "improve both halves" rule, and real managed-futures ETFs charge about 0.85–0.95%/yr more than this simulation.
+- **Not adopted as the default. Listed in the PLAYBOOK as an optional insurance extra:** about 10% in a managed-futures ETF (e.g. DBMF or KMLM). Expect about 1–2 points/yr less return in exchange for smaller drops in a no-oil bear market.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

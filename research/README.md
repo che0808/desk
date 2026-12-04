@@ -2342,6 +2342,25 @@ Batches 52 and 77 offered the calendar trades (turn-of-month and pre-holiday) on
 
 **Decision:** an optional extra for Version B as well, with SSO. The expectation is the same as for C: about 0 to +0.5 points a year, because the effects have faded since 2010 (batches 71, 79). `python3 scripts/dip_signals.py` now prints the calendar dates for every version (SSO by default, UPRO with `BOOST=1`).
 
+## Batch 88: cost and timing stress for the calendar trades — options stay, with a cost limit
+
+The calendar trades (turn-of-month + pre-holiday, batches 52, 77, 87) mean about 17 round trips a year. Script: `scripts/b88.py`. Pre-registered: they stay as options only if they still beat "no calendar trades" in both halves at 10 bp per side.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B, no calendar trades | 44.3% / DD 20% | 25.2% / 17% | 34.5% / 20% |
+| B, 4 bp per side (baseline) | 45.4% / 19% | 26.8% / 17% | 35.8% / 19% |
+| B, 10 bp | 44.9% / 19% | 26.3% / 18% | 35.3% / 19% |
+| B, 20 bp | 44.1% / 19% | 25.5% / 18% | 34.6% / 19% |
+| B, entered one day late | 46.1% / 20% | 25.7% / 17% | 35.6% / 20% |
+| C, no calendar trades | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% |
+| C, 4 bp per side (baseline) | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% |
+| C, 10 bp | 51.8% / 23% | 29.8% / 24% | 40.5% / 24% |
+| C, 20 bp | 50.7% / 23% | 28.8% / 25% | 39.4% / 25% |
+| C, entered one day late | 53.3% / 22% | 28.1% / 25% | 40.3% / 25% |
+
+**Verdict:** the options stay. They pass at 10 bp per side in both versions. At 20 bp the gain is nearly gone (B is below "none" in 2015–20). UPRO and SSO normally cost 1–3 bp per side with market-on-close or limit orders, so this is only a problem with a wide-spread broker or market orders at the open. Entering a day late mostly keeps the gain overall but lost in 2021–26 for C, so stick to the printed dates. PLAYBOOK note: skip the calendar trades if your all-in cost is above about 10 bp per side.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

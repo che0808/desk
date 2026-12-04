@@ -2212,6 +2212,21 @@ Overnight beat intraday in 14 of 14 US stock ETFs in 1994–2009, and in 12 of 1
 
 **Verdict: rejected.** The trade is in the market almost every night (the reserve is idle about 3 days in 4). That makes it a near-permanent extra stock position, and it deepens the worst drop by 3–5 points. Trading twice a day costs about 10%/yr of the reserve even at 2 bp per side. On top of that, the reserve gives up T-bill interest for the whole day to earn only the overnight part. The calendar trades (batches 52 and 77) work better because they are in the market only on a few chosen days.
 
+## Batch 81: invest the BTC sleeve's idle cash in stocks — rejected
+
+The BTC trend sleeve is out of bitcoin entirely on 31% of days and holds 47% cash on average. Idea: put that cash in the core, or in SPY with a 200-day trend filter, instead of T-bills. Script: `scripts/b81.py`. Pre-registered: better in both halves, with a worst drop no more than 1 point deeper. "BTC fade" = bitcoin earns T-bills −20%/yr from 2021 while the trend rule still runs.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 | BTC fade 2021–26 |
+|---|---|---|---|---|
+| B, current | 44.3% / DD 20% | 25.2% / 17% | 34.5% / 20% | 16.0% / 16% |
+| B, idle BTC cash in the core | 45.0% / 23% | 27.7% / 18% | 36.2% / 23% | 18.4% / 17% |
+| B, idle BTC cash in SPY 200-day trend | 45.3% / 22% | 25.5% / 19% | 35.1% / 22% | 16.4% / 17% |
+| C, current | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% | 18.3% / 22% |
+| C, idle BTC cash in the core | 48.2% / 28% | 29.6% / 26% | 38.7% / 28% | 20.0% / 25% |
+| C, idle BTC cash in SPY 200-day trend | 50.5% / 23% | 28.5% / 22% | 39.2% / 23% | 18.4% / 21% |
+
+**Verdict: rejected.** This is not a new edge, just more stock exposure. B gains 1–2 points but its worst drop deepens by 2–3 points. C gains nothing in 2021–26, and with its 3x core the drop deepens by 5 points. Bitcoin's downtrends (2018, 2022) overlap with stock sell-offs, so the cash is most useful exactly when bitcoin is out.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

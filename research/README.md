@@ -1648,6 +1648,34 @@ Independent check: the same sleeve on 8 other large coins, 2018–26 (sleeve ret
   - So this is a bet that BTC keeps behaving like 2015–2026, not a tested edge. Crypto's daily swings make 2x daily-reset funds bleed in choppy years.
 - **Not adopted, even for Version C.** It is the single biggest backtest lever found so far, which is exactly why it is the most dangerous to trust.
 
+## Round: batch 51, "Halloween" leverage tilt (2026-12-04). REJECTED
+
+Script: `scripts/b51.py`. The trend legs use 3x funds Nov–Apr and 2x (or 1x) May–Oct.
+
+| SIMPLE proxy (oil on) | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|---|---|
+| 2x all year (B) | 13.6% / 65% | 22.1% / 27% | 24.7% / 32% | 12.7% / 26% | 20.6% / 29% | 19.1% / 65% |
+| 3x all year (C) | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | 21.4% / 72% |
+| 3x Nov–Apr / 2x May–Oct | 13.2% / 67% | 25.7% / 30% | 28.2% / 32% | 13.5% / 30% | 23.2% / 33% | 21.1% / 67% |
+| 3x Nov–Apr / 1x May–Oct | 8.5% / 67% | 25.5% / 29% | 27.7% / 30% | 12.1% / 30% | 20.3% / 33% | 19.2% / 67% |
+
+S&P 500 average return, Nov–Apr vs May–Oct (annualised):
+- 1929–49: 0% vs +9%.
+- 1950–74: +15% vs +5%.
+- 1975–99: +24% vs +11%.
+- 2000–13: +13% vs +2%.
+- **2014–26: +16% vs +16%.**
+
+Real data, no-margin core (2002–26):
+- B: 16.9% / DD 28%.
+- C: 19.0% / 33%.
+- **3x Nov–Apr / 2x May–Oct: 17.7% / 30%.**
+- 3x / 1x: 15.3% / 30%.
+
+- In the proxy the tilt kept almost all of C's return with smaller drawdowns.
+- On real data it is just a point between B and C, with the same return per unit of drawdown. The seasonal gap vanished in 2014–26 and was reversed in 1929–49.
+- Rejected: the effect is too unstable to bet leverage on.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

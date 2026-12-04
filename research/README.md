@@ -783,6 +783,31 @@ All variants fall within 15.7–16.4%/yr with the same drawdown. The base full c
 - **SIMPLE with margin is worse than the current margin core.** Rejected; the margin version keeps the full 31-stream core.
 - **Recommended no-margin setup: SIMPLE, without BOOST** (`SIMPLE=1 NOMARGIN=1 signals.py`).
 
+## Round: batch 22, is SIMPLE backed before 2000? (2026-12-04)
+
+Script: `b22.py`.
+
+**Proxy construction:**
+- **Pool:** 18 streams, each a hypothetical 2x daily-reset fund with its own 10-month trend filter. They are the 10 Fama-French industries, 4 size/value corners, the momentum top decile, the market (trend and buy-and-hold), and S&P and Nasdaq with 200-day trend.
+- **Legs:** the S&P 500 (since 1928) and the Nasdaq Composite (since 1971) stand in for SPY and QQQ. Before 1971 both legs use the S&P.
+- **Rules:** oil filter (1947+), breaker −25% in 20 days, monthly rebalance, 0.1% cost per weight change.
+
+| Era | S&P buy & hold | FULL proxy (EW half + top-5 half) | SIMPLE proxy (top-5 + S&P/Nasdaq legs) |
+|---|---|---|---|
+| 1929–49 | 1.5% / DD 85% | **15.4% / 60%** | 12.1% / 66% |
+| 1950–74 | 9.5% / 45% | **23.1% / 33%** | 21.8% / 31% |
+| 1975–99 | 17.0% / 33% | 23.7% / 32% | 23.8% / 34% |
+| 2000–13 | 5.3% / 55% | 13.2% / 24% | 12.7% / 23% |
+| 2014–26 | 15.8% / 34% | 15.1% / 34% | **20.3% / 31%** |
+
+- **Honest answer: SIMPLE's extra return over the full pool is a 2014–26 effect.** It is the decade when US large-cap tech led.
+  - Before 2014, the diversified full pool did as well or better: −3.3 points in 1929–49, −1.3 in 1950–74, about even in 1975–2013.
+  - In the real-ETF backtest SIMPLE also won 2002–13 (+1.1), but the proxy does not confirm that.
+- **Both versions beat the S&P by a wide margin in every era.** The core idea (trend-filtered 2x streams with momentum selection, oil filter and breaker) is backed back to 1929.
+- **Decision:**
+  - Keep SIMPLE as the practical no-margin choice (about 8 tickers), but **plan on FULL-like returns**: about 13–16%/yr for the core, not SIMPLE's 2014–26 premium.
+  - SIMPLE is more exposed to one market (US large caps) leading or lagging.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 36", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 37", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -36,6 +36,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
 Optional extras, both tested and neither recommended as the default:
 - `BOOST=1`: 3x funds. +1.5 to +2.8 points/yr, but a bigger one-day-crash loss.
 - A 2% band on the BTC sleeve: halves the BTC trades.
+- About 10% in a managed-futures ETF (e.g. DBMF or KMLM), taken from the core (batch 37). It is insurance for a stock bear market without an oil spike: a 2022-type year would hurt about 4 points less, and drawdowns are 2–4 points smaller. It costs about 1–2 points/yr of return.
 
 ## 2. The routine
 

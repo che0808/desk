@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 48", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 49", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -40,6 +40,7 @@ Optional extras, both tested and neither recommended as the default:
   - Whole account 2015–26: 36.5% / DD 23% (B: 34.5% / 20%). If BTC faded from 2021: 20.5% / 28% (B: 19.2% / 20%).
   - **Cost:** every drop is deeper: 1929–49 proxy 72% vs 65%, a worst year of about −14%, and roughly −48% of the core on a 1987-style crash day.
   - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 14–22%/yr in a normal decade.
+  - **Dip trades in Version C use UPRO/TQQQ (3x) instead of SSO/QLD, with the same dollar amount** (batch 49). Whole account 2015–26: 38.9% vs 36.5%, better in both halves, worst drop unchanged at 23%. The RSI(2) dip edge held in 1929–59 and 1990–2026 but was zero in 1960–89. In an era like that, 3x dip trades only add noise.
 - A 2% band on the BTC sleeve: halves the BTC trades.
 - About 10% in a managed-futures ETF, taken from the core (batches 37–38). DBMF matches the tests best; KMLM and CTA behave differently. It is insurance for a stock bear market without an oil spike: a 2022-type year would hurt about 4–5 points less, and drawdowns are 1–4 points smaller. It costs about 1.5–2.5 points/yr of return.
 

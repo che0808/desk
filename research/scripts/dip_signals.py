@@ -22,7 +22,7 @@ def bars(sym, rng, itv):
 
 
 def daily_with_today(sym):
-    dd = bars(sym, "2y", "1d"); dd.index = dd.index.normalize().tz_localize(None)
+    dd = bars(sym, "5y", "1d"); dd.index = dd.index.normalize().tz_localize(None)
     intr = bars(sym, "1d", "5m")
     if len(intr):
         day = intr.index[-1].normalize().tz_localize(None)
@@ -58,6 +58,21 @@ print(f"B. QQQ close-in-range {ibs:.2f} (buy <0.20) -> {b}")
 mon = d.dayofweek == 0; down = p.iloc[-1] < p.iloc[-2]
 c = "BUY SPY at the close, sell Tuesday's close" if (mon and down) else ("SELL Monday's SPY at the close" if d.dayofweek == 1 and p.index[-2].dayofweek == 0 and p.iloc[-2] < p.iloc[-3] else "no trade")
 print(f"C. Monday-down rule: today {d.day_name()}, SPY {'down' if down else 'up'} -> {c}")
+# Off-switch (README "before 2000"): trade a rule only while its trailing 3-year results are positive.
+def offswitch(pos, c):
+    r = c.pct_change(); held = pos.shift(1) > 0
+    ex = (r - r.rolling(252).mean()).where(held, 0.0)
+    return ex.rolling(756, min_periods=252).sum().iloc[-2]  # through yesterday
+pA = pd.Series(0.0, index=p.index); state = False
+for t in p.index:
+    if not state and r[t] < 10 and p[t] > ma200[t]: state = True
+    elif state and p[t] > ma5[t]: state = False
+    pA[t] = float(state)
+pB = ((qqq.close - qqq.low) / (qqq.high - qqq.low) < 0.2).astype(float)
+pC = pd.Series(((p.index.dayofweek == 0) & (p.diff() < 0)).astype(float), index=p.index)
+for nm, ps, cc in [("A", pA, p), ("B", pB, qqq.close), ("C", pC, p)]:
+    v = offswitch(ps, cc)
+    print(f"Off-switch {nm}: trailing 3-yr excess {v:+.1%} -> {'ON (trade it)' if v > 0 else 'OFF (skip this rule until it recovers)'}")
 print("Size: each rule 0.5x of account in exposure, total add-on at most 0.5x (if several fire, split it).")
 print("Preferred (no margin): use the 2x funds at HALF that size - SSO instead of SPY, QLD instead of QQQ (e.g. 25% of account in SSO = 50% SPY exposure).")
 print("Use market-on-close orders (QQQ/QLD by 3:50pm ET; SPY/SSO by 3:50pm to be safe). Edge breaks even at ~12bp cost per side.")

@@ -1554,6 +1554,45 @@ Script: `scripts/b47.py`. Both current cores (4 tranches) were re-run with:
 - **Acting late in a fast crash is the real danger.** On average a day's delay costs only 0.1–0.2 points/yr. But in the 2020 COVID crash, a breaker that fires one day late cost SIMPLE 13 points that year (drawdown 28% → 35%). The PLAYBOOK now says to check the breaker every day near the close and act the same day.
 - Limitation: the delay applies only to my outer layer. The trend signals inside each strategy stream keep the timing their backtests assume.
 
+## Round: batch 48, pushing above 20%/yr (2026-12-04). VOL-MANAGED LEVERAGE REJECTED; AGGRESSIVE VERSION C ADDED
+
+Scripts: `scripts/b48.py` (pre-2000 proxy) and `scripts/b48b.py` (real data). The user asked for more than 20%/yr.
+
+**1. Volatility-managed leverage on the S&P/Nasdaq trend legs. REJECTED.** Exposure = 25%/20-day realized volatility, up to 3x, only above the 200-day average, re-sized weekly.
+- In the SIMPLE proxy it gave *less* return than the fixed 2x legs in almost every era. Over 1929–2026: 18.3% vs 19.1%/yr; with a 30% vol target, 18.8%.
+- It only trimmed the worst drawdown (1929–49: 55% vs 65%).
+- Calm markets get the most leverage right before vol spikes, and the 200-day filter already avoids most turbulent periods.
+
+| SIMPLE proxy (oil on) | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1929–2026 | 5y windows ≥ 20%/yr |
+|---|---|---|---|---|---|---|---|
+| Fixed 2x legs (current) | 13.6% / 65% | 22.1% / 27% | 24.7% / 32% | 12.7% / 26% | 20.6% / 29% | 19.1% / 65% | 52% |
+| **Fixed 3x legs** | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | **21.4% / 72%** | 59% |
+| Vol-managed 25%, max 3x | 10.6% / 55% | 23.7% / 28% | 24.7% / 34% | 12.5% / 22% | 17.7% / 28% | 18.3% / 55% | 48% |
+| Vol-managed 30%, max 3x | 9.4% / 67% | 24.6% / 31% | 25.7% / 36% | 13.2% / 23% | 19.2% / 29% | 18.8% / 67% | 51% |
+
+**2. Fixed 3x legs (BOOST) re-tested with today's rules on real data:**
+
+| No-margin SIMPLE core | 2002–13 | 2014–26 | 2002–26 | worst yr | 5y windows ≥ 20% |
+|---|---|---|---|---|---|
+| Current (2x legs, cap 2.0) | 12.8% / 21% | 20.8% / 28% | 16.9% / 28% | −9% | 40% |
+| 3x legs, cap 2.0 | 12.8% / 23% | 21.0% / 28% | 17.0% / 28% | −11% | 41% |
+| **3x legs, cap 2.5 (Version C)** | **15.3% / 26%** | **22.6% / 33%** | **19.0% / 33%** | −14% | 47% |
+| 3x legs, cap 3.0 | 15.9% / 27% | 22.5% / 38% | 19.3% / 38% | −14% | 49% |
+
+Whole account (60/25/15, band 5), 2015–26:
+- Current B: 34.5% / DD 20%.
+- C: **36.5% / 23%**.
+- With BTC fading from 2021 and the safeguard on (2021–26): B 19.2% / 20%, C 20.5% / 28%.
+
+- **Version C is offered as an aggressive option, not the default.**
+  - It gains about +2 points/yr, and it is better in both real halves and in every pre-2000 era.
+  - That gain comes from more leverage, not a new edge: drawdowns are deeper in every era, and a 1987-type crash day would cost about half the core.
+  - Cap 3.0 adds almost nothing over 2.5 but makes drawdowns deeper.
+- **Honest bottom line on "more than 20%":**
+  - No tested rule raises return without raising the size of the crashes. Every extra point found in 48 batches came from leverage or from Bitcoin.
+  - The core alone reaches about 19–21%/yr long-run only with 3x legs and 33–45% drops.
+  - The whole-account backtests above 30% rely on Bitcoin's 2015–20 boom.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

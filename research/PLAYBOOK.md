@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 47", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 48", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -35,7 +35,11 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
   - Use SSO/QLD at half size.
 
 Optional extras, both tested and neither recommended as the default:
-- `BOOST=1`: 3x funds. +1.5 to +2.8 points/yr, but a bigger one-day-crash loss.
+- **Version C, aggressive** (`NOMARGIN=1 SIMPLE=1 BOOST=1`; re-tested with current rules in batch 48). Version B with the SPY/QQQ trend legs in **3x funds (UPRO/TQQQ)** and an exposure cap of 2.5. No margin is used.
+  - Core 2002–26: **19.0%/yr, worst drop 33%** (B: 16.9% / 28%). Better in both halves and in all 5 eras since 1929 (proxy: 21.4% vs 19.1%/yr long-run).
+  - Whole account 2015–26: 36.5% / DD 23% (B: 34.5% / 20%). If BTC faded from 2021: 20.5% / 28% (B: 19.2% / 20%).
+  - **Cost:** every drop is deeper: 1929–49 proxy 72% vs 65%, a worst year of about −14%, and roughly −48% of the core on a 1987-style crash day.
+  - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 14–22%/yr in a normal decade.
 - A 2% band on the BTC sleeve: halves the BTC trades.
 - About 10% in a managed-futures ETF, taken from the core (batches 37–38). DBMF matches the tests best; KMLM and CTA behave differently. It is insurance for a stock bear market without an oil spike: a 2022-type year would hurt about 4–5 points less, and drawdowns are 1–4 points smaller. It costs about 1.5–2.5 points/yr of return.
 

@@ -62,3 +62,15 @@ for k, v in final.items():
 print(f"  {final.sum():7.1%}  TOTAL")
 u = pd.read_pickle("ext/ult2.pkl")["vt30"]
 print(f"\nMachine (vt30, before oil/1.5x) last months: " + " ".join(f"{i.strftime('%b')}:{x:+.1%}" for i, x in u.iloc[-4:].items()))
+
+# Dip-buy add-on (README "day-trader edges"): 0.5x of account in SPY when RSI(2) < 10 and SPY > 200-day avg,
+# bought at the close; sold at the first close above the 5-day avg. Needs a daily check near 3:50pm ET.
+p = pd.read_csv("data/long_close_fixed.csv", index_col=0, parse_dates=True)["SPY"].dropna()
+d = p.diff(); up = d.clip(lower=0).ewm(alpha=1/2).mean(); dn = (-d.clip(upper=0)).ewm(alpha=1/2).mean()
+rsi = 100 - 100 / (1 + up / dn); ma200 = p.rolling(200).mean(); ma5 = p.rolling(5).mean()
+inn = False
+for t in p.index[-300:]:
+    if not inn and rsi[t] < 10 and p[t] > ma200[t]: inn = True
+    elif inn and p[t] > ma5[t]: inn = False
+print(f"\nDip-buy add-on (SPY {p.index[-1].date()}): RSI2 {rsi.iloc[-1]:.0f}, price {'above' if p.iloc[-1] > ma200.iloc[-1] else 'BELOW'} 200-day avg, "
+      f"5-day avg {ma5.iloc[-1]:.2f} -> {'HOLD 50% of account in SPY; sell at first close above the 5-day avg' if inn else 'no position (buy at the close if RSI2 < 10 while above the 200-day avg)'}")

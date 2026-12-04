@@ -2083,6 +2083,24 @@ Script: `scripts/b74.py`. Version A's dip trades go into UPRO/TQQQ at the same d
 - More return in both halves (+2.5 to +5 points/yr), but **the drawdown and worst year get worse by 2–3 points.** In C the dip trades come out of a cash reserve; in A they sit on top of an already margined account, so 3x stacks leverage on leverage.
 - Fails the pre-registered "no deeper drawdown" condition. Not added to A. Anyone wanting this risk level should use Version C.
 
+## Round: batch 75, let the oil-filter cash trade the dip rules (2026-12-04). REJECTED, AND DANGEROUS
+
+Script: `scripts/b75.py`. While the oil filter holds the core in cash, that cash would also run the dip trades, the same way the dip reserve does.
+
+S&P RSI(2) edge per day in a trade:
+- During oil spikes: 1950–99 +5.9 bp; 2000–26 +4.6 bp.
+- Outside oil spikes: +0.1 bp; +11.9 bp.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B current | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% |
+| B + oil-cash dip trades | 49.3% / 20% | 24.8% / **34%** | 36.6% / 34% |
+| C current | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% |
+| C + oil-cash dip trades | 56.8% / 23% | 26.7% / **46%** | 41.0% / 46% |
+
+- Oil spikes often coincide with bear markets (2008, 2022). Leveraged dip-buying with 4x the usual money in the 2022 bear market would have pushed drawdowns from 17–23% to 34–46%.
+- The oil filter's cash is protection and must stay cash. Rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -1515,6 +1515,25 @@ Whole account B (60/25/15, 5-point band):
 - **(b) Equal weight** gives slightly smaller drawdowns but 1–3 points/yr less return almost everywhere. Rejected.
 - **The top-5 picks stay.** In US history they add 1–5 points/yr over the alternatives. That they stopped working in the international pool after 2009 (batch 40) remains a warning, not a reason to drop them. The scorecard notes this.
 
+## Round: batch 46, timing luck. Does the rebalance day matter? (2026-12-04). NO CHANGE
+
+Script: `scripts/b46.py`. I re-ran both current cores 21 times, each time rebalancing on only ONE day: 0 to 20 trading days before month end. That shows how much the backtest depends on the day the rebalance lands. I also compared the current 4 staggered tranches with 2 and 8.
+
+| | single day: worst | median | best | 4 tranches (current) | 8 tranches | 2 tranches |
+|---|---|---|---|---|---|---|
+| SIMPLE 2002–13 | 11.1% | 12.9% | 13.5% | 12.8% | 12.7% | 13.2% |
+| SIMPLE 2014–26 | 18.5% | 21.0% | 22.3% | 20.8% | 20.8% | 20.6% |
+| SIMPLE 2002–26 | 15.1% | 16.9% | 17.9% | 16.9% / DD 28% | 16.9% / 28% | 17.0% / 28% |
+| SIMPLE max drawdown 2002–26 | 34% | 28% | 26% | 28% | 28% | 28% |
+| Margin 2002–13 | 12.6% | 14.0% | 15.2% | 13.8% | 13.9% | 13.7% |
+| Margin 2014–26 | 21.5% | 23.0% | 25.7% | 24.0% | 23.5% | 23.7% |
+| Margin 2002–26 | 17.6% | 18.7% | 20.0% | 19.0% / DD 27% | 18.7% / 28% | 18.7% / 27% |
+| Margin max drawdown 2002–26 | 34% | 29% | 26% | 27% | 28% | 27% |
+
+- **Luck of the day is real but modest.** Someone using a single rebalance day could end up anywhere from about 1.5 points/yr worse to 1 point/yr better than the median. Their drawdown could also be up to 6 points deeper, purely by chance of the calendar.
+- **The 4 tranches land on the median.** The published numbers are not a lucky day pick. Splitting the core into 4 rebalance dates also removes the worst-case drawdown (34% → 27–28%).
+- **8 tranches adds nothing; 2 is about the same.** I keep 4 as the simplest version that clearly cuts the timing risk.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

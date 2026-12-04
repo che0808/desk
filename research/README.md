@@ -1775,6 +1775,37 @@ Script: `scripts/b56.py`. The same 20/50/100-day trend rule on BTC only (current
 - All of ETH's extra return came from its 2018–21 boom. In 2022–26 it is equal or slightly worse, and drawdowns are unchanged. The two coins move together too much (correlation 0.64) for ETH to diversify.
 - Fails the "better in both halves" rule. The sleeve stays BTC only.
 
+## Round: batch 57, Version C with every stream in 3x funds (2026-12-04). REJECTED
+
+Script: `scripts/b57.py`. The top-5 picks also go into 3x funds, not just the SPY/QQQ legs.
+
+| No-margin core | 2002–13 | 2014–26 | 2002–26 | worst yr |
+|---|---|---|---|---|
+| C (SPY/QQQ legs 3x, cap 2.5) | 15.3% / 26% | 22.6% / 33% | 19.0% / 33% | −14% |
+| All liquid streams 3x, cap 2.5 | 15.7% / 25% | 22.0% / 33% | 18.9% / 33% | −14% |
+| All liquid streams 3x, cap 3.0 | 17.1% / 30% | 21.9% / 40% | 19.6% / 40% | −14% |
+
+- With cap 2.5 the exposure cap already binds, so it changes nothing.
+- Raising the cap to 3.0 adds 0.6 points/yr for 7 points more drawdown, and it is worse in 2014–26. Rejected.
+
+## Round: batch 58, a short-volatility sleeve (SVXY with a VIX term-structure filter) (2026-12-04). REJECTED
+
+Script: `scripts/b58.py`. SVXY is held only when VIX < VIX3M (contango) at the previous close, else T-bills. SVXY was −1x VIX futures until Feb 2018 and −0.5x since.
+
+| | 2011–17 (−1x) | 2018–26 (−0.5x) | worst day | worst year | corr. with SPY |
+|---|---|---|---|---|---|
+| SVXY buy & hold | +66.9% / DD 68% | +9.1% / 62% | −83% | −92% | 0.65 |
+| **Filtered (VIX < VIX3M)** | +57.4% / 50% | **+11.0% / 35%** | −26% | −30% | 0.59 |
+| Filtered + VIX < 20 | +30.4% / 60% | −7.7% / 55% | −26% | −28% | 0.44 |
+
+- The filter works as crash protection: it was out of the market on Feb 5 2018 (buy & hold −83% that day), and lost 14% vs 54% in the Feb–Mar 2020 crash.
+- But since SVXY was halved to −0.5x in 2018, it earns only about 11%/yr with stock-like correlation (0.59) and a −26% worst day.
+- Whole account, 10% filtered SVXY taken from the core (50/25/15/10):
+  - B: 2015–26 35.4% vs 34.5%; 2021–26 25.4% vs 25.2%.
+  - C: 37.5% vs 36.5% overall, but **26.7% vs 27.5% in 2021–26**.
+  - Taking the 10% from BTC instead is clearly worse.
+- Not better in both halves for C, only marginally better for B, and it adds an instrument with a history of overnight wipe-outs. Rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

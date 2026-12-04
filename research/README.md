@@ -2361,6 +2361,19 @@ The calendar trades (turn-of-month + pre-holiday, batches 52, 77, 87) mean about
 
 **Verdict:** the options stay. They pass at 10 bp per side in both versions. At 20 bp the gain is nearly gone (B is below "none" in 2015–20). UPRO and SSO normally cost 1–3 bp per side with market-on-close or limit orders, so this is only a problem with a wide-spread broker or market orders at the open. Entering a day late mostly keeps the gain overall but lost in 2021–26 for C, so stick to the printed dates. PLAYBOOK note: skip the calendar trades if your all-in cost is above about 10 bp per side.
 
+## Batch 89: a bigger dip reserve (20–30%) now that it runs calendar trades — rejected
+
+With the calendar trades, the reserve is busy more often, so maybe it deserves more than 15%. Pre-registered: a bigger reserve must raise return in every era of the long proxy without a deeper worst drop. Script: `scripts/b89.py`. Pre-2000 proxy: B core (batch 35 "simple + oil") plus the batch 87 2x reserve (dip rules + calendar trades), no BTC, monthly rebalance.
+
+| Reserve share | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| **15% (current)** | 24.0% / DD 24% | 21.2% / 28% | 16.5% / 32% | 21.7% / 27% |
+| 20% | 23.8% / 23% | 21.2% / 28% | 16.7% / 33% | 21.5% / 26% |
+| 25% | 23.5% / 23% | 21.2% / 28% | 17.0% / 33% | 21.4% / 26% |
+| 30% | 23.3% / 22% | 21.2% / 27% | 17.2% / 33% | 21.2% / 25% |
+
+**Verdict: rejected; keep 15%.** The reserve and the core earn about the same over the long run, so changing the split hardly moves the return. A bigger reserve only shaves 1–2 points off the worst drop in some eras and costs a little in others. The real 2015–26 test was not needed under the pre-registered rule.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

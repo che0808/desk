@@ -2122,6 +2122,34 @@ Pre-2000 check (2-year Treasury total return minus T-bills, from FRED DGS2/DTB3)
 
 **Verdict: rejected.** Every variant is worse in 2021–26 and fails the worst-year test. Keep idle cash in T-bills or a money-market fund. The small gain in calm years is paid back, with interest, in the years when it matters (2022, 1979–80).
 
+## Batch 77: pre-holiday trades with the idle dip reserve — adopted as an option for C
+
+The day before a market holiday has been one of the best-documented calendar effects since the 1980s (Lakonishok–Smidt 1988, Ariel 1990). Idea: like the turn-of-month trade (batch 52), use the idle dip reserve to hold UPRO (C) or SSO (B) for the last session before each NYSE holiday. Script: `scripts/b77.py`. Pre-registered: the effect must hold in every era before 2000 and after, and the trade must help in both halves of 2015–26 on top of the current setup.
+
+S&P 500 average daily return (bp):
+
+| Period | Pre-holiday days | Other non-turn-of-month days |
+|---|---|---|
+| 1928–49 | +43.5 (n=236, 63% up) | −3.4 |
+| 1950–74 | +29.8 (n=255, 71% up) | −1.1 |
+| 1975–99 | +15.6 (n=203, 60% up) | +3.1 |
+| 2000–13 | +8.6 (n=127, 56% up) | −0.1 |
+| 2014–26 | +11.8 (n=121, 64% up) | +4.5 |
+
+It has shrunk since it became known, but it never went away. That is better support than turn-of-month, which has faded to nothing since 2014.
+
+| Whole account (60/25/15) | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B, current | 44.3% / DD 20% | 25.2% / 17% | 34.5% / 20% |
+| B + pre-holiday | 44.4% / 19% | 25.7% / 17% | 34.8% / 19% |
+| B + turn-of-month + pre-holiday | 45.4% / 19% | 26.8% / 17% | 35.8% / 19% |
+| C, current | 50.0% / 23% | 28.5% / 23% | 38.9% / 23% |
+| C + pre-holiday | 49.7% / 22% | 29.2% / 23% | 39.1% / 23% |
+| C + turn-of-month (batch 52 option) | 52.1% / 23% | 29.5% / 24% | 40.4% / 24% |
+| C + turn-of-month + pre-holiday | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% |
+
+**Verdict: adopted as part of C's optional calendar trades.** On top of turn-of-month it adds 0.3 points in 2015–20 and 0.8 in 2021–26 with no deeper drop. On its own it was slightly worse in 2015–20, so the gain is small and partly luck. Expect about +0.3 to +0.6 points a year. `BOOST=1 python3 scripts/dip_signals.py` now prints the next holiday's buy and sell dates (the NYSE holiday list in the script runs through 2027 and needs extending each year).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

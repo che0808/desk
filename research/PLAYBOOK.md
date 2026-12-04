@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 75", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 77", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -44,6 +44,7 @@ Optional extras, both tested and neither recommended as the default:
   - *Version C's breaker: the same −25% within 20 trading days as B.* A 10-day window looked better in US data (batch 64), but on 14 foreign markets it beat the 20-day window in only 4–6 of 14 (batch 67). The US gain came from 3 events, so it is not adopted. It is optional, at your own risk.
   - **Dip trades in Version C use UPRO/TQQQ (3x) instead of SSO/QLD, with the same dollar amount** (batch 49). Whole account 2015–26: 38.9% vs 36.5%, better in both halves, worst drop unchanged at 23%. The RSI(2) dip edge held in 1929–59 and 1990–2026 but was zero in 1960–89. In an era like that, 3x dip trades only add noise.
   - *Optional for C* (batch 52): when no dip trade is open, put the dip reserve in UPRO from the close before the last trading day of the month until the close of the 3rd trading day of the next month. +1.5 points/yr in 2015–26 with no deeper drop. But the turn-of-month effect has faded to nothing since 2014, so expect closer to +0.5.
+  - *Optional for C, with the turn-of-month trade* (batch 77): also put the idle dip reserve in UPRO for the last trading day before each NYSE holiday (buy at the close two sessions before the holiday, sell at the next close). About 9 trades a year. Together with turn-of-month: 2015–26 41.0% / DD 24% (turn-of-month alone 40.4%). The pre-holiday effect held in every period since 1928 (S&P: +44, +30, +16, +9, +12 bp a day in 1928–49, 1950–74, 1975–99, 2000–13, 2014–26, against about 0–5 bp on other days), so it is better supported than turn-of-month, but small: expect about +0.3 to +0.6 points a year. `BOOST=1 scripts/dip_signals.py` prints the dates.
 - A 2% band on the BTC sleeve: halves the BTC trades.
 - **Do not leverage the BTC sleeve** (batch 50). 1.5–2x looks huge on BTC's own history, but it lost money or was wiped out on 6 of 8 other coins.
 - About 10% in a managed-futures ETF, taken from the core (batches 37–38). DBMF matches the tests best; KMLM and CTA behave differently. It is insurance for a stock bear market without an oil spike: a 2022-type year would hurt about 4–5 points less, and drawdowns are 1–4 points smaller. It costs about 1.5–2.5 points/yr of return.

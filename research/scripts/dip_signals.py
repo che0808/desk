@@ -84,4 +84,14 @@ if _os.environ.get("BOOST") == "1":
     _starts = [x for i, x in enumerate(_bd[1:], 1) if _bd[i - 1].month != x.month]
     print(f"Optional turn-of-month trade (batch 52): if no dip trade is open, buy UPRO with the dip reserve at the close of {_prev_bd.date()} "
           f"and sell at the close of the 3rd trading day of the next month. Holidays are not modelled, so check the calendar.")
+    # batch 77: pre-holiday day (last session before an NYSE holiday). NYSE full-day closures; extend this list each year.
+    _hol = _pd.to_datetime(["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07",
+                            "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+                            "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"])
+    _up = [h for h in _hol if h > _t]
+    if _up:
+        _h = _up[0]; _pre = _pd.bdate_range(_h - _pd.Timedelta(days=7), _h - _pd.Timedelta(days=1))
+        _pre = [x for x in _pre if x not in _hol]; _pre_day = _pre[-1]; _buy = _pre[-2]
+        print(f"Optional pre-holiday trade (batch 77): next NYSE holiday {_h.date()}. If no dip trade is open, buy UPRO with the dip reserve at the close of "
+              f"{_buy.date()} and sell at the close of {_pre_day.date()} (if that overlaps the turn-of-month trade, just hold through both).")
 print("Use market-on-close orders (QQQ/QLD by 3:50pm ET; SPY/SSO by 3:50pm to be safe). Edge breaks even at ~12bp cost per side.")

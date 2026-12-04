@@ -2301,6 +2301,32 @@ Traders often say stocks drift up in the week of monthly option expiration (the 
 
 **Verdict: rejected.** There is no opex-week edge in any period; the days are about average or worse. Holding 3x funds for a whole week also ties up the reserve when a real dip signal might come, and since 2014 it cost about 3 points a year.
 
+## Batch 86: Version C's dip reserve before 2000 (3x S&P, dip rules + calendar trades) — supports keeping the options
+
+A pre-2000 check of the whole dip reserve as Version C runs it. The 3x S&P fund is simulated from the Fama-French total market (daily, with T-bill financing and a 0.95% fee). It trades dip rules A (RSI(2)) and C (Monday down) with the 3-year off-switch, plus the optional calendar trades (turn-of-month and pre-holiday) on idle days. Rule B (QQQ) has no pre-1985 data, so it is left out. Script: `scripts/b86.py`. This shows the reserve on its own, which is 15% of the account.
+
+| Reserve held in | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| T-bills | 2.8% | 7.5% | 3.8% | 1.5% |
+| Dip rules A+C (3x) | 0.8% / DD 38% | 7.1% / 31% | 18.1% / 51% | 16.4% / 45% |
+| Dip rules + calendar trades (3x) | **27.9% / 21%** | **27.4% / 44%** | **26.3% / 51%** | **25.0% / 46%** |
+| Calendar trades only (3x) | 34.0% / 20% | 31.1% / 41% | 16.0% / 50% | 11.7% / 38% |
+
+Same-exposure check: the calendar trades only vs the same number of **random** days each year, also in 3x (200 draws):
+
+| | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| Calendar trades | 34.0% | 31.1% | 16.0% | 11.7% |
+| Random days (median) | 8.3% | 7.9% | 4.2% | 7.2% |
+| Share of random draws beaten | 100% | 100% | 100% | 77% |
+
+Findings:
+- **The dip rules alone added nothing before 1990** (matching batches 25–30 and 49). The off-switch keeps the damage small, but they are a post-1990 effect.
+- **The calendar trades carried the reserve in every era.** They beat random days by a wide margin through 2009. Since 2010 the edge over random days is small (11.7% vs 7.2%, better than 77% of draws), which matches batches 77 and 79: real, but fading.
+- **The combination beat T-bills by 20+ points a year on the reserve in all four eras** (about +3 points a year on the whole account). Its drops are large (the reserve on its own falls 44–51%), but it is only 15% of the account.
+
+**Verdict:** no change to the rules. This is the strongest pre-2000 support so far for keeping the reserve active in Version C, and it supports the calendar trades staying as options. The planning numbers stay as in batch 79, because most of the edge since 2010 is just being in the market more often.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 28", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 30", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -43,7 +43,7 @@ Optional extras, both tested and neither recommended as the default:
 |---|---|
 | **Every trading day, about 3:40–3:50pm ET** | Run `python3 scripts/dip_signals.py`. If a rule fires and its off-switch is ON, send a **market-on-close** order (SSO or QLD) before 3:50pm. Also check the BTC trend score and adjust **IBIT** near the close. Check the daily-rule streams the signals list flags (SPY/QQQ 200-day trend). |
 | **Once a week** | Refresh the data and run your setup's command. Rebalance **one quarter of the core** (4 tranches, one per week, rotating). |
-| **Once a month** | Re-set the sleeves to 60/25/15 (or 70/30). |
+| **Once a month** | Check the sleeves. Re-set them to 60/25/15 (or 70/30) **only if one is more than 5 points off** (e.g. BTC above 30% or below 20%); that happens about twice a year (batch 30). |
 | **Sunday** | The scheduled weekly report (already set up) sends signals for both versions and the paper-test result. |
 
 Expect roughly 25–45 orders a month (README batch 19).
@@ -114,7 +114,7 @@ Built in:
 **Stop or scale down if:**
 1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`) trails SPY by **more than 15 points over 12 months**.
 2. The core's drawdown exceeds **40%**. That is beyond anything in the backtest, so something is broken.
-3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batch 28: Version B's signals print a "BTC safeguard" line and do it for you; for Version A, move the 30% sleeve's BTC part into the core yourself.)*
+3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batches 28/30: both versions' signals print a "BTC safeguard" line; when it says OFF, run 85/0/15 (B) or 100/0 (A).)*
 4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.
 
 Start with paper trading, or small real money, for at least a few months before scaling up.

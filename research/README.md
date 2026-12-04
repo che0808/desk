@@ -974,6 +974,37 @@ Every variant beats ≥95% of shuffled-timing nulls, so the oil signal itself is
 
 Putting the idle reserve in stocks lowers return and deepens drawdowns. The reserve is dry powder for buying after drops, so stock holdings shrink it exactly when the dip rules want to spend it. Bonds don't help either. **Keep it in T-bills.** The dip reserve (vs folding it into the core) is confirmed again: +1.5 points/yr and a smaller drawdown over 2008–26.
 
+## Round: batch 30, sleeve re-set rule and the margin BTC safeguard (2026-12-04)
+
+**1. How often to re-set the 60/25/15 sleeves?** (`scripts/b30.py`; whole no-margin SIMPLE account, 0.05% cost on money moved.)
+
+| Re-set rule | 2008–14 | 2015–20 | 2021–26 | 2008–26 | Re-sets/yr |
+|---|---|---|---|---|---|
+| Every month (old default) | 11.1% / DD 11% | 44.3% / 19% | 24.9% / 18% | 32.3% / 19% | 12 |
+| Quarterly | 11.0% / 11% | 50.1% / 22% | 25.6% / 18% | 35.1% / 22% | 4 |
+| Yearly | 11.2% / 11% | 51.9% / 25% | 24.1% / 18% | 35.2% / 25% | 1 |
+| **Monthly check, re-set only if a sleeve is >5 points off** | 11.3% / 11% | 43.8% / 19% | 25.1% / 18% | 32.3% / 19% | 2 |
+| Monthly check, >10 points off | 11.2% / 11% | 43.8% / 20% | 25.0% / 17% | 32.2% / 20% | 1 |
+| Daily check, >5 points off | 11.3% / 11% | 42.8% / 19% | 25.4% / 17% | 32.0% / 19% | 3 |
+
+If BTC fades (T-bills −20%/yr from 2021), 2021–26 is: monthly 12.5%, 5-point band 13.0%, 10-point band 14.0%, yearly 13.3%.
+
+- Quarterly and yearly look better only in 2015–20, because they let BTC run during its one-time boom. They do nothing in 2008–14 or 2021–26 and deepen drawdowns (22–25%). **Rejected.**
+- The **5-point band** matches monthly in every period with one-sixth of the sleeve moves (about 2 a year), and is a little better if BTC fades. **Adopted as the default for convenience**; monthly is still fine.
+- There is no pre-2000 test: BTC didn't exist, and this is a bookkeeping rule rather than a market edge.
+
+**2. Version A (margin) with the batch-28 BTC safeguard** (if the BTC sleeve's trailing 3 years trail T-bills, 70/30 → 100/0):
+
+| Scenario | 2021–26 fixed | 2021–26 safeguard | 2015–26 fixed → safeguard | Months switched |
+|---|---|---|---|---|
+| Actual BTC | 31.6% / DD 25% | 31.6% / 25% | 44.2% → 44.2% | 0% |
+| BTC = T-bills from 2021 | 23.7% / 21% | 25.7% / 26% | 39.8% → 40.9% | 10% |
+| Loses 20%/yr from 2021 | 16.6% / 21% | 23.5% / 27% | 35.8% → 39.7% | 23% |
+| Loses 40%/yr from 2021 | 10.0% / 23% | 21.6% / 27% | 31.9% → 38.6% | 27% |
+| Loses 20%/yr from 2019 | 16.6% / 21% | 30.1% / 27% | 27.9% → 35.5% | 47% |
+
+Same picture as Version B: free while BTC works, +2 to +13 points/yr if it fades, at a drawdown of about 27% instead of 21–23%. **Adopted.** `signals.py` (margin) now prints a "Version A sleeves: BTC safeguard" line with the 70/30 (or 100/0) split and the IBIT/FBTC amount.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -46,6 +46,14 @@ except Exception:
     d_txt = "n/a"
 spike = yoy > 0.25
 import os
+def btc_safeguard(bt):
+    """Batch 28/30: if the BTC trend sleeve's trailing 3-year return is below T-bills, its share moves into the core."""
+    bw = sum((bt > bt.rolling(n).mean()).astype(float) for n in (20, 50, 100)) / 3
+    sl = (1 + bw.shift(1) * bt.pct_change() + (1 - bw.shift(1)) * 0.037 / 365 - bw.diff().abs() * 0.0005).iloc[-1095:].prod() - 1
+    tb3 = (1 + 0.037) ** 3 - 1
+    return sl, tb3, sl < tb3
+
+
 LEV = float(os.environ.get('LEV', '1.5'))  # best return/drawdown setup (see README): 2x funds, total exposure cap 2.5x, breaker -25% in 20 days, 30% BTC trend sleeve
 overlay = 0.0 if spike else LEV
 final = w * Lvt * overlay
@@ -65,6 +73,19 @@ for k, v in final.items():
 print(f"  {final.sum():7.1%}  TOTAL")
 u = pd.read_pickle("ext/ult2.pkl")["vt30"]
 print(f"\nMachine (vt30, before oil/1.5x) last months: " + " ".join(f"{i.strftime('%b')}:{x:+.1%}" for i, x in u.iloc[-4:].items()))
+if os.environ.get("NOMARGIN") != "1":
+    try:
+        import json as _j, urllib.request as _u
+        _d = _j.load(_u.urlopen(_u.Request("https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?range=5y&interval=1d",
+                     headers={"User-Agent": "Mozilla/5.0"}), timeout=30))["chart"]["result"][0]
+        _bt = pd.Series(_d["indicators"]["quote"][0]["close"], index=pd.to_datetime(_d["timestamp"], unit="s").normalize()).dropna()
+        _sl, _tb3, _off = btc_safeguard(_bt)
+        _fr = sum(float(_bt.iloc[-1] > _bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
+        print(f"\nVersion A sleeves: BTC safeguard (batch 30): trend sleeve trailing 3-yr {_sl:+.0%} vs T-bills {_tb3:+.0%} -> "
+              + ("OFF: run 100% core / 0% BTC" if _off else f"ON: 70% core / 30% BTC trend sleeve; BTC above {int(_fr*3)}/3 of its 20/50/100-day averages -> {_fr*0.3:.0%} of account in IBIT/FBTC, rest T-bills"))
+    except Exception as _e:
+        print("BTC safeguard check failed:", _e)
+
 
 NOMARGIN = os.environ.get("NOMARGIN") == "1"
 if NOMARGIN:
@@ -88,11 +109,7 @@ if NOMARGIN:
     sw = (w * tot_nm * CORE_W)[lambda x: x > 0]               # stream -> fraction of ACCOUNT
     tk = to_tickers(H, sw.to_dict(), BOOST)
     btc_frac = sum(float(bt.iloc[-1] > bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
-    # batch 28 safeguard: if the BTC trend sleeve's trailing 3-year return is below T-bills, move its 25% into the core
-    bw = sum((bt > bt.rolling(n).mean()).astype(float) for n in (20, 50, 100)) / 3
-    sl = (1 + bw.shift(1) * bt.pct_change() + (1 - bw.shift(1)) * 0.037 / 365 - bw.diff().abs() * 0.0005).iloc[-1095:].prod() - 1
-    tb3 = (1 + 0.037) ** 3 - 1
-    btc_off = sl < tb3
+    sl, tb3, btc_off = btc_safeguard(bt)
     if btc_off:
         CORE_W, BTC_W = CORE_W + BTC_W, 0.0
         sw = (w * tot_nm * CORE_W)[lambda x: x > 0]; tk = to_tickers(H, sw.to_dict(), BOOST)

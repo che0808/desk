@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 33", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 35", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -100,6 +100,9 @@ Expect roughly 25–45 orders a month (README batch 19).
   - **Version A: about 36% of the account** (52% of the core).
 
   The oil filter and breaker cannot react within one day.
+- **A bear market without an oil spike** (batch 35):
+  - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–35% in 2022** (about 20–25% of the whole account).
+  - A stock bear market with rising rates but no oil spike is the main weakness left; no tested fix helped.
 - The oil filter is "insurance": most of its 23 spells since 1950 cost a little, and a few (1974, 1987, 2008) saved a lot. **Right now (Dec 2026) it is ON**, so the core is in cash.
 
 **What would make it fail:**
@@ -107,6 +110,7 @@ Expect roughly 25–45 orders a month (README batch 19).
 - BTC's trend edge fades to zero.
 - The dip rules fade (the off-switch should catch this).
 - A crash in a single day.
+- A stock bear market without an oil spike (a 2022-type year, but with calm oil).
 - Execution costs much higher than modelled.
 
 ## 5. Kill switches and when to stop

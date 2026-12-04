@@ -125,7 +125,7 @@ if NOMARGIN:
     print(f"BTC safeguard: trend sleeve trailing 3-yr {sl:+.0%} vs T-bills {tb3:+.0%} -> {'OFF: its 25% moved into the core' if btc_off else 'ON'}")
     print(f"BTC trend sleeve: price above {int(btc_frac*3)}/3 of its 20/50/100-day averages -> hold {btc_frac*BTC_W:.1%} of account in bitcoin "
           f"(spot BTC or a spot bitcoin ETF), {(1-btc_frac)*BTC_W:.1%} in T-bills. Check daily.")
-    print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into SSO (rule A/C) or QLD (rule B), "
+    print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into {"UPRO" if BOOST else "SSO"} (rule A/C) or {"TQQQ" if BOOST else "QLD"} (rule B), "
           f"at most the whole reserve (= 30% SPY/QQQ exposure).")
     print("Liquid 2x funds only (SSO QLD UGL UWM URE ROM UYG DIG RXL UCC); thin ones (UBT UST EFO EET UXI UGE UPW UYM) replaced by the 1x fund. Use limit orders.")
 

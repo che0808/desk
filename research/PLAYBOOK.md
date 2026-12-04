@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 46", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 47", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -26,6 +26,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
 **Rules shared by both:**
 - **Oil filter.** If monthly oil (known with a 2-month lag) is more than 25% above a year earlier, the whole core goes to cash at once. Re-entry happens tranche by tranche.
 - **Circuit breaker.** If the core falls more than 25% within 20 trading days, the core goes to cash until its next rebalance.
+  *Check it every trading day near the close and act the same day (batch 47): acting one day late cost about 13 points in the 2020 crash.*
 - **Bitcoin trend sleeve.** Hold the sleeve's share in BTC in proportion to how many of BTC's 20-, 50- and 100-day averages the price is above (0, 1/3, 2/3 or all of it). The rest sits in T-bills.
 - **Dip add-on.** A rule is traded only while its off-switch says ON.
   - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average.
@@ -109,6 +110,9 @@ Expect roughly 25–45 orders a month (README batch 19).
   - **Version A: about 36% of the account** (52% of the core).
 
   The oil filter and breaker cannot react within one day.
+- **Higher real-world costs** (batch 47):
+  - Doubled trading costs plus trades a day late cost about 0.6 points/yr for Version B and 1.7 for Version A.
+  - Version A is sensitive to the margin rate. The backtest assumes T-bills + 3%. At T-bills + 6%, Version A loses about 3 points/yr (19.0% → 15.9% in 2002–26). Check your broker's margin rate before choosing A.
 - **A bear market without an oil spike** (batch 35):
   - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–35% in 2022** (about 20–25% of the whole account).
   - A stock bear market with rising rates but no oil spike is the main weakness left. No tested fix helped (batches 35–36). The only real lever is less leverage: no-margin Version B, or Version A with an exposure cap of 2.0.

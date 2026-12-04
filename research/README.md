@@ -1534,6 +1534,26 @@ Script: `scripts/b46.py`. I re-ran both current cores 21 times, each time rebala
 - **The 4 tranches land on the median.** The published numbers are not a lucky day pick. Splitting the core into 4 rebalance dates also removes the worst-case drawdown (34% → 27–28%).
 - **8 tranches adds nothing; 2 is about the same.** I keep 4 as the simplest version that clearly cuts the timing risk.
 
+## Round: batch 47, worse-than-assumed execution (2026-12-04). EXPECTATIONS HOLD; TWO WARNINGS ADDED
+
+Script: `scripts/b47.py`. Both current cores (4 tranches) were re-run with:
+- 2x and 3x trading costs. That covers the 0.1% per trade, the 0.05% on oil and breaker exits, and the margin borrow spread over T-bills: 3% → 4.5% → 6%.
+- A 1-day execution delay: the ranking, the oil filter, the oil exit and the breaker all act one trading day later.
+
+| Core | as assumed | 2x costs | 3x costs | 1-day delay | 2x + delay | 3x + delay |
+|---|---|---|---|---|---|---|
+| SIMPLE 2002–13 | 12.8% | 12.5% | 12.2% | 12.7% | 12.4% | 12.0% |
+| SIMPLE 2014–26 | 20.8% | 20.4% | 20.0% | 20.5% | 20.1% | 19.7% |
+| SIMPLE 2002–26 | **16.9% / DD 28%** | 16.5% / 28% | 16.2% / 28% | 16.7% / **35%** | **16.3% / 35%** | 16.0% / 35% |
+| Margin 2002–13 | 13.8% | 12.4% | 11.0% | 13.7% | 12.3% | 10.9% |
+| Margin 2014–26 | 24.0% | 22.4% | 20.7% | 23.8% | 22.1% | 20.5% |
+| Margin 2002–26 | **19.0% / DD 27%** | 17.5% / 28% | 15.9% / 30% | 18.8% / 30% | **17.3% / 30%** | 15.8% / 30% |
+
+- **The no-margin version is robust to costs.** The "realistic-bad" case (2x costs, one day late) loses only 0.6 points/yr. This is below the pre-registered 2-point threshold, so the expectation numbers stay.
+- **The margin version mostly pays for the borrow rate.** Each extra 1.5% of borrow spread costs about 1.5 points/yr. The realistic-bad case loses 1.7 points/yr, still below the threshold. At T-bills + 6%, which is typical of retail brokers without a cheap margin tier, it loses about 3 points/yr. That would be a material drop, so the PLAYBOOK now says to check your margin rate before choosing Version A.
+- **Acting late in a fast crash is the real danger.** On average a day's delay costs only 0.1–0.2 points/yr. But in the 2020 COVID crash, a breaker that fires one day late cost SIMPLE 13 points that year (drawdown 28% → 35%). The PLAYBOOK now says to check the breaker every day near the close and act the same day.
+- Limitation: the delay applies only to my outer layer. The trend signals inside each strategy stream keep the timing their backtests assume.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

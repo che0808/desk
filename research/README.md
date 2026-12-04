@@ -1859,6 +1859,22 @@ Energy vs the market during oil-spike periods (annualised):
   - Its 2021–26 gain is mostly one episode (the 2021–22 energy boom).
 - The oil filter's strength is that it steps *out* of risk. Swapping cash for one concentrated sector undoes part of that. Rejected. 2x energy is clearly too risky.
 
+## Round: batch 61, leveraged low-volatility stocks (2026-12-04). REJECTED
+
+Script: `scripts/b61.py`. Each month, hold the 10 least-volatile of the Fama-French 49 industries (trailing 1-year volatility), equal weight. Tested on its own, as an extra stream in the top-5 pool, and in place of the QQQ leg.
+
+| | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|---|---|
+| Market 2x + trend | 10.7% / 67% | 20.1% / 24% | 23.8% / 30% | 3.1% / 52% | 15.3% / 37% | 15.6% / 67% |
+| Low-vol 2x + trend | 12.1% / 61% | 18.2% / 20% | 22.8% / 28% | 8.6% / 47% | **0.2% / 53%** | 14.1% / 61% |
+| SIMPLE proxy, current | 12.5% / 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% | 18.7% / 65% |
+| + low-vol stream in pool | 12.3% / 66% | 21.7% / 27% | 24.5% / 32% | 12.8% / 25% | 20.3% / 29% | 18.6% / 66% |
+| Low-vol replaces QQQ leg | 14.0% / 53% | 21.9% / 27% | 24.4% / 32% | 13.2% / 28% | **14.3% / 29%** | 18.4% / 53% |
+
+- Low-vol helped in the bear-market eras (1929–49, 2000–13) but collapsed in 2014–26 (+0.2%/yr leveraged): rate-sensitive utilities and staples whipsawed under the trend filter, and borrowing costs rose.
+- As a pool stream it is never picked enough to matter. Replacing the QQQ leg costs 6 points/yr in 2014–26.
+- Fails the pre-registered rule. Rejected, so no real-data SPLV test was needed.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

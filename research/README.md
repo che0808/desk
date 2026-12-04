@@ -1941,6 +1941,22 @@ The settings differ only in 2018, 2020 and 2024 (core return, current / 10-day /
 - **Adopted for Version C.** Caveat: the real-data gain comes from 3 events, and the proxy confirms the direction but not the size.
 - Updated Version C core, real 2002–26: **about 20.4%/yr, worst drop 33%**.
 
+## Round: batch 65, Version C with all its rules (2026-12-04)
+
+Script: `scripts/b65.py`. The C core with 3x SPY/QQQ legs, cap 2.5 and the 10-day breaker, plus dip trades in UPRO/TQQQ. Mix 60/25/15 with the 5-point band. No turn-of-month extra.
+
+- Core: 2002–13 15.3% / DD 26%; 2014–26 25.3% / 33%; **2002–26 20.4% / 33%**.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 | worst yr |
+|---|---|---|---|---|
+| B | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% | −12% |
+| **C** | **51.4% / 23%** | **30.5% / 20%** | **40.6% / 23%** | −14% |
+| B, BTC fades from 2021 (safeguard) | | 19.2% / 20% | 31.6% / 20% | |
+| **C, BTC fades from 2021 (safeguard)** | | **24.6% / 25%** | 37.7% / 25% | |
+
+- With every C rule, C is the only version whose "BTC fades" case still clears 20% in 2021–26. That relies on 2021–26 US stocks trending well (batch 54 warning).
+- PLAYBOOK expectations table updated.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

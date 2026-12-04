@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 64", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 65", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -36,8 +36,8 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
 
 Optional extras, both tested and neither recommended as the default:
 - **Version C, aggressive** (`NOMARGIN=1 SIMPLE=1 BOOST=1`; re-tested with current rules in batch 48). Version B with the SPY/QQQ trend legs in **3x funds (UPRO/TQQQ)** and an exposure cap of 2.5. No margin is used.
-  - Core 2002–26: **19.0%/yr, worst drop 33%** (B: 16.9% / 28%). Better in both halves and in all 5 eras since 1929 (proxy: 21.4% vs 19.1%/yr long-run).
-  - Whole account 2015–26: 36.5% / DD 23% (B: 34.5% / 20%). If BTC faded from 2021: 20.5% / 28% (B: 19.2% / 20%).
+  - Core 2002–26 with all C rules (batch 65): **20.4%/yr, worst drop 33%** (B: 16.9% / 28%). Better in both halves and in all 5 eras since 1929 (proxy: 22.4% vs 19.0%/yr long-run).
+  - Whole account with all C rules (batch 65; 3x dip funds, 10-day breaker, no turn-of-month): 2015–26 **40.6% / DD 23%** (B: 34.5% / 20%); 2021–26 30.5% (B: 25.2%). If BTC had faded from 2021: 2021–26 24.6% / 25% (B: 19.2% / 20%). The worst calendar year is about −14% (B: −12%).
   - **Cost:** every drop is deeper: 1929–49 proxy 72% vs 65%, a worst year of about −14%, and roughly −48% of the core on a 1987-style crash day.
   - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 14–22%/yr in a normal decade.
   - **Warning (batch 54):** 3x beat 2x in 11 of 14 foreign markets over their full history, but in only 3 of 14 in 2010–26, when those markets went sideways. C is a bet that US stocks keep trending. In a flat decade it would likely trail B.
@@ -80,7 +80,8 @@ Expect roughly 25–45 orders a month (README batch 19).
 |---|---|---|---|
 | A. Margin 70/30 + dip | 58.5% | 33.9% | ~23% |
 | B. No-margin SIMPLE | 44.3% | 25.2% | ~20% |
-| *If BTC had faded from 2021 (safeguard on):* A / B | | 26.4% / 19.2% | ~26% / ~20% |
+| C. Aggressive no-margin (batch 65) | 51.4% | 30.5% | ~23% |
+| *If BTC had faded from 2021 (safeguard on):* A / B / C | | 26.4% / 19.2% / 24.6% | ~26% / ~20% / ~25% |
 
 *(Refreshed in batch 33 with the 12-month top-5 cores, the BTC safeguard and the 5-point sleeve band.)*
 

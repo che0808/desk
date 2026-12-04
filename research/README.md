@@ -1908,7 +1908,7 @@ Script: `scripts/b63.py`. The backtests model a leveraged fund as L × index −
 - Effect on results: the legs are half the core and the core is 60% of the account. Backtests are overstated by about 0.1–0.2 points/yr for B and 0.2–0.3 for C at whole-account level. That makes **C's edge over B about 0.1–0.2 points/yr smaller** than shown.
 - This is well inside the 2–4 point execution haircut already in the planning numbers, so nothing changes.
 
-## Round: batch 64, circuit breaker for Version C (2026-12-04). ADOPTED FOR C: −25% WITHIN 10 DAYS
+## Round: batch 64, circuit breaker for Version C (2026-12-04). ~~ADOPTED~~ WITHDRAWN IN BATCH 67 (failed abroad)
 
 Scripts: `scripts/b64.py` (real, scratchpad) and `scripts/b64p.py` (proxy). Pre-registered: keep −25%/20 days unless another setting is no worse anywhere and better overall.
 
@@ -1941,7 +1941,7 @@ The settings differ only in 2018, 2020 and 2024 (core return, current / 10-day /
 - **Adopted for Version C.** Caveat: the real-data gain comes from 3 events, and the proxy confirms the direction but not the size.
 - Updated Version C core, real 2002–26: **about 20.4%/yr, worst drop 33%**.
 
-## Round: batch 65, Version C with all its rules (2026-12-04)
+## Round: batch 65, Version C with all its rules (2026-12-04). SUPERSEDED BY BATCH 67 (20-day breaker)
 
 Script: `scripts/b65.py`. The C core with 3x SPY/QQQ legs, cap 2.5 and the 10-day breaker, plus dip trades in UPRO/TQQQ. Mix 60/25/15 with the 5-point band. No turn-of-month extra.
 
@@ -1956,6 +1956,38 @@ Script: `scripts/b65.py`. The C core with 3x SPY/QQQ legs, cap 2.5 and the 10-da
 
 - With every C rule, C is the only version whose "BTC fades" case still clears 20% in 2021–26. That relies on 2021–26 US stocks trending well (batch 54 warning).
 - PLAYBOOK expectations table updated.
+
+## Round: batch 66, breaker window for Version A (2026-12-04). NO CHANGE
+
+Script: `scripts/b66.py`. Margin core, 2002–26:
+- −25%/20 days (current): 19.0% / DD 27%.
+- −25%/10 days: 19.2% / **32%**.
+- −30%/20 days: 18.4% / 36%.
+
+The only difference is 2020. The current rule stays.
+
+## Round: batch 67, independent check of the 10-day breaker on 14 foreign markets (2026-12-04). BATCH 64 WITHDRAWN
+
+Script: `scripts/b67.py`. A 200-day trend leg in 2x or 3x funds per index, with a −25% breaker over 20 vs 10 trading days (cash until month end), vs no breaker.
+
+| 3x legs | median CAGR 20d / 10d / none | median worst drop 20d / 10d / none | 10d beats 20d |
+|---|---|---|---|
+| Full history | 12.8% / 13.4% / 12.8% | 73% / 72% / 77% | **4 of 14** |
+| 1990–2009 | 18.0% / 20.3% / 21.4% | 67% / 69% / 77% | **4 of 13** |
+| 2010–26 | 2.3% / 2.6% / 2.5% | 64% / 67% / 68% | **6 of 14** |
+
+For 2x legs, 10 days beats 20 days in only 3 of 14 markets.
+
+- The median moves a little, but **the 20-day window wins in most individual markets.** The batch-64 US gain came from 3 events (2018, 2020, 2024), which is exactly the kind of result that does not repeat.
+- **Batch 64 is withdrawn:**
+  - Version C goes back to the −25%/20-day breaker shared with A and B. `signals.py` is reverted.
+  - The 10-day window is listed as unconfirmed.
+  - The breaker itself is confirmed: without one, drops are deeper in most markets.
+- Corrected Version C numbers (3x legs, 3x dip funds, 20-day breaker):
+  - Core 2002–26: **19.0% / 33%**.
+  - Whole account 2015–20: 50.0% / 23%. 2021–26: **28.5% / 23%**. 2015–26: **38.9% / 23%**.
+  - If BTC had faded from 2021: 2021–26 21.8% / 28%.
+- PLAYBOOK and the weekly task were corrected.
 
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 

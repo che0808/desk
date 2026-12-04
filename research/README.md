@@ -691,6 +691,38 @@ Scripts: `b18.py` (S&P since 1950, monthly), `b18b.py` (inside the real margin c
   - It ends when lagged oil y/y falls below +25%.
   - History says most spells cost a little, and a few avoid a crash; there is no way to know which kind this is.
 
+## Round: batch 19, is it practical for real money? Taxes, trade counts, account type (2026-12-04)
+
+Script: `b19.py`. **Illustrative only, not tax advice.**
+- US federal only; state tax ignored.
+- Nearly all gains are short-term, because positions rarely last a year. Gains are taxed yearly at the ordinary rate, with losses carried forward.
+- Wash-sale rules are ignored, which makes the taxable estimates slightly optimistic.
+
+| 2015–26 CAGR | pre-tax | IRA / Roth (no margin allowed) | taxable, 24% | taxable, 32% | taxable, 32% with 30% of gains long-term |
+|---|---|---|---|---|---|
+| Margin: 70 core / 30 BTC + dip trio | 44.2% | n/a | 34.7% | 31.5% | 33.5% |
+| No-margin 60/25/15 | 31.9% | **31.9%** | 24.9% | 22.5% | 24.0% |
+| No-margin BOOST 60/25/15 | 33.8% | **33.8%** | 26.4% | 23.9% | 25.5% |
+| Margin core only (BTC edge gone) | 21.8% | n/a | 16.8% | 15.2% | 16.2% |
+| SPY buy & hold (15% long-term, sold at end) | 13.1% | 13.1% | 11.7% | 11.7% | 12.9% if never sold |
+
+- **More realistic recent period (2021–26), no-margin:** 22.6% pre-tax, or about **15.5% in a taxable account at 32%**. BOOST: 24.1% → 16.5%.
+- Taxes take roughly a quarter to a third of the gains. The system still beats SPY after tax, but by much less.
+- **Practical takeaway: the no-margin version belongs in a tax-advantaged account (IRA/Roth), where it keeps all of its return.**
+  - Margin is not allowed in IRAs.
+  - Some brokers restrict leveraged ETFs or crypto ETFs in retirement accounts: check yours.
+  - Annual contribution limits apply.
+- **Trading load:**
+  - Dip rules: about 76 round trips/yr (A 9, B 49, C 18; C is currently off), about 150 orders.
+  - BTC sleeve: about 61 size changes/yr. The 1/3 steps switch often; the 0.2% cost per change is already in the backtest.
+  - SPY 200-day trend: about 5 flips/yr.
+  - Core weekly tranche rebalances: about 20–40 orders/month.
+  - **Total: roughly 25–45 orders per month.**
+- **Account size:**
+  - The smallest core positions are about 0.2% of the account ($20 at $10k), so fractional shares are needed below about $25k.
+  - Commissions are $0 at most brokers; spreads are already modelled.
+  - Next step: check whether a simplified core with fewer, larger positions keeps the results.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

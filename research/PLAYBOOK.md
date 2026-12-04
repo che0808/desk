@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 32", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 33", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -67,8 +67,11 @@ Expect roughly 25–45 orders a month (README batch 19).
 
 | | 2015–20 | 2021–26 | Worst drop |
 |---|---|---|---|
-| A. Margin 70/30 + dip | 57.7% | 31.7% | ~25% |
-| B. No-margin SIMPLE | 44.3% | 24.9% | ~18–19% |
+| A. Margin 70/30 + dip | 58.5% | 33.9% | ~23% |
+| B. No-margin SIMPLE | 44.3% | 25.2% | ~20% |
+| *If BTC had faded from 2021 (safeguard on):* A / B | | 26.4% / 19.2% | ~26% / ~20% |
+
+*(Refreshed in batch 33 with the 12-month top-5 cores, the BTC safeguard and the 5-point sleeve band.)*
 
 **Why you should NOT expect those numbers** (README batches 14, 16, 17, 22):
 - 2015–20 was Bitcoin's one-time boom. The BTC sleeve made 181%/yr in 2015–17 and only about 23% in 2024–26, and it keeps fading.

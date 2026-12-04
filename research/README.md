@@ -1090,6 +1090,34 @@ Pre-2000 proxy (batch 22 pool):
 - `signals.py` now ranks the top-5 by 12-month return in both versions. The vol-target estimate still uses the old machine series; it only sets the size.
 - Two batches in a row picked "12 months", so be wary of the combined selection effect. Budget the margin core at about 18%/yr, not 19%.
 
+## Round: batch 33, rank-weighted top-5 (REJECTED) and refreshed whole-account numbers (2026-12-04)
+
+Script: `scripts/b33.py`.
+
+**1. Rank-weight the top-5 boost (15 / 12.5 / 10 / 7.5 / 5%) instead of an equal 10% each?**
+
+| Core | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| Margin, 12m equal (current) | 13.8% / DD 25% | 24.0% / 27% | 19.0% / 27% |
+| Margin, 12m rank-weighted | 13.6% / 27% | 23.4% / 28% | 18.6% / 28% |
+| SIMPLE, 12m equal (current) | 12.8% / 21% | 20.8% / 28% | 16.9% / 28% |
+| SIMPLE, 12m rank-weighted | 12.5% / 21% | 21.1% / 28% | 16.9% / 28% |
+
+Worse in both halves for the margin core, and a wash for SIMPLE. **Rejected; keep equal weights.**
+
+**2. Whole account with the current rules** (12-month top-5 cores, BTC safeguard, B with the 5-point sleeve band; the harness starts in 2014):
+
+| Version | 2015–20 | 2021–26 | 2015–26 | Worst calendar year |
+|---|---|---|---|---|
+| A, old 3m core, actual BTC | 57.7% / DD 23% | 31.6% / 25% | 44.2% / 25% | −18% |
+| **A, 12m core, actual BTC** | **58.5% / 22%** | **33.9% / 23%** | **45.8% / 23%** | −17% |
+| A, 12m core, BTC fades from 2021 | 58.5% / 22% | 26.4% / 26% | 41.7% / 26% | −9% |
+| B, old 3m core, actual BTC | 43.8% / 19% | 25.1% / 18% | 34.2% / 19% | −12% |
+| **B, 12m core, actual BTC** | **44.3% / 20%** | **25.2% / 17%** | **34.5% / 20%** | −12% |
+| B, 12m core, BTC fades from 2021 | 45.1% / 20% | 19.2% / 20% | 31.6% / 20% | −6% |
+
+The 12-month change adds about +2 points/yr to A in 2021–26 and very little to B. The PLAYBOOK table was updated. Its *planning* numbers (15–22%/yr in a normal decade, about 10% in a bad one) stay as they were, because 2014–26 was a strong period (batch 14/22 findings).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -1176,6 +1176,39 @@ Scripts: `b35.py` (cores with/without the oil filter), `b35b.py` (rate-rise filt
 
 **Takeaway for the plan:** the main remaining weakness is a **stock bear market without an oil spike**. That could cost the core about 30–35% in one year (about 20–25% of the whole account). No pre-registered fix for it has passed, so it is listed in the PLAYBOOK's worst cases.
 
+## Round: batch 36, drawdown limiters for a no-oil bear market (2026-12-04). ALL REJECTED
+
+Script: `scripts/b36.py`. This tries to fix batch 35's weakness: a 30–35% core loss in a 2022-type year without an oil spike. Pre-registered:
+- (a) after the breaker trips, stay out until the core's last 3 monthly returns compound positive;
+- (b) a 10% vol target instead of 30%;
+- (c) a −15%/20-day breaker instead of −25%.
+
+Each was tested with and without the oil filter. Adoption required the with-oil system to improve in both halves *and* the no-oil 2008/2022 to improve.
+
+| Core, setting | With oil: 2002–13 | With oil: 2014–26 | No oil: 2002–13 | No oil: 2014–26 | No oil: 2008 | No oil: 2022 |
+|---|---|---|---|---|---|---|
+| Margin, base | 13.8% / DD 25% | 24.0% / 27% | 11.6% / 47% | 19.9% / 39% | −24% | −35% |
+| Margin, a. slow re-entry | 13.8% / 25% | 23.1% / 28% | 10.8% / 47% | 18.9% / 39% | −24% | −35% |
+| Margin, b. vol target 10% | 10.1% / 21% | 15.6% / 27% | 11.1% / 31% | 14.2% / 27% | −8% | −18% |
+| Margin, c. breaker −15% | 10.3% / 28% | 17.8% / 30% | 8.0% / 50% | 15.3% / 36% | −25% | −32% |
+| SIMPLE, base | 12.8% / 21% | 20.8% / 28% | 11.2% / 35% | 17.1% / 35% | −15% | −30% |
+| SIMPLE, a. slow re-entry | 12.8% / 21% | 19.5% / 29% | 11.2% / 35% | 15.9% / 35% | −15% | −30% |
+| SIMPLE, b. vol target 10% | 10.1% / 18% | 14.3% / 27% | 10.0% / 29% | 12.5% / 27% | −11% | −20% |
+| SIMPLE, c. breaker −15% | 11.8% / 22% | 17.0% / 29% | 9.5% / 36% | 15.1% / 31% | −15% | −26% |
+
+Pre-2000 proxy, no oil filter (only (a) and (c) apply):
+- full core 1929–49: 14.0% → 11.5% (a) / 12.9% (c);
+- 1975–99: 28.6% → 27.6% / 30.0%;
+- 2000–13: 11.0% → 11.3% / 10.2%;
+- 2014–26: 16.5% → 15.4% / 16.0%.
+
+SIMPLE is similar. Lower returns in most eras, with mixed drawdowns.
+
+- **(a) Slow re-entry:** misses the rebound and does not reduce 2022. Rejected.
+- **(c) Tighter breaker:** trips on normal noise and costs 3–7 points/yr. Rejected.
+- **(b) 10% vol target:** the only one that limits a no-oil 2022 (−35% → −18%). But it costs 4–8 points/yr every year with the oil filter on, at about the same drawdown. Expensive insurance against one scenario. Rejected.
+- Conclusion: the core's weakness to a no-oil bear market is the price of its leverage. Nothing cheap removes it. The honest options are to accept it (the PLAYBOOK worst case, batch 35), or to run less leverage: margin cap 2.0 (batch 34), or the no-margin version.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

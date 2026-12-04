@@ -1,0 +1,119 @@
+# Playbook: how to run the system (plain English)
+
+*Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
+
+Sources: `README.md` sections "batch 12" to "batch 26", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+
+---
+
+## 1. Pick one of two setups
+
+| | **A. Margin version** | **B. No-margin SIMPLE (recommended for most)** |
+|---|---|---|
+| Who it fits | Taxable margin account, bigger account, strong stomach | Small accounts, IRA/Roth (margin not allowed there), beginners |
+| Split | 70% core / 30% Bitcoin trend + daily dip add-on | 60% core / 25% Bitcoin trend / 15% dip reserve |
+| Core | All 31 strategies, 1.5x leverage, exposure cap 2.5x, 2x funds instead of 3x | Top-5 strategies (10% each) + SPY 200-day trend (25%) + QQQ 200-day trend (25%), in liquid 2x funds (SSO, QLD, …), never borrowing |
+| Command (from `research/`) | `python3 scripts/signals.py` | `SIMPLE=1 NOMARGIN=1 python3 scripts/signals.py` |
+| Positions | 15+ | about 8 + IBIT + dip trades |
+
+**Before either command, refresh the data** (from `research/`, about 10 minutes):
+```
+python3 scripts/update_prices.py
+python3 scripts/lt_suite.py && python3 scripts/lib_build.py
+python3 scripts/ultimate.py && python3 scripts/ult2.py
+```
+
+**Rules shared by both:**
+- **Oil filter.** If monthly oil (known with a 2-month lag) is more than 25% above a year earlier, the whole core goes to cash at once. Re-entry happens tranche by tranche.
+- **Circuit breaker.** If the core falls more than 25% within 20 trading days, the core goes to cash until its next rebalance.
+- **Bitcoin trend sleeve.** Hold the sleeve's share in BTC in proportion to how many of BTC's 20-, 50- and 100-day averages the price is above (0, 1/3, 2/3 or all of it). The rest sits in T-bills.
+- **Dip add-on.** A rule is traded only while its off-switch says ON.
+  - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average.
+  - **B.** QQQ closes in the bottom 20% of its day's range: buy, sell at the next close.
+  - **C.** Monday and SPY is down: buy, sell at Tuesday's close.
+  - Use SSO/QLD at half size.
+
+Optional extras, both tested and neither recommended as the default:
+- `BOOST=1`: 3x funds. +1.5 to +2.8 points/yr, but a bigger one-day-crash loss.
+- A 2% band on the BTC sleeve: halves the BTC trades.
+
+## 2. The routine
+
+| When | What |
+|---|---|
+| **Every trading day, about 3:40–3:50pm ET** | Run `python3 scripts/dip_signals.py`. If a rule fires and its off-switch is ON, send a **market-on-close** order (SSO or QLD) before 3:50pm. Also check the BTC trend score and adjust **IBIT** near the close. Check the daily-rule streams the signals list flags (SPY/QQQ 200-day trend). |
+| **Once a week** | Refresh the data and run your setup's command. Rebalance **one quarter of the core** (4 tranches, one per week, rotating). |
+| **Once a month** | Re-set the sleeves to 60/25/15 (or 70/30). |
+| **Sunday** | The scheduled weekly report (already set up) sends signals for both versions and the paper-test result. |
+
+Expect roughly 25–45 orders a month (README batch 19).
+
+## 3. Execution rules (README batches 19–26)
+
+1. **Dip trades only at the close (market-on-close).** Buying at the next morning's open loses more than half the edge.
+2. **Bitcoin only through a tight spot ETF: IBIT or FBTC** (about 0.02–0.04% spread), near the US close.
+   - Never use an app's crypto trading with a spread markup. At about 1% per trade the BTC edge disappears.
+   - Avoid GBTC (1.5% fee).
+3. **Use only liquid 2x funds:** SSO, QLD, UGL, UWM, URE, ROM, UYG, DIG, RXL, UCC.
+   - Thin ones (UBT, UST, EFO, EET, UXI, UGE, UPW, UYM) are replaced by the 1x fund.
+   - Use limit orders on anything that isn't SSO/QLD/IBIT.
+4. **Fractional shares** are needed below about $25k (the smallest positions are about 0.2% of the account).
+5. Being a day late on the core or BTC barely matters. Missing some dip trades barely matters. **High costs do matter:** at 5x the modelled costs, about 10 points/yr disappear.
+6. **Taxes:** nearly all gains are short-term. In a taxable account roughly a quarter to a third of the gains go to tax. Version B in an IRA/Roth keeps all of it, but check that your broker allows leveraged and crypto ETFs there.
+
+## 4. Honest expectations
+
+**Backtest, before tax:**
+
+| | 2015–20 | 2021–26 | Worst drop |
+|---|---|---|---|
+| A. Margin 70/30 + dip | 57.7% | 31.7% | ~25% |
+| B. No-margin SIMPLE | 44.3% | 24.9% | ~18–19% |
+
+**Why you should NOT expect those numbers** (README batches 14, 16, 17, 22):
+- 2015–20 was Bitcoin's one-time boom. The BTC sleeve made 181%/yr in 2015–17 and only about 23% in 2024–26, and it keeps fading.
+- The US stock market made about 13%/yr since 2009, against about 10% over the long run. Borrowing was nearly free until 2022.
+- SIMPLE's edge over the full core was a 2014–26 effect (big US tech). Before 2014 the diversified version was as good or better.
+- The dip rules only work since about 1990.
+
+**Planning numbers:**
+- **A normal decade: about 15–22%/yr.**
+- **A bad decade with no BTC edge: about 10%/yr** (still above the S&P in past bad decades).
+- If BTC stops working, move its share into the core:
+  - Version B: about 13–16%/yr.
+  - Version A's core alone: about 17–18%/yr, reaching 20%+ in about 4 of 10 five-year stretches.
+- **Execution:** expect 2–4 points/yr less than the backtest.
+- **After tax** in a taxable account (32% bracket): Version B about 15–17%/yr in a 2021–26-like period.
+
+**Worst cases to be ready for:**
+- Core drawdowns of about 30%.
+- A worst calendar year of about −14% to −17% for the core.
+- A 1987-style one-day crash (−20%) at a time of high exposure would cost:
+  - **Version B: about 28% of the account** (47% of the core).
+  - **Version A: about 36% of the account** (52% of the core).
+
+  The oil filter and breaker cannot react within one day.
+- The oil filter is "insurance": most of its 23 spells since 1950 cost a little, and a few (1974, 1987, 2008) saved a lot. **Right now (Dec 2026) it is ON**, so the core is in cash.
+
+**What would make it fail:**
+- The trend and momentum effects stop working.
+- BTC's trend edge fades to zero.
+- The dip rules fade (the off-switch should catch this).
+- A crash in a single day.
+- Execution costs much higher than modelled.
+
+## 5. Kill switches and when to stop
+
+Built in:
+- Oil filter (core to cash).
+- Circuit breaker (−25% in 20 days).
+- Dip off-switch (3-year trailing edge must be positive).
+- The BTC trend itself (it is out when below its averages).
+
+**Stop or scale down if:**
+1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`) trails SPY by **more than 15 points over 12 months**.
+2. The core's drawdown exceeds **40%**. That is beyond anything in the backtest, so something is broken.
+3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core.
+4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.
+
+Start with paper trading, or small real money, for at least a few months before scaling up.

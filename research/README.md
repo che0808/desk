@@ -370,6 +370,28 @@ Script: `b7.py`.
 - **IBS on tech-heavy ETFs:** QQQ, XLK and SMH show the largest test-period edges (+17 to +27 bp/day), consistent with the QQQ rule. Robustness only, not adopted (the broad basket failed earlier).
 - **BTC day-of-week:** Monday +71 bp (t=3.3) in 2015–20 faded to t=1.2 in 2021–26. **Failed (decayed).**
 
+## Round: batch 8, put/call ratio and SEC insider trading (2026-12-04)
+
+Scripts: `b8.py`, `sec_fetch.py`, `b8b.py`. Data: CBOE equity and total put/call ratios (2006 to Oct 2019; the free history stops there), plus 1.27M SEC Form 4 open-market buy and sell filings (2006 to 2026Q1).
+
+- **Put/call extremes (fear) → SPY next 5 days:** the direction is the same almost everywhere. For example, total P/C 10-day average with z > 1.5 earned +85 bp vs +11 bp in train and +95 vs +26 bp in test.
+  - The 5-day windows overlap, which inflates t-stats about 2x; adjusted, most are around 1–2.
+  - There is no free live data after 2019.
+  - It mostly overlaps with the dip signals.
+  - **Not adopted.**
+- **Aggregate insider buy share → next-month SPY:** the sign flips between 2006–14 and 2015–26. **Failed.**
+- **Stock cluster buys** (2 or more insiders buying within 10 days, S&P 1500 names; enter at the next day's close):
+
+| Hold | 2006–14 excess vs SPY | Same-universe baseline | 2015–26 excess | Baseline |
+|---|---|---|---|---|
+| 20 days | +1.72% | +0.44% | +0.31% | +0.24% |
+| 60 days | +4.60% | +1.23% | +1.84% | +0.48% |
+
+  - The edge shrank sharply after 2014.
+  - Medians are near zero, so the average comes from a few big winners.
+  - Survivorship bias (today's members only) particularly flatters insider buying in distressed firms.
+  - **Not adopted.** A real test needs delisted-stock data.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

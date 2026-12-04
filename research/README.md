@@ -1875,6 +1875,24 @@ Script: `scripts/b61.py`. Each month, hold the 10 least-volatile of the Fama-Fre
 - As a pool stream it is never picked enough to matter. Replacing the QQQ leg costs 6 points/yr in 2014–26.
 - Fails the pre-registered rule. Rejected, so no real-data SPLV test was needed.
 
+## Round: batch 62, multi-speed trend (50/100/200-day) on the stock legs (2026-12-04). REJECTED
+
+Script: `scripts/b62.py`. Exposure steps in thirds based on how many of the 50-, 100- and 200-day averages the index is above (the BTC sleeve's style), instead of one 200-day switch.
+
+| US SIMPLE proxy | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|---|---|
+| 2x legs, 200-day (current B) | 13.5% / 65% | 22.0% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% | 19.0% / 65% |
+| 2x legs, multi-speed | 11.0% / 66% | 23.2% / 24% | 24.2% / 30% | 11.3% / 31% | 17.5% / 31% | 18.0% / 66% |
+| 3x legs, 200-day (current C) | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | 21.4% / 72% |
+| 3x legs, multi-speed | 12.0% / 72% | 28.1% / 28% | 28.2% / 32% | 13.0% / 38% | 20.0% / 36% | 20.9% / 72% |
+
+14 foreign markets (2x), multi-speed vs 200-day:
+- Better return/drawdown in 8 of 14 over full history.
+- 10 of 13 in 1990–2009.
+- **Only 6 of 14 in 2010–26.**
+
+- It smooths some eras (1950–99) but costs 1–3 points/yr in both recent US periods, and it does not help abroad recently. Faster signals mean more whipsaw in choppy markets. Rejected. The single 200-day switch stays.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

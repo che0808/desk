@@ -1806,6 +1806,24 @@ Script: `scripts/b58.py`. SVXY is held only when VIX < VIX3M (contango) at the p
   - Taking the 10% from BTC instead is clearly worse.
 - Not better in both halves for C, only marginally better for B, and it adds an instrument with a history of overnight wipe-outs. Rejected.
 
+## Round: batch 59, a 4th dip rule: Nasdaq RSI(2) (2026-12-04). REJECTED
+
+Script: `scripts/b59.py`. QQQ RSI(2) < 10 and above its 200-day average; exit at the first close above the 5-day average. Traded via QLD (B) or TQQQ (C) with the dip reserve.
+
+Independent history of the same rule (average day in a trade vs all days):
+- Nasdaq Composite 1971–85: **−13.8 bp** vs +3.4 bp.
+- Nasdaq Composite 1986–99: **−4.8 bp** vs +7.7 bp.
+- Nasdaq Composite 2000–26: +18.8 bp vs +3.9 bp.
+- S&P 500: 1929–59 +7.6 vs +2.3; 1960–89 −0.4 vs +2.7; 1990–2026 +15.7 vs +3.9.
+
+Whole account:
+- B: 2015–20 42.7% vs 44.3%; 2021–26 25.0% vs 25.2%.
+- C: 46.1% vs 50.0%; 27.6% vs 28.5%.
+
+- Worse in both halves: it mostly competes with the existing rules for the same reserve.
+- Before 2000 buying Nasdaq dips *lost* money. Short-term dip-buying in US indices is mainly a post-1990 phenomenon, so the existing dip rules are the most fragile part of the system. That matches the batch-42 finding on international markets.
+- Rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

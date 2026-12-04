@@ -221,6 +221,37 @@ The breaker setting was picked from 6 variants, so there is some selection risk.
 
 **New chosen setup** (70% new core + 30% BTC trend): **2015–26 38.3%/yr, worst drop 25%; 2022–26 25.3%/yr, worst drop 23%**. The old setup made 37.1% and 23.6%. Core alone: 2002–26 19.3%/29%, and 2022–26 27.5%. By year: 2015 0%, 2016 +21%, 2017 +172%, 2018 −7%, 2019 +69%, 2020 +111%, 2021 +43%, 2022 −14%, 2023 +74%, 2024 +44%, 2025 +19%, 2026 YTD +18%. The +18% in 2026 (vs +10% before) comes almost entirely from leaving immediately when the oil spike signal turned on.
 
+## Round: what profitable day traders exploit (2026-12-04)
+
+Scripts: `dt_universe.py`, `dt_fetch.py`, `dt_test.py`, `dt_check.py`, `dt_hourly.py`, `dt_swing.py`, `dt_overlay.py`. The data was daily OHLCV since 2000 for 1,481 stocks (current S&P 500, 400 and 600 members) plus 2 years of hourly bars for 10 ETFs. Costs were 5/10/20 bp per side for large/mid/small caps, doubled on gap days. Current index lists carry survivorship bias that favours buying dips, so the failures below are, if anything, flattered.
+
+- **Data warning:** Yahoo's pre-2014 opening prices for small caps are unreliable. They show +4% average same-day gains on gap-downs every year, which is impossible. Any open→close result before 2014 is ignored.
+- **Fade gap-downs (buy at the open, sell at the close):** small caps made about 1–2% per trade gross in 2014–18. Since 2019 it is about zero (2022 +0.1%, 2025 −0.5%, 2026 +0.1%) and loses after costs. Large caps lost in the test period. **Failed: competed away.**
+- **Gap-and-go (buy gap-ups at the open):** lost heavily in every group and period. **Failed.**
+- **Short gap-ups at the open:** lost in the test period. **Failed.**
+- **"Stocks in play" (gap above 4% after a volume spike, trade with the gap):** lost everywhere. **Failed.**
+- **1-day reversal (buy the biggest losers, hold 1 day) and the overnight version:** profitable in 2000–12 but lost in 2013–26 for large and small caps. **Failed: decayed.**
+- **Intraday momentum (first hour predicts last half hour; Gao et al.):** tested on 2 years of hourly bars for SPY, QQQ, IWM, DIA, 4 sectors, TLT and GLD. Nothing was significant after costs. For SPY it slightly reversed (−1 bp/day, and −4.8 bp on big-move days). **Failed: gone.**
+- **Earnings-style gap drift (gap above 5% on 3x volume, hold 5/20/60 days):** gap-ups and gap-downs did about the same afterwards, so there is no directional drift. The positive averages are survivorship and volatility bias. **Failed.**
+- **RSI(2) dip-buying on index ETFs** (buy at the close when RSI(2) < 10 and price is above the 200-day average; sell at the first close above the 5-day average) **held up**:
+  - On its own, while holding a position, it earned the equivalent of 26%/yr (SPY 2000–12) and 43%/yr (2013–26).
+  - It is only invested about 12% of the time, so on its own it makes about 4%/yr with an 11% drawdown.
+  - Its rule was published in 2008 and it still works out of sample.
+
+| RSI(2) SPY as an overlay on the chosen system | 2015–20 | 2021–26 | 2015–26 (ratio) |
+|---|---|---|---|
+| Chosen system, no overlay | 49.1% / 25% | 28.1% / 23% | 38.3% / 25% (1.55) |
+| **+ 0.5x of account in SPY on signals** | **50.2% / 26%** | **32.0% / 23%** | **40.9% / 26% (1.55)** |
+| + 1.0x | 51.2% / 28% | 36.0% / 22% | 43.5% / 28% (1.53) |
+| + 1.5x | 52.0% / 32% | 40.0% / 22% | 45.9% / 32% (1.45) |
+| + QQQ 0.5x | 49.9% / 26% | 31.8% / 23% | 40.6% / 26% (1.58) |
+| + SPY and QQQ 1.0x each | 51.7% / 34% | 43.5% / 24% | 47.6% / 34% (1.40) |
+| Shuffled-timing null for the 1.0x overlay (200 runs) | | | median 39.4%, 95th pct 43.2% |
+
+The overlay improves both periods and beats the shuffled-timing null. At 1.0x the margin over that null is thin (43.5% vs a 95th percentile of 43.2%). **Adopted as an optional add-on at 0.5x of account in SPY.** It adds about 2.6 points a year without hurting the ratio. It needs a check near the close every trading day, which `signals.py` now prints. Bigger sizes add return but raise drawdown and margin use.
+
+**Bottom line:** the classic retail day-trading edges have been competed away since about 2014–2019, the same pattern the academic studies of day-trader losses describe. What survives is short-term dip-buying in index ETFs during uptrends, held for days rather than minutes.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

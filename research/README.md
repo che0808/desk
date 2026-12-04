@@ -946,6 +946,34 @@ Result: it costs nothing while BTC works (it never fired on real data) and prote
 
 Also considered: dip rules on IWM. Skipped, because the earlier 14-signal × 28-ETF search already covered it.
 
+## Round: batch 29, oil re-entry speed and the idle dip reserve (2026-12-04). BOTH REJECTED
+
+**1. Should the oil filter get back into stocks faster or slower?** (`scripts/b29a.py`; S&P with the 2-month-lagged WTI rule, monthly, 1950–2026; pre-registered list.)
+
+| Re-entry rule | 1950–99 | 2000–26 | 1950–2026 | Months out |
+|---|---|---|---|---|
+| **Current: back in once y/y ≤ 25%** | 12.1% / DD 29% | 10.5% / 32% | 11.5% / 33% | 17% |
+| Slower: stay out until y/y < 10% | 11.3% / 29% | 10.7% / 32% | 11.1% / 33% | 21% |
+| Slower: until y/y < 0% | 11.4% / 29% | 8.3% / 32% | 10.3% / 34% | 24% |
+| Stay out at least 3 months | 11.3% / 29% | 10.3% / 32% | 10.9% / 34% | 22% |
+| Faster: back in once y/y fell 2 months running | 12.6% / 29% | 11.1% / 36% | 12.1% / 38% | 15% |
+| Faster: back in if S&P is above its 10-month average | 12.8% / 29% | 11.2% / 34% | 12.2% / 34% | 7% |
+| S&P plain | 13.2% / 43% | 9.9% / 50% | 12.1% / 50% | 0% |
+
+Every variant beats ≥95% of shuffled-timing nulls, so the oil signal itself is robust to the exact rule. Slower re-entry only costs return. The "falling 2 months" shortcut deepens the worst drawdown (38% vs 33%). The "S&P above trend" shortcut is the same as batch 18's "oil AND below-trend" alternative, which was already rejected: +0.7 points/yr, but a deeper drawdown, and it keeps the core invested through most spells, which is where the filter's protection comes from. **Keep the current rule.**
+
+**2. What should the dip reserve hold while idle?** (`scripts/b29b.py`; whole no-margin SIMPLE account 60/25/15, 2008–2026.) The reserve is deployed on only 26% of days.
+
+| Idle reserve held in | 2008–14 | 2015–20 | 2021–26 | 2008–26 | Worst year |
+|---|---|---|---|---|---|
+| **T-bills (current)** | 11.1% / DD 11% | 44.3% / 19% | 24.9% / 18% | 32.4% / 19% | −13% |
+| SPY 1x + 200-day trend | 12.0% / 11% | 43.9% / 21% | 24.3% / 19% | 32.0% / 21% | −15% |
+| SPY buy & hold | 12.3% / 11% | 42.4% / 23% | 24.4% / 20% | 31.4% / 23% | −15% |
+| IEF (7–10y Treasuries) | 11.7% / 11% | 44.6% / 19% | 23.6% / 19% | 32.0% / 19% | −14% |
+| (ref) 75/25 core/BTC, no dip reserve | 13.8% / 11% | 40.2% / 25% | 25.1% / 19% | 30.9% / 25% | −11% |
+
+Putting the idle reserve in stocks lowers return and deepens drawdowns. The reserve is dry powder for buying after drops, so stock holdings shrink it exactly when the dip rules want to spend it. Bonds don't help either. **Keep it in T-bills.** The dip reserve (vs folding it into the core) is confirmed again: +1.5 points/yr and a smaller drawdown over 2008–26.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

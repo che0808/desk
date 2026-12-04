@@ -2038,6 +2038,16 @@ Script: `scripts/b71.py`. Edge = average return on the days held minus the avera
 - **Rule C is a broad effect abroad**, and stronger recently. Its US off-switch is currently OFF (the trailing 3-year excess is −4%). The off-switch stays in charge, but this supports keeping the rule in the system.
 - **The turn-of-month effect has faded worldwide since 2010**, not just in the US. This confirms batch 52: it stays only an optional extra for Version C, with low expectations.
 
+## Round: batch 72, foreign-ETF dip trades with the idle dip reserve (2026-12-04). REJECTED
+
+Script: `scripts/b72.py`. When no US dip trade is open, the idle reserve trades rules A (RSI2) and C (Monday) on US-listed EFA, EWJ, EWG, EWU, EWC and EWZ at 1x. The same off-switch applies, with 0.1% per trade.
+- Whole account:
+  - B: 2015–20 44.1% vs 44.3%; 2021–26 24.4% vs 25.2%.
+  - C: 50.6% vs 50.0%; 27.7% vs 28.5%.
+- The foreign add-on on its own lost money in most years (median −6%/yr on the reserve, 2008–26).
+- The local-index edges in batches 70–71 do not carry over to **US-listed** foreign ETFs. These trade while their home markets are closed, so their US-hours prices partly reflect the next day's foreign moves, and the short-term reversal pattern is lost. Costs on the smaller funds add to it.
+- Rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

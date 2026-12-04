@@ -37,13 +37,14 @@ def run(kind):
             m = np.prod(1 + V[i - 62:i + 1, live], axis=0) - 1; top = [live[j] for j in np.argsort(-m)[:5]]
             new = np.zeros_like(w)
             if kind == "full": new[live] = 0.5 / len(live); new[top] += 0.1; nl = (0.0, 0.0)
+            elif kind == "hybrid": new[top] = 0.1; new[live] += 0.25 / len(live); nl = (0.25, 0.0)
             else: new[top] = 0.1; nl = (0.25, 0.25)
             out[i] -= (np.abs(new - w).sum() + abs(nl[0] - wl[0]) + abs(nl[1] - wl[1])) * 0.001; w, wl = new, nl
     return pd.Series(out, index=idx)
 def met(r):
     e = (1 + r).cumprod(); y = len(r) / 252; return e.iloc[-1] ** (1 / y) - 1, (1 - e / e.cummax()).max()
-S = run("simple"); Fu = run("full")
-print(f"{'era':11s}{'S&P buy&hold':>17s}{'FULL proxy':>17s}{'SIMPLE proxy':>17s}")
+S = run("simple"); Fu = run("full"); Hy = run("hybrid")
+print(f"{'era':11s}{'S&P buy&hold':>17s}{'FULL proxy':>17s}{'SIMPLE proxy':>17s}{'HYBRID proxy':>17s}")
 for a, b in [("1929", "1949"), ("1950", "1974"), ("1975", "1999"), ("2000", "2013"), ("2014", "2026")]:
-    row = [met(spx[a:b].fillna(0)), met(Fu[a:b]), met(S[a:b])]
+    row = [met(spx[a:b].fillna(0)), met(Fu[a:b]), met(S[a:b]), met(Hy[a:b])]
     print(f"{a}-{b[2:]:6s}" + "".join(f"{c:9.1%}/DD{d:3.0%}" + "  " for c, d in row))

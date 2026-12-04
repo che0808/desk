@@ -808,6 +808,33 @@ Script: `b22.py`.
   - Keep SIMPLE as the practical no-margin choice (about 8 tickers), but **plan on FULL-like returns**: about 13–16%/yr for the core, not SIMPLE's 2014–26 premium.
   - SIMPLE is more exposed to one market (US large caps) leading or lagging.
 
+## Round: batch 23, a HYBRID core (2026-12-04). REJECTED
+
+Scripts: `b23.py` (real no-margin simulator), `b22.py` (pre-2000 proxy, now with a hybrid column).
+
+**HYBRID:** top-5 at 10% each + S&P 200d trend leg 25% + an equal-weight leg 25% across the 7 liquid trend streams (SPY, QQQ, GLD, IWM, VNQ, XLK, sector-momentum-filter). About 10 tickers. In the proxy, the equal-weight leg spans the whole pool.
+
+| | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| FULL (31 streams) | 11.4% / DD 19% | 15.7% / 28% | 13.6% / 28% |
+| SIMPLE | 12.5% / 21% | **19.2% / 30%** | 15.9% / 30% |
+| HYBRID | 12.4% / 19% | 16.2% / 27% | 14.4% / 27% |
+
+| Proxy | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| FULL | **15.4%** | **23.1%** | 23.7% | 13.2% | 15.1% |
+| SIMPLE | 12.1% | 21.8% | 23.8% | 12.7% | 20.3% |
+| HYBRID | 12.7% | 22.3% | 23.4% | 13.0% | 17.3% |
+
+- It fails both pre-registered tests:
+  - It keeps only about a third of SIMPLE's 2014–26 gain.
+  - It is still below FULL in 1929–74.
+- The dividing line is the S&P/Nasdaq leg. Concentration in US large caps won 2014–26 and lost 1929–74. **There is no simplification that is both simple and era-proof.**
+- **The choice stays a trade-off:**
+  - SIMPLE: practical, concentrated in US large caps.
+  - FULL: diversified, 15+ tickers. History favours it.
+  - Either way, plan on FULL-like returns.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

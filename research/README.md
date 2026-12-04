@@ -2389,6 +2389,30 @@ The 2x version shows the same pattern. Abroad (2x), every band was worse than no
 
 **Verdict: rejected.** A band looks great in the US since 1990 (up to +5 points a year at 3x since 2010), but it costs 4–9 points a year in 1950–69, loses in 1970–89 and loses abroad. That is the batch 67 trap again: a recent-US-only improvement. The plain 200-day switch stays.
 
+## Batch 91: trend-leg variants (150/250-day, month-end checks, 1x when below) — all rejected
+
+Script: `scripts/b91.py`. Pre-registered: adopt only if better in every US era since 1950 and in most of 14 foreign markets in both 1990–2009 and 2010–26.
+
+| US total market 3x | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| **Current: 200-day, checked daily, cash below** | 34.3% / DD 34% | 22.8% / 42% | 14.6% / 65% | 17.8% / 53% |
+| 150-day | 35.4% / 28% | 26.2% / 43% | 12.8% / 76% | 12.6% / 66% |
+| 250-day | 30.0% / 37% | 23.9% / 48% | 17.0% / 60% | 17.3% / 55% |
+| 200-day, month-end checks only | 27.1% / 46% | 16.2% / **76%** | 18.4% / 56% | 20.5% / 64% |
+| 200-day, hold 1x (not cash) when below | 33.3% / 38% | 19.8% / 63% | 13.6% / 74% | 23.3% / 56% |
+
+The 2x results rank the same way. Abroad (2x, variant minus current):
+- 150-day: better in 9 of 13 in 1990–2009 but only 5 of 14 since 2010.
+- 250-day: better in 5 of 13 and 5 of 14, with deeper drops.
+- Month-end checks: 7 of 13 and 9 of 14, but the drop was 10 points deeper in 1990–2009.
+- 1x when below: better in all 14 markets since 2010 (+4.2 points), but in only 4 of 13 in 1990–2009 (−2.3 points, drop 16 points deeper).
+
+**Verdict: all rejected.** Each variant wins in some eras and loses badly in others:
+- Month-end checks would have sat through the 1987 crash at 3x (a 76% drop).
+- "1x when below" is a bet that dips always recover, which was true after 2010 and false before.
+
+The daily 200-day switch to cash is the robust middle, and it stays. This also replaces an earlier memory-note finding that monthly checks were more robust for 3x: that came from a 1999–2026 test only, and it does not hold over 1970–89.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -2238,6 +2238,32 @@ Idea: let the idle dip reserve buy bitcoin on short-term dips, using the S&P rul
 
 **Verdict: rejected.** Coins swung from no edge or a negative one to a positive one, which looks like a regime, not a stable effect. Crypto moves 3–5% a day, so edges of 10–30 bp over a few hundred days are within noise. Crypto has mostly shown short-term *momentum*, which is what the existing trend sleeve already uses (batch 43). No whole-account test was run.
 
+## Batch 83: unemployment-trend filter on top of the oil filter — rejected for the cores
+
+"Growth-trend timing": move out of stocks when the unemployment rate (published with a one-month lag) is above its 12-month average **and** the market is below its 10-month average. The aim was to cover a bear market with no oil spike (batch 35's weak spot). Script: `scripts/b83.py`. Pre-registered: the real cores must improve in both 2000–13 and 2014–26.
+
+US market with dividends (Fama-French), monthly:
+
+| | 1950–74 | 1975–99 | 2000–26 | Time out |
+|---|---|---|---|---|
+| Buy & hold | 9.4% / DD 46% | 17.4% / 30% | 8.5% / 50% | 0% |
+| Oil filter (current) | 11.0% / 33% | 14.9% / 17% | 10.7% / 32% | 17% |
+| Oil + unemployment-trend | 11.2% / **23%** | 15.3% / 17% | 10.5% / **20%** | 25% |
+| Oil + 10-month trend alone | 10.1% / 16% | 12.8% / 17% | 9.0% / 9% | 35% |
+
+On the plain market it works as advertised: about the same return, and a much smaller worst drop in 1950–74 and 2000–26 (it got out in 2001–02).
+
+The real cores, daily:
+
+| | 2000–13 | 2014–26 | 2000–26 | 2020 |
+|---|---|---|---|---|
+| B core, current | 10.7% / 21% | 20.8% / 28% | 15.4% / 28% | +50% |
+| B core + unemployment-trend | 12.2% / 21% | 18.5% / 28% | 15.1% / 28% | +42% |
+| C core, current | 12.5% / 29% | 22.6% / 33% | 17.2% / 33% | +54% |
+| C core + unemployment-trend | 14.4% / 24% | 19.7% / 33% | 16.9% / 33% | +45% |
+
+**Verdict: rejected for the cores.** It helps in 2000–13 (2001–02) but costs 2–3 points a year in 2014–26. It sold after the 2020 crash and gave false alarms in 2019, 2023 and 2025, and it did nothing in 2022, which had no unemployment rise. The cores already hold SPY/QQQ with 200-day trend filters, so most of its protection is already there. A useful finding for a plain index investor, but not for this system.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

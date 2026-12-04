@@ -1740,6 +1740,28 @@ Script: `scripts/b54.py`. The 200-day trend rule in 1x, 2x and 3x funds was run 
 - **3x only pays where the market itself trends strongly.** It did in 1990–2009 abroad and in the US through 2026. Where markets go sideways (most of the world in 2010–26), 3x funds bleed: worse return and about 16 points deeper drops.
 - Version C is therefore a bet that **US stocks keep trending like they have**. It stays an option, now with this warning in the PLAYBOOK. If US stocks enter a flat decade like Europe's 2010s, C would likely do worse than B.
 
+## Round: batch 55, use 3x only when the trend is strong (2026-12-04). REJECTED
+
+Script: `scripts/b55.py`. Two pre-registered switches, neither tuned. Each holds 3x when the trend is "strong" and 2x otherwise (cash below the 200-day average either way):
+- **S1:** the 200-day average is rising over 20 days.
+- **S2:** the 12-month return is above +10%.
+
+| Median of 14 foreign markets | 2x | 3x | S1 | S2 |
+|---|---|---|---|---|
+| Full history | +11.0% / DD 60% | +12.8% / 77% | +13.6% / 76% | +11.6% / 75% |
+| 1990–2009 | +17.0% / 59% | +21.4% / 77% | +21.0% / 76% | +19.2% / 74% |
+| **2010–26 (sideways)** | **+3.4% / 51%** | +2.5% / 68% | +2.4% / 65% | +2.5% / 62% |
+
+US SIMPLE proxy 1929–2026:
+- 2x: 19.1% / 65%.
+- 3x: 21.4% / 72%.
+- S1: 21.4% / 70%.
+- S2: 20.6% / 75%.
+
+- Neither switch saves 3x in sideways markets. The trend looks "strong" right up until it isn't, and the leveraged fund's decay happens in the choppy stretches the switch cannot see coming.
+- S1 is about as good as plain 3x everywhere, so it adds complexity for nothing.
+- Rejected. **The batch-54 warning stands:** C wins only if US stocks keep trending.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

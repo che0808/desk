@@ -573,6 +573,32 @@ Scripts: `b14.py`, `b14b.py`, `b14c.py`, `liq.py`, `why_recent.py`, `check_sh.py
   - One setting cut 27.7% to 10.7%.
 - Spreads did not warn before the 1987 crash. Not adopted.
 
+## Round: batch 15, pushing the no-margin return higher (2026-12-04)
+
+Scripts: `b15.py`, `b15b.py`; `signals.py` gains `BOOST=1` (with `NOMARGIN=1`).
+
+**Lever: hold the SPY/QQQ strategy streams in 3x funds (UPRO, TQQQ; TMF for HFEA's bond leg) instead of 2x.** These funds are very liquid. No margin is used. Other streams are unchanged (liquid 2x or 1x), and the leverage-inside-funds cap is 2.5.
+
+| No-margin core | 2002–13 | 2014–26 | 2002–26 | worst year |
+|---|---|---|---|---|
+| Baseline (batch 14) | 11.4% / DD 19% | 15.7% / 28% | 13.6% / 28% | −13% |
+| **3x SPY/QQQ, cap 2.5** | **14.1% / 25%** | **18.5% / 29%** | **16.4% / 29%** | −16% |
+| 3x SPY/QQQ, cap 2.0 | 12.3% / 22% | 17.0% / 30% | 14.7% / 30% | −14% |
+| Same, breaker −20% in 20 days | 13.5% / 25% | 15.9% / 30% | 14.7% / 30% | −16% |
+
+- **Whole account, 60% core / 25% BTC / 15% dip:**
+  - 2021–26: **24.1% / DD 19%** (baseline 22.6% / 18%).
+  - 2015–26: 33.8% / 20%.
+  - If BTC earns only T-bills, 2021–26 is 17.3% (baseline 15.9%).
+- **Bad-decade estimate** (2002–13 core, BTC and dip sleeves earning only T-bills): about 9–10%/yr, against about 8% for the baseline.
+- **History (S&P since 1929, trend filter):** 3x beats 2x on return in 4 of 5 eras. The exception is 1929–49, with 5.6% vs 6.6% and a 93% vs 79% drawdown. 3x's drawdowns are always deeper.
+- **The hidden cost: a one-day crash.**
+  - The core's sensitivity to SPY is 0.60 on average, and about 2.4 at the 95th percentile of exposure (2x core: 0.47 / 1.9).
+  - A 1987-style −20% day would cost about **48% of the core (~29% of the account)** at high exposure, against ~38% (~23%) for the 2x core.
+  - The trend filter and breaker cannot act within one day.
+- **Weight check:** more BTC only helps because of 2015–20. In 2021–26, 60/25/15, 70/20/10 and 75/25/0 all land within 0.5 points. Keep 60/25/15.
+- **Decision:** offered as an option, `BOOST=1`, not the default. About +1.5 to +2.8 points per year, at the cost of a deeper loss in a rare overnight crash.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -72,13 +72,29 @@ def holdings(C, gbtc=None):
     return H, t, tm
 
 
-def to_tickers(H, stream_w):
+# BOOST (batch 15): SPY/QQQ 1x streams and the 3x streams held in 3x funds (UPRO, TQQQ, TMF), no-margin core cap 2.5
+SPYQQQ = ["SPY buy&hold", "QQQ buy&hold", "SPY 1x + 200d trend", "QQQ 1x + 200d trend", "SPY turn-of-month only", "SPY Nov-Apr only",
+          "SPY RSI2 dip-buy (Connors)"]
+THREEX = ["SPY3x + 10-month trend (monthly check)", "QQQ3x + 10-month trend (monthly check)", "HFEA 55/45 UPRO/TMF (sim, quarterly)",
+          "SPY3x + 200d trend", "QQQ3x + 200d trend"]
+L3X = {"SPY": "UPRO", "QQQ": "TQQQ", "TLT": "TMF"}
+
+
+def emb_nm(s, boost=False):
+    """Leverage inside the funds a stream is held in (no-margin version)."""
+    if boost and (s in SPYQQQ or s in THREEX): return 3
+    if s in CONVERT or s in EMBEDDED: return 2
+    return 1.5 if "vol-target" in s else 1
+
+
+def to_tickers(H, stream_w, boost=False):
     """stream_w: {stream: fraction of account}. Returns {ticker: fraction of account} for the no-margin version."""
     out = {}
     add = lambda k, v: out.__setitem__(k, out.get(k, 0) + v)
     for s, ws in stream_w.items():
         for tk, f in H.get(s, {}).items():
             if tk == "QQQ2x": add("QLD", ws * f)
+            elif boost and (s in SPYQQQ or s in THREEX): add(L3X.get(tk, LIQ2X.get(tk, tk)), ws * f)
             elif s in CONVERT or s in EMBEDDED: add(LIQ2X.get(tk, tk), ws * f)  # thin 2x funds -> 1x fund at the same capital
             else: add(tk, ws * f)
     return {k: v for k, v in sorted(out.items(), key=lambda x: -x[1]) if v > 0.0005}

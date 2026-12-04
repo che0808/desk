@@ -962,9 +962,9 @@ Also considered: dip rules on IWM. Skipped, because the earlier 14-signal × 28-
 
 Every variant beats ≥95% of shuffled-timing nulls, so the oil signal itself is robust to the exact rule. Slower re-entry only costs return. The "falling 2 months" shortcut deepens the worst drawdown (38% vs 33%). The "S&P above trend" shortcut is the same as batch 18's "oil AND below-trend" alternative, which was already rejected: +0.7 points/yr, but a deeper drawdown, and it keeps the core invested through most spells, which is where the filter's protection comes from. **Keep the current rule.**
 
-**2. What should the dip reserve hold while idle?** (`scripts/b29b.py`; whole no-margin SIMPLE account 60/25/15, 2008–2026.) The reserve is deployed on only 26% of days.
+**2. What should the dip reserve hold while idle?** (`scripts/b29b.py`; whole no-margin SIMPLE account 60/25/15, 2014–2026; this harness starts in 2014, see batch 31.) The reserve is deployed on only 26% of days.
 
-| Idle reserve held in | 2008–14 | 2015–20 | 2021–26 | 2008–26 | Worst year |
+| Idle reserve held in | 2014 | 2015–20 | 2021–26 | 2014–26 | Worst year |
 |---|---|---|---|---|---|
 | **T-bills (current)** | 11.1% / DD 11% | 44.3% / 19% | 24.9% / 18% | 32.4% / 19% | −13% |
 | SPY 1x + 200-day trend | 12.0% / 11% | 43.9% / 21% | 24.3% / 19% | 32.0% / 21% | −15% |
@@ -972,13 +972,13 @@ Every variant beats ≥95% of shuffled-timing nulls, so the oil signal itself is
 | IEF (7–10y Treasuries) | 11.7% / 11% | 44.6% / 19% | 23.6% / 19% | 32.0% / 19% | −14% |
 | (ref) 75/25 core/BTC, no dip reserve | 13.8% / 11% | 40.2% / 25% | 25.1% / 19% | 30.9% / 25% | −11% |
 
-Putting the idle reserve in stocks lowers return and deepens drawdowns. The reserve is dry powder for buying after drops, so stock holdings shrink it exactly when the dip rules want to spend it. Bonds don't help either. **Keep it in T-bills.** The dip reserve (vs folding it into the core) is confirmed again: +1.5 points/yr and a smaller drawdown over 2008–26.
+Putting the idle reserve in stocks lowers return and deepens drawdowns. The reserve is dry powder for buying after drops, so stock holdings shrink it exactly when the dip rules want to spend it. Bonds don't help either. **Keep it in T-bills.** The dip reserve (vs folding it into the core) is confirmed again: +1.5 points/yr and a smaller drawdown over 2014–26.
 
 ## Round: batch 30, sleeve re-set rule and the margin BTC safeguard (2026-12-04)
 
-**1. How often to re-set the 60/25/15 sleeves?** (`scripts/b30.py`; whole no-margin SIMPLE account, 0.05% cost on money moved.)
+**1. How often to re-set the 60/25/15 sleeves?** (`scripts/b30.py`; whole no-margin SIMPLE account 2014–2026, 0.05% cost on money moved.)
 
-| Re-set rule | 2008–14 | 2015–20 | 2021–26 | 2008–26 | Re-sets/yr |
+| Re-set rule | 2014 | 2015–20 | 2021–26 | 2014–26 | Re-sets/yr |
 |---|---|---|---|---|---|
 | Every month (old default) | 11.1% / DD 11% | 44.3% / 19% | 24.9% / 18% | 32.3% / 19% | 12 |
 | Quarterly | 11.0% / 11% | 50.1% / 22% | 25.6% / 18% | 35.1% / 22% | 4 |
@@ -989,7 +989,7 @@ Putting the idle reserve in stocks lowers return and deepens drawdowns. The rese
 
 If BTC fades (T-bills −20%/yr from 2021), 2021–26 is: monthly 12.5%, 5-point band 13.0%, 10-point band 14.0%, yearly 13.3%.
 
-- Quarterly and yearly look better only in 2015–20, because they let BTC run during its one-time boom. They do nothing in 2008–14 or 2021–26 and deepen drawdowns (22–25%). **Rejected.**
+- Quarterly and yearly look better only in 2015–20, because they let BTC run during its one-time boom. They do nothing in 2014 or 2021–26 and deepen drawdowns (22–25%). **Rejected.**
 - The **5-point band** matches monthly in every period with one-sixth of the sleeve moves (about 2 a year), and is a little better if BTC fades. **Adopted as the default for convenience**; monthly is still fine.
 - There is no pre-2000 test: BTC didn't exist, and this is a bookkeeping rule rather than a market edge.
 
@@ -1004,6 +1004,61 @@ If BTC fades (T-bills −20%/yr from 2021), 2021–26 is: monthly 12.5%, 5-point
 | Loses 20%/yr from 2019 | 16.6% / 21% | 30.1% / 27% | 27.9% → 35.5% | 47% |
 
 Same picture as Version B: free while BTC works, +2 to +13 points/yr if it fades, at a drawdown of about 27% instead of 21–23%. **Adopted.** `signals.py` (margin) now prints a "Version A sleeves: BTC safeguard" line with the 70/30 (or 100/0) split and the IBIT/FBTC amount.
+
+## Round: batch 31, top-5 lookback and the start-date stress test (2026-12-04)
+
+**Correction to batches 29–30:** the account-level harness (`b12b.py`) starts in **2014**, not 2008. The columns labelled "2008–14" and "2008–26" there were really 2014 and 2014–26. They have been relabelled; the conclusions don't change.
+
+**1. Should SIMPLE pick its top-5 strategies by 1, 3, 6 or 12 months of return?** (`scripts/b31a.py`, pre-registered list.)
+
+Real core (2x funds, no margin, as in batch 21):
+
+| Lookback | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| 1 month | 10.7% / DD 22% | 20.0% / 27% | 15.4% / 27% |
+| 3 months (old) | 12.5% / 21% | 19.2% / 30% | 15.9% / 30% |
+| 6 months | 11.7% / 23% | 19.0% / 27% | 15.4% / 27% |
+| **12 months** | **12.8% / 21%** | **20.8% / 28%** | **16.9% / 28%** |
+
+Pre-2000 proxy (batch 22's pool):
+
+| Lookback | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| 1 month | 10.3% / 65% | 21.3% / 27% | 23.5% / 33% | 12.7% / 24% | 19.8% / 29% |
+| 3 months | 12.1% / 66% | 21.8% / 31% | 23.8% / 34% | 12.7% / 23% | 20.3% / 31% |
+| 6 months | 11.8% / 66% | 21.5% / 31% | 22.5% / 35% | 12.5% / 27% | 21.2% / 31% |
+| 12 months | 12.5% / 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+
+- 12 months is equal or better in every real and proxy period (2000–13 proxy: a 0.1-point tie), with a smaller drawdown in most.
+- Caveats: it is the best of four, and 6 months doing worse than both 3 and 12 says much of the difference is noise. But 12 months is also the standard lookback in academic momentum research, chosen long before this data.
+- Whole account (60/25/15, 5-point band, `b31d.py`), 3m → 12m:
+  - actual BTC: 2014–20 38.6% → 40.0%, 2021–26 25.1% → 25.2%, drawdown 19% → 20%;
+  - BTC fades: 2021–26 13.0% → 13.8%.
+- **Adopted for SIMPLE (Version B).** `signals.py` now prints "SIMPLE top-5 strategies by 12-month return". The margin version keeps its tested 3-month rule.
+
+**2. Start-date stress test: how bad can the first 1, 3 or 5 years be?**
+
+Whole account, every start month 2014–2025 (`b31b.py`; versions with the safeguard and 5-point band):
+
+| Version | 1 yr worst | 1 yr 10th pct | 1 yr median | % of 1-yr losing | 3 yr worst (per yr) | 3 yr median | % 3-yr windows behind SPY |
+|---|---|---|---|---|---|---|---|
+| B, actual BTC | −13% | −4% | 32% | 15% | +11% | 39% | 1% |
+| B, BTC with no edge | −15% | −4% | 14% | 17% | +1% | 18% | 29% |
+| A, actual BTC | −18% | −5% | 40% | 16% | +12% | 51% | 0% |
+| A, BTC with no edge | −21% | −5% | 21% | 17% | 0% | 26% | 20% |
+| SPY buy & hold | −18% | −1% | 15% | 12% | +5% | 12% | — |
+
+Core only, 2002–2026 (2008 included; BTC with no edge, safeguard on; `b31c.py`):
+
+| Version | 1 yr worst | 1 yr median | % 1-yr losing | 3 yr worst (per yr) | 5 yr worst (per yr) | 5 yr median |
+|---|---|---|---|---|---|---|
+| B-like: 85% SIMPLE core / 15% T-bills | −20% | 14% | 13% | +1% | +3% | 14% |
+| A-like: 100% margin core | −26% | 17% | 15% | −1% | +1% | 18% |
+| US stock market | −42% | 14% | 17% | −15% | −6% | 12% |
+
+- About **1 start month in 6 has a losing first year**. The worst first year is about −20% (B) or −26% (A). Both of those started in early 2015, when trend rules got chopped up, not in 2008, where the oil filter and trend legs avoided most of the crash.
+- No 3- or 5-year stretch lost meaningful money, against −15%/yr for the stock market over its worst 3 years.
+- **Lesson: judge the system over 3+ years.** A bad first year is normal and not a reason to quit. The stop rules in the PLAYBOOK (trailing SPY by >15 points over 12 months; drawdown >40%) are set beyond these normal bad years.
 
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 

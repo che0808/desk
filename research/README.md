@@ -348,6 +348,28 @@ Script: `b6.py`, `b6b.py`. Everything here assumes margin at T-bill + 3%. Base (
 - **SPY vs QQQ relative-value reversion** (60-day z-score > 1.5, long the laggard): −0.4%/yr in both eras. **Failed.**
 - **RSI(2) exit variants** (RSI2 > 70, close above the prior high, 10-day average): none beat the current 5-day-average exit in both periods. **Failed; keep the current exit.**
 
+## Round: batch 7, early-era check, overlap, calendar events (2026-12-04)
+
+Script: `b7.py`.
+
+- **Independent early era 1993–2007** (rules fixed, never fit on these years; QQQ only exists from 1999):
+
+| Rule | In-market edge vs average day |
+|---|---|
+| SPY RSI(2) | +25.3 vs +4.5 bp/day (t=3.4) |
+| SPY Monday-down | +16.6 vs +4.5 (t=1.8) |
+| QQQ IBS | +21.5 vs +2.5 (t=1.8) |
+
+  **All three trio rules hold in a third, independent era.** SPY and DIA IBS were also positive; MDY IBS was flat.
+- **Overlap with the core:** the add-on earned its best returns (+16%/yr-equivalent) during the core's deepest drawdowns (20% or more), so it diversifies when it matters. Daily correlation on trade days is 0.62, since both are long stocks.
+- **Calendar events on SPY:**
+  - Pre-holiday: t=0.5 train / 0.9 test.
+  - Jobs-report Friday: t=1.5 / 0.9.
+  - Day before the jobs report: t=−0.7 / −1.8.
+  - **All failed.**
+- **IBS on tech-heavy ETFs:** QQQ, XLK and SMH show the largest test-period edges (+17 to +27 bp/day), consistent with the QQQ rule. Robustness only, not adopted (the broad basket failed earlier).
+- **BTC day-of-week:** Monday +71 bp (t=3.3) in 2015–20 faded to t=1.2 in 2021–26. **Failed (decayed).**
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

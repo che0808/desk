@@ -301,6 +301,41 @@ Scripts: `b4.py`, `b4b.py`, `b5.py`–`b5d.py`. All results are overlays on the 
   - +1x BTC when funding < 0 gave 43.1% (ratio 1.80) vs a null 95th of 43.1% (1.75).
   - **Borderline**, from few episodes. **Watch list, not adopted.**
 
+## Audit: is it real? (2026-12-04)
+
+Scripts: `verify_trio.py`, `audit_margin.py`, `crash_m.py`, `audit_full.py`.
+
+- **Independent rebuild of the dip trio.** New code with explicit trade lists and Wilder RSI, run on the broker's own split-adjusted history as a second data source.
+  - The two data sources agree on 99–100% of trade dates (SPY RSI2 150/151, QQQ IBS 842/848, Monday 387/388).
+  - Results are the same on both and positive in both halves:
+
+| Rule (broker data) | 2008–16 | 2017–26 |
+|---|---|---|
+| SPY RSI(2) | 62 trades, +34 bp avg, 66% wins, t=1.5 | 89 trades, +54 bp, 75% wins, t=3.6 |
+| QQQ IBS < 0.2 | 416 trades, +22 bp (vs +5 bp avg day), t=2.7 | 432 trades, +30 bp (vs +8), t=3.5 |
+| SPY Monday-down | 201 trades, +23 bp (vs +3), t=2.0 | 187 trades, +27 bp (vs +5), t=2.7 |
+
+- **Look-ahead check of the oil filter:** the decision at each month-end uses WTI from 2 months earlier, which was already published. Clean.
+- **Margin rate (previously T-bill + 0.5%, optimistic for retail):**
+
+| Margin rate | Core 2002–26 | Core + BTC 2015–26 | + dip trio (2 bp/side) | + dip trio (10 bp/side) |
+|---|---|---|---|---|
+| T-bill + 0.5% | 19.3% / 29% | 38.3% / 25% | 46.6% / 25% | 39.8% / 29% |
+| T-bill + 1.5% (IBKR-like) | 18.7% / 29% | 37.8% / 25% | 45.8% / 25% | 39.0% / 29% |
+| T-bill + 3% | 17.7% / 30% | 36.8% / 25% | 44.5% / 25% | 37.8% / 29% |
+| T-bill + 5% | 16.5% / 31% | 35.7% / 25% | 42.9% / 26% | 36.3% / 29% |
+| T-bill + 8% (big-broker standard) | 14.7% / 34% | 34.1% / 25% | 40.6% / 26% | 34.1% / 30% |
+
+- **Takeaways:**
+  - Margin cost matters. Use the cheapest margin available (about T-bill + 1.5%).
+  - The dip trio only pays when trades are cheap. It breaks even at about 12 bp per side. Use market-on-close orders on SPY/QQQ (spread about 0, $0 commission); never wide market orders.
+  - **Realistic headline** (T-bill + 3%, cheap execution): about 37%/yr base and about 44%/yr with the trio in 2015–26, worst drop about 25%. The fully out-of-sample trio estimate (pre-registered combos) is a few points lower.
+- **Not modelled:**
+  - Taxes: almost all gains are short-term.
+  - Margin accounts are not allowed in IRAs; there, the dip trio and 2x funds would need to fit without borrowing.
+  - Brokers' higher maintenance margin on leveraged ETFs.
+  - Hindsight in how the core's 31-strategy pool was assembled. The pool predates the out-of-sample split, but its ingredients come from well-known research.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

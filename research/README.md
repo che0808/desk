@@ -1593,6 +1593,31 @@ Whole account (60/25/15, band 5), 2015–26:
   - The core alone reaches about 19–21%/yr long-run only with 3x legs and 33–45% drops.
   - The whole-account backtests above 30% rely on Bitcoin's 2015–20 boom.
 
+## Round: batch 49, putting the dip reserve to work (2026-12-04). 3x DIP FUNDS ADDED TO VERSION C ONLY
+
+Script: `scripts/b49.py`. The 15% dip reserve is in a trade on only **26% of days**, and the rest earns T-bills.
+
+| Whole account (band 5) | B 2015–20 | B 2021–26 | B 2015–26 | C 2015–20 | C 2021–26 | C 2015–26 |
+|---|---|---|---|---|---|---|
+| Current (2x dip funds, idle in T-bills) | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% | 46.1% / 22% | 27.5% / 23% | 36.5% / 23% |
+| **(b) dip trades in 3x funds (UPRO/TQQQ)** | **48.5% / 19%** | **26.6% / 20%** | **37.2% / 20%** | **50.0% / 23%** | **28.5% / 23%** | **38.9% / 23%** |
+| (c) idle reserve parked in the core | 43.8% / 23% | 24.2% / 19% | 33.8% / 23% | 45.9% / 25% | 26.1% / 27% | 35.7% / 27% |
+| (a) "full size": 30% reserve, idle parked | 48.1% / 23% | 23.9% / 23% | 35.6% / 23% | 50.2% / 25% | 25.1% / 26% | 37.2% / 26% |
+| (b)+(c) | 47.3% / 23% | 26.5% / 21% | 36.6% / 23% | 50.2% / 25% | 27.8% / 27% | 38.7% / 27% |
+| No dip sleeve, 75/25 | 40.6% / 26% | 26.2% / 18% | 33.3% / 26% | 42.5% / 26% | 27.7% / 28% | 34.9% / 28% |
+
+Pre-2000 check of the RSI(2) rule on the S&P 500 (price only):
+- 1929–59: +7.6 bp per day in a trade vs +2.3 bp on all days (an edge).
+- 1960–89: −0.4 vs +2.7 bp (no edge).
+- 1990–2026: +15.7 vs +3.9 bp.
+
+Findings:
+- **(b) 3x dip funds** adds 1–4 points/yr in both halves with no deeper whole-account drop.
+- The pre-registered pre-2000 check is mixed: an edge in 1929–59, none in 1960–89. When the edge is absent, 3x only magnifies the noise.
+- **Decision:** adopted for the aggressive **Version C only**, where extra leverage is the whole point. B keeps SSO/QLD.
+- **(c) Parking idle reserve in the core** is worse: it deepens drops and returns less, because dips happen exactly when the core is falling. Rejected. (a) is mixed. Rejected.
+- Dropping the dip sleeve entirely (75/25) costs 1–2 points/yr and deepens the worst drop, so the sleeve earns its place.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

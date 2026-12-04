@@ -336,6 +336,18 @@ Scripts: `verify_trio.py`, `audit_margin.py`, `crash_m.py`, `audit_full.py`.
   - Brokers' higher maintenance margin on leveraged ETFs.
   - Hindsight in how the core's 31-strategy pool was assembled. The pool predates the out-of-sample split, but its ingredients come from well-known research.
 
+## Round: batch 6, dip add-on refinements (2026-12-04)
+
+Script: `b6.py`, `b6b.py`. Everything here assumes margin at T-bill + 3%. Base (core + BTC) is 36.8%/25%; base + trio on margin is 44.5%/25% (shuffled-timing null 95th: 40.3%).
+
+- **Trio through 2x funds (real SSO/QLD returns, half the weight, no extra margin): 45.0% / 25%.** Slightly better than margin because there is no borrowing spread. **Adopted as the preferred way to run the add-on** (`dip_signals.py` updated).
+- **VIX conditioning:** the trio's in-market edge is much larger when VIX is high, in both the training and test periods. For example, QQQ IBS earned +4/+27/+37 bp/day by VIX tercile in training and +14/+11/+65 in test.
+  - Sizing up 1.5x when VIX > 20 gave 50.3% but the drawdown rose to 27%. With the training-tercile cutoff (VIX > 25) it gave 46.1% / 28%, a worse ratio.
+  - Sizing down or skipping trades when VIX is low cut returns (43.2–44.4%), because low-VIX dips still pay.
+  - **Not adopted.** Larger size on high-VIX dips is an optional way to trade more drawdown for more return.
+- **SPY vs QQQ relative-value reversion** (60-day z-score > 1.5, long the laggard): −0.4%/yr in both eras. **Failed.**
+- **RSI(2) exit variants** (RSI2 > 70, close above the prior high, 10-day average): none beat the current 5-day-average exit in both periods. **Failed; keep the current exit.**
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

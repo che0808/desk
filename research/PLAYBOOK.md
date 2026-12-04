@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 63", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 64", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -41,6 +41,7 @@ Optional extras, both tested and neither recommended as the default:
   - **Cost:** every drop is deeper: 1929–49 proxy 72% vs 65%, a worst year of about −14%, and roughly −48% of the core on a 1987-style crash day.
   - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 14–22%/yr in a normal decade.
   - **Warning (batch 54):** 3x beat 2x in 11 of 14 foreign markets over their full history, but in only 3 of 14 in 2010–26, when those markets went sideways. C is a bet that US stocks keep trending. In a flat decade it would likely trail B.
+  - **Version C's circuit breaker uses a 10-day window** (batch 64): the core goes to cash if it falls more than 25% within 10 trading days, not 20. A 3x core falls 25% in 20 days during ordinary corrections (2018, 2024) and then misses the rebound. A 10-day window catches only true crashes. It was equal or better in every era since 1929 and in real 2002–26 (core 20.4% vs 19.0%/yr, same 33% worst drop). For B, the 20-day window stays best.
   - **Dip trades in Version C use UPRO/TQQQ (3x) instead of SSO/QLD, with the same dollar amount** (batch 49). Whole account 2015–26: 38.9% vs 36.5%, better in both halves, worst drop unchanged at 23%. The RSI(2) dip edge held in 1929–59 and 1990–2026 but was zero in 1960–89. In an era like that, 3x dip trades only add noise.
   - *Optional for C* (batch 52): when no dip trade is open, put the dip reserve in UPRO from the close before the last trading day of the month until the close of the 3rd trading day of the next month. +1.5 points/yr in 2015–26 with no deeper drop. But the turn-of-month effect has faded to nothing since 2014, so expect closer to +0.5.
 - A 2% band on the BTC sleeve: halves the BTC trades.

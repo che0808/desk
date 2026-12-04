@@ -77,7 +77,7 @@ if NOMARGIN:
                       headers={"User-Agent": "Mozilla/5.0"}), timeout=30))["chart"]["result"][0]
         return pd.Series(d["indicators"]["quote"][0]["close"], index=pd.to_datetime(d["timestamp"], unit="s").normalize()).dropna()
     CORE_W, BTC_W, DIP_W = 0.60, 0.25, 0.15
-    gb = ybars("GBTC"); bt = ybars("BTC-USD")
+    gb = ybars("GBTC"); bt = ybars("BTC-USD", "5y")
     H, t_px, t_me = holdings(C, gb)
     SIMPLE = os.environ.get("SIMPLE") == "1"  # batch 20: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
     if SIMPLE:
@@ -88,6 +88,14 @@ if NOMARGIN:
     sw = (w * tot_nm * CORE_W)[lambda x: x > 0]               # stream -> fraction of ACCOUNT
     tk = to_tickers(H, sw.to_dict(), BOOST)
     btc_frac = sum(float(bt.iloc[-1] > bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
+    # batch 28 safeguard: if the BTC trend sleeve's trailing 3-year return is below T-bills, move its 25% into the core
+    bw = sum((bt > bt.rolling(n).mean()).astype(float) for n in (20, 50, 100)) / 3
+    sl = (1 + bw.shift(1) * bt.pct_change() + (1 - bw.shift(1)) * 0.037 / 365 - bw.diff().abs() * 0.0005).iloc[-1095:].prod() - 1
+    tb3 = (1 + 0.037) ** 3 - 1
+    btc_off = sl < tb3
+    if btc_off:
+        CORE_W, BTC_W = CORE_W + BTC_W, 0.0
+        sw = (w * tot_nm * CORE_W)[lambda x: x > 0]; tk = to_tickers(H, sw.to_dict(), BOOST)
     print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''}{' SIMPLE (top-5 + SPY/QQQ trend)' if SIMPLE else ''} (60% core / 25% BTC trend / 15% dip reserve) ===")
     print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its 60%.")
     if spike: print("  Oil spike -> the whole core sleeve (60% of account) sits in T-bills / a money-market fund.")
@@ -97,6 +105,7 @@ if NOMARGIN:
     print(f"  {core_cash:6.1%}  T-bills / money market (core's uninvested part)")
     daily = [s for s in sw.index if s in DAILY]
     if daily: print("  Daily-rule streams in the mix (re-check these each day):", ", ".join(daily))
+    print(f"BTC safeguard: trend sleeve trailing 3-yr {sl:+.0%} vs T-bills {tb3:+.0%} -> {'OFF: its 25% moved into the core' if btc_off else 'ON'}")
     print(f"BTC trend sleeve: price above {int(btc_frac*3)}/3 of its 20/50/100-day averages -> hold {btc_frac*BTC_W:.1%} of account in bitcoin "
           f"(spot BTC or a spot bitcoin ETF), {(1-btc_frac)*BTC_W:.1%} in T-bills. Check daily.")
     print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into SSO (rule A/C) or QLD (rule B), "

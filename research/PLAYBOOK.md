@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 26", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 28", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -109,11 +109,12 @@ Built in:
 - Circuit breaker (−25% in 20 days).
 - Dip off-switch (3-year trailing edge must be positive).
 - The BTC trend itself (it is out when below its averages).
+- BTC safeguard (batch 28): if the BTC sleeve's trailing 3 years are worse than T-bills, its 25% moves into the core.
 
 **Stop or scale down if:**
 1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`) trails SPY by **more than 15 points over 12 months**.
 2. The core's drawdown exceeds **40%**. That is beyond anything in the backtest, so something is broken.
-3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core.
+3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batch 28: Version B's signals print a "BTC safeguard" line and do it for you; for Version A, move the 30% sleeve's BTC part into the core yourself.)*
 4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.
 
 Start with paper trading, or small real money, for at least a few months before scaling up.

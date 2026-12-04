@@ -1989,6 +1989,29 @@ For 2x legs, 10 days beats 20 days in only 3 of 14 markets.
   - If BTC had faded from 2021: 2021–26 21.8% / 28%.
 - PLAYBOOK and the weekly task were corrected.
 
+## Round: batch 68, faster re-entry after the circuit breaker (2026-12-04). REJECTED
+
+Script: `scripts/b68.py`. After the breaker fires, get back in as soon as the index's 10-day volatility is below its 60-day average, instead of waiting for the next rebalance.
+- 14 foreign markets, 2x: median 10.5% either way. Better in 4, worse in 3, the same in 7.
+- 3x: 13.3% vs 13.4%. Better in 8, worse in 6.
+- US proxy 1929–2026: 19.1% vs 19.0% (2x), 21.6% vs 21.4% (3x). Every era is within ±0.6 points.
+
+No meaningful effect anywhere, so the real-data test was skipped. Rejected.
+
+## Round: batch 69, what cheaper borrowing is worth for Version A (2026-12-04). PLAYBOOK NOTE
+
+Script: `scripts/b69.py`. Margin core at different borrow costs over T-bills:
+
+| Borrow rate | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| T-bills + 0.5% (box-spread financing) | 15.1% / 24% | 25.7% / 27% | **20.5% / 27%** |
+| T-bills + 1.5% (low-cost broker tier) | 14.6% / 24% | 25.0% / 27% | 19.9% / 27% |
+| T-bills + 3% (assumed in all backtests) | 13.8% / 25% | 24.0% / 27% | 19.0% / 27% |
+| T-bills + 6% (typical retail) | 12.2% / 26% | 22.0% / 28% | 17.2% / 28% |
+
+- Each 1 point of borrow cost is worth about 0.5–0.6 points/yr of core return, and about 0.4 at whole-account level (70% core). This is a cost saving, not an edge, so it is certain if you can get the rate.
+- Box spreads (borrowing through an SPX options combination) get close to T-bills + 0.3–0.5%, but they need options approval and care. **Not for a beginner.** A broker with a low-cost margin tier is the practical step.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

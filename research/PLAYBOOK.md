@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 67", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 69", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -127,6 +127,12 @@ Expect roughly 25–45 orders a month (README batch 19).
 - **Higher real-world costs** (batch 47):
   - Doubled trading costs plus trades a day late cost about 0.6 points/yr for Version B and 1.7 for Version A.
   - Version A is sensitive to the margin rate. The backtest assumes T-bills + 3%. At T-bills + 6%, Version A loses about 3 points/yr (19.0% → 15.9% in 2002–26). Check your broker's margin rate before choosing A.
+- **Borrow cost for Version A** (batch 69): the margin core makes 2002–26:
+  - 17.2%/yr at T-bills + 6%;
+  - 19.0% at + 3% (assumed);
+  - 19.9% at + 1.5%;
+  - 20.5% at + 0.5%.
+  A broker with a low-cost margin tier is worth about +1 point/yr over a typical retail rate. Box-spread financing is cheaper still, but not for beginners.
 - **A bear market without an oil spike** (batch 35):
   - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–35% in 2022** (about 20–25% of the whole account).
   - A stock bear market with rising rates but no oil spike is the main weakness left. No tested fix helped (batches 35–36). The only real lever is less leverage: no-margin Version B, or Version A with an exposure cap of 2.0.

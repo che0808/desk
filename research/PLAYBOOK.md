@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 79", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 87", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -33,6 +33,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
   - **B.** QQQ closes in the bottom 20% of its day's range: buy, sell at the next close. *Unconfirmed (batch 42): it failed on 14 international markets and may be a US-only or data-mined effect. It is optional; skipping it costs about 1–2 points/yr in the 2021–26 backtest.*
   - **C.** Monday and SPY is down: buy, sell at Tuesday's close. *Confirmed abroad (batch 71): positive in 13 of 14 foreign markets in 2010–26.*
   - Use SSO/QLD at half size.
+- **Optional calendar trades for Version B too** (batch 87): when no dip trade is open, put the dip reserve in **SSO** for the turn-of-month days and for the last session before each NYSE holiday. Same rules as Version C's options, with SSO instead of UPRO. Whole account 2015–26: 35.8% / DD 19% vs 34.5% / 20%, better in 2015–20 (45.4% vs 44.3%) and 2021–26 (26.8% vs 25.2%). Before 2000 (batch 87, simulated 2x S&P), these days beat the same number of random days in 1950–2009 every time, but since 2010 only in about 3 of 4 random draws, and abroad the effects have faded since 2010 (batches 71, 79). Expect about 0 to +0.5 points a year. Skip them if you want the simplest routine. `python3 scripts/dip_signals.py` prints the dates.
 
 Optional extras, both tested and neither recommended as the default:
 - **Version C, aggressive** (`NOMARGIN=1 SIMPLE=1 BOOST=1`; re-tested with current rules in batch 48). Version B with the SPY/QQQ trend legs in **3x funds (UPRO/TQQQ)** and an exposure cap of 2.5. No margin is used.

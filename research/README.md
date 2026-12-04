@@ -659,6 +659,38 @@ Core alone, 2002–26 (as if BTC's edge were gone and its 30% moved into the cor
   - The best balance remains the **current margin core: about 17–18%/yr long-run, 20%+ in roughly 4 of 10 five-year windows, worst drop about 30%.**
   - Reaching 20% consistently depends on the BTC sleeve continuing to work, or on accepting about 40% drawdowns.
 
+## Round: batch 18, oil-filter audit (2026-12-04)
+
+Scripts: `b18.py` (S&P since 1950, monthly), `b18b.py` (inside the real margin core). Rule: cash when monthly WTI, known with a 2-month lag, is more than 25% above a year earlier.
+
+- **23 spells since 1950; only 39% of them helped.** The value comes from a few big ones:
+  - 1974–75: +9 points vs staying in.
+  - 1987: +10.
+  - **2007-12 to 2008-12: +58.**
+
+  Most spells cost a little, and two cost a lot: 1979–80 (−23) and 1990–91 (−20). It behaves like insurance.
+- **On the S&P alone (1950–2026):**
+  - 11.5%/DD 33% vs 12.1%/DD 50% plain. A small return cost buys a much smaller worst drop.
+  - Without the 2008 spell, the drawdown would be back to 50%. Without 1974 or 1999–2001 it would be about 43%.
+  - With the same spells at random dates, it beats 99% of random timings on return and 100% on drawdown.
+- **By decade:**
+  - Helped in the 1970s, 2000s and 2010s.
+  - Cost return in the 1980s (−2.0 points) and 1990s (−5.0).
+  - Flat in the 2020s.
+- **Inside the real margin core (2002–26):**
+
+  | | 2002–13 | 2014–26 | 2002–26 | months out |
+  |---|---|---|---|---|
+  | **Oil filter (current)** | 13.6% / DD 26% | 21.7% / 30% | **17.7% / 30%** | 32% |
+  | Pre-registered alternative: oil spike AND SPY below 10-month avg | 14.8% / 29% | 19.2% / 32% | 17.1% / 32% | 12% |
+  | No oil filter | 14.1% / 43% | 17.8% / 41% | 16.0% / 43% | 0% |
+
+  The alternative won 1950–99 on the S&P, but in the core it is worse in 2014–26 and overall. **Not adopted; keep the current filter.**
+- **The current spell** (Sep 2026 WTI +52% y/y; the S&P is 0.9% below its 10-month average, so the alternative would also be out):
+  - Past spells lasted 1–18 months, median 5.
+  - It ends when lagged oil y/y falls below +25%.
+  - History says most spells cost a little, and a few avoid a crash; there is no way to know which kind this is.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

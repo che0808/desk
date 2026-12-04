@@ -1727,6 +1727,19 @@ Script: `scripts/b53.py`. Every rolling 5- and 10-year window from 1929 to 2026 
 - These are backtest numbers. Subtract about 2–4 points for execution, taxes and edge decay (batches 39, 47).
 - **Planning ranges stay at 12–20%/yr for B and 14–22%/yr for C.** A target of "20% minimum every year" cannot be promised by any tested rule set. Every year above 20% in the backtest came with years far below it.
 
+## Round: batch 54, is Version C's 3x leg US-specific? (2026-12-04). WARNING ADDED
+
+Script: `scripts/b54.py`. The 200-day trend rule in 1x, 2x and 3x funds was run on the 14 international indices from batch 40, with the same costs.
+
+| | 3x beat 2x | median 1x | median 2x | median 3x | median worst drop 2x / 3x |
+|---|---|---|---|---|---|
+| Full history (1971–98 start → 2026) | 11 of 14 | +8.2% | +10.8% | +12.8% | 60% / 77% |
+| 1990–2009 | 10 of 13 | +11.1% | +16.8% | +21.4% | 60% / 77% |
+| **2010–26** | **3 of 14** | +2.9% | +3.1% | **+2.5%** | 52% / 68% |
+
+- **3x only pays where the market itself trends strongly.** It did in 1990–2009 abroad and in the US through 2026. Where markets go sideways (most of the world in 2010–26), 3x funds bleed: worse return and about 16 points deeper drops.
+- Version C is therefore a bet that **US stocks keep trending like they have**. It stays an option, now with this warning in the PLAYBOOK. If US stocks enter a flat decade like Europe's 2010s, C would likely do worse than B.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 70", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 71", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -31,7 +31,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
 - **Dip add-on.** A rule is traded only while its off-switch says ON.
   - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average. *Confirmed abroad (batch 70): positive in 10–11 of 14 foreign markets, but about half the US size.*
   - **B.** QQQ closes in the bottom 20% of its day's range: buy, sell at the next close. *Unconfirmed (batch 42): it failed on 14 international markets and may be a US-only or data-mined effect. It is optional; skipping it costs about 1–2 points/yr in the 2021–26 backtest.*
-  - **C.** Monday and SPY is down: buy, sell at Tuesday's close.
+  - **C.** Monday and SPY is down: buy, sell at Tuesday's close. *Confirmed abroad (batch 71): positive in 13 of 14 foreign markets in 2010–26.*
   - Use SSO/QLD at half size.
 
 Optional extras, both tested and neither recommended as the default:

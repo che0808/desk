@@ -2327,6 +2327,21 @@ Findings:
 
 **Verdict:** no change to the rules. This is the strongest pre-2000 support so far for keeping the reserve active in Version C, and it supports the calendar trades staying as options. The planning numbers stay as in batch 79, because most of the edge since 2010 is just being in the market more often.
 
+## Batch 87: calendar trades offered to Version B as an option (SSO)
+
+Batches 52 and 77 offered the calendar trades (turn-of-month and pre-holiday) only to Version C, and B was left out to keep it simple. The evidence for B is the same. In the 2015–26 whole-account test (batch 77), B with both trades made 45.4% / DD 19% in 2015–20 (vs 44.3% / 20%), 26.8% / 17% in 2021–26 (vs 25.2% / 17%) and 35.8% / 19% overall (vs 34.5% / 20%). Script: `scripts/b87.py` (batch 86 with a simulated 2x fund).
+
+| Reserve on its own (2x S&P) | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| T-bills | 2.8% | 7.5% | 3.8% | 1.5% |
+| Dip rules A+C | 1.4% / DD 25% | 7.0% / 21% | 13.1% / 36% | 11.2% / 32% |
+| Dip rules + calendar trades | 18.5% / 14% | 20.1% / 28% | 18.6% / 37% | 16.8% / 33% |
+| Calendar trades only | 22.9% / 13% | 23.1% / 25% | 12.5% / 36% | 8.8% / 27% |
+| Same number of random days (median) | 6.6% | 8.2% | 4.8% | 5.8% |
+| Share of random draws beaten | 100% | 100% | 100% | 76% |
+
+**Decision:** an optional extra for Version B as well, with SSO. The expectation is the same as for C: about 0 to +0.5 points a year, because the effects have faded since 2010 (batches 71, 79). `python3 scripts/dip_signals.py` now prints the calendar dates for every version (SSO by default, UPRO with `BOOST=1`).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

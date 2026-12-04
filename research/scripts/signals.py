@@ -19,9 +19,9 @@ today = pd.Timestamp.today().normalize()
 Mf = M[M.index < today.to_period("M").to_timestamp()] if M.index[-1] >= today else M
 t = Mf.index[-1]
 live1 = [c for c in N if pd.notna(Mf[c].iloc[-1])]
-live3 = [c for c in N if Mf[c].iloc[-3:].notna().all()]
-mom3 = (1 + Mf[live3].iloc[-3:]).prod() - 1
-top5 = mom3.nlargest(5)
+# batches 31-32: top-5 by 12-month return (better than 3 months for both the margin core and SIMPLE, 2002-13 and 2014-26)
+live12 = [c for c in N if Mf[c].iloc[-12:].notna().all()]
+top5 = ((1 + Mf[live12].iloc[-12:]).prod() - 1).nlargest(5)
 w = pd.Series(0.0, index=N)
 w[live1] += 0.5 / len(live1)
 w[top5.index] += 0.5 / 5
@@ -66,7 +66,7 @@ if spike:
 print("Circuit breaker: if the core drops more than 25% within 20 trading days, move the core to cash until its next rebalance.")
 print(f"  early warning: latest monthly {o.index[-1].strftime('%b %Y')} {latest_yoy:+.0%}; latest daily {d_txt}")
 print(f"Vol-target leverage {Lvt:.2f}x x overlay {overlay}x = total {Lvt*overlay:.2f}x of account")
-print("Top-5 strategies by 3-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))
+print("Top-5 strategies by 12-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))
 print("\nTarget allocation (% of account; >100% total = leverage):")
 for k, v in final.items():
     print(f"  {v:7.1%}  {k}")
@@ -102,11 +102,7 @@ if NOMARGIN:
     H, t_px, t_me = holdings(C, gb)
     SIMPLE = os.environ.get("SIMPLE") == "1"  # batch 20: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
     if SIMPLE:
-        # batch 31: SIMPLE picks its top-5 by 12-month return (better than 3 months in 2002-13, 2014-26 and 4 of 5 pre-2000 eras)
-        live12 = [c for c in N if Mf[c].iloc[-12:].notna().all()]
-        top5_12 = ((1 + Mf[live12].iloc[-12:]).prod() - 1).nlargest(5)
-        print("SIMPLE top-5 strategies by 12-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5_12.items()))
-        w = pd.Series(0.0, index=N); w[top5_12.index] += 0.1
+        w = pd.Series(0.0, index=N); w[top5.index] += 0.1
         w["SPY 1x + 200d trend"] += 0.25; w["QQQ 1x + 200d trend"] += 0.25
     emb_w = sum(w[c] * emb_nm(c, BOOST) for c in w.index)
     tot_nm = 0.0 if spike else min(Lvt * LEV, 1.0, (2.5 if BOOST else 2.0) / max(emb_w, 1e-9))  # no margin: capital <= 100% of sleeve

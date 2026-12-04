@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 31", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 32", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -12,7 +12,7 @@ Sources: `README.md` sections "batch 12" to "batch 31", "before 2000", "audit: i
 |---|---|---|
 | Who it fits | Taxable margin account, bigger account, strong stomach | Small accounts, IRA/Roth (margin not allowed there), beginners |
 | Split | 70% core / 30% Bitcoin trend + daily dip add-on | 60% core / 25% Bitcoin trend / 15% dip reserve |
-| Core | All 31 strategies, 1.5x leverage, exposure cap 2.5x, 2x funds instead of 3x | Top-5 strategies by 12-month return (10% each) + SPY 200-day trend (25%) + QQQ 200-day trend (25%), in liquid 2x funds (SSO, QLD, …), never borrowing |
+| Core | All 31 strategies (+ extra weight on the top-5 by 12-month return), 1.5x leverage, exposure cap 2.5x, 2x funds instead of 3x | Top-5 strategies by 12-month return (10% each) + SPY 200-day trend (25%) + QQQ 200-day trend (25%), in liquid 2x funds (SSO, QLD, …), never borrowing |
 | Command (from `research/`) | `python3 scripts/signals.py` | `SIMPLE=1 NOMARGIN=1 python3 scripts/signals.py` |
 | Positions | 15+ | about 8 + IBIT + dip trades |
 

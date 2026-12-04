@@ -102,7 +102,11 @@ if NOMARGIN:
     H, t_px, t_me = holdings(C, gb)
     SIMPLE = os.environ.get("SIMPLE") == "1"  # batch 20: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
     if SIMPLE:
-        w = pd.Series(0.0, index=N); w[top5.index] += 0.1
+        # batch 31: SIMPLE picks its top-5 by 12-month return (better than 3 months in 2002-13, 2014-26 and 4 of 5 pre-2000 eras)
+        live12 = [c for c in N if Mf[c].iloc[-12:].notna().all()]
+        top5_12 = ((1 + Mf[live12].iloc[-12:]).prod() - 1).nlargest(5)
+        print("SIMPLE top-5 strategies by 12-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5_12.items()))
+        w = pd.Series(0.0, index=N); w[top5_12.index] += 0.1
         w["SPY 1x + 200d trend"] += 0.25; w["QQQ 1x + 200d trend"] += 0.25
     emb_w = sum(w[c] * emb_nm(c, BOOST) for c in w.index)
     tot_nm = 0.0 if spike else min(Lvt * LEV, 1.0, (2.5 if BOOST else 2.0) / max(emb_w, 1e-9))  # no margin: capital <= 100% of sleeve

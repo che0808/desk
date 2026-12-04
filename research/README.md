@@ -2069,6 +2069,20 @@ Whole account:
 - Worse in both halves. Before 1990, buying short-term dips *lost* money in every size group: daily returns then trended rather than reverted, especially in small caps.
 - The dip edge is a large-cap, post-1990 phenomenon, consistent with batches 49 and 59. Rejected.
 
+## Round: batch 74, Version A with dip trades in 3x funds (2026-12-04). REJECTED BY THE PRE-REGISTERED RULE
+
+Script: `scripts/b74.py`. Version A's dip trades go into UPRO/TQQQ at the same dollars, instead of SSO/QLD.
+
+| Version A | 2015–20 | 2021–26 | 2015–26 | worst yr |
+|---|---|---|---|---|
+| Dip in SSO/QLD (current) | 58.5% / 22% | 33.9% / 23% | 45.8% / 23% | −17% |
+| Dip in UPRO/TQQQ | 63.7% / 24% | 36.4% / 26% | 49.5% / 26% | −20% |
+| Current, BTC fades from 2021 | | 26.4% / 26% | | −9% |
+| UPRO/TQQQ, BTC fades from 2021 | | 28.7% / 27% | | −12% |
+
+- More return in both halves (+2.5 to +5 points/yr), but **the drawdown and worst year get worse by 2–3 points.** In C the dip trades come out of a cash reserve; in A they sit on top of an already margined account, so 3x stacks leverage on leverage.
+- Fails the pre-registered "no deeper drawdown" condition. Not added to A. Anyone wanting this risk level should use Version C.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

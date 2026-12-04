@@ -413,6 +413,41 @@ Scripts: `b9.py`, `b9b.py`. Data: the Coin Metrics community API (BTC price from
 - **Active addresses** (half size when the 30-day average is below the 365-day average): the sleeve's ratio improved in 3 of 4 eras. Inside the full system it scored 44.3% / 25% (ratio 1.78) vs 44.9% / 25% (1.79) without it, and a shuffled null's 95th percentile was 1.79. **Failed: no gain at portfolio level.**
 - Current reading (Dec 3): MVRV 1.01, trend score 0, active addresses rising, hash ribbon in "capitulation".
 
+## Round: before 2000, is it backed by history? (2026-12-04)
+
+Scripts: `old.py`, `old2.py`. Data:
+- S&P 500 daily closes from Dec 1927, with real highs and lows only from 1962.
+- Nasdaq from 1971, with real highs and lows from 1984.
+- Fama-French total market returns (dividends included) from 1926.
+
+**Core idea (leverage + trend filter) has a century of support.** The test runs 2x the stock market when it is above its 200-day average, otherwise T-bills:
+
+| Era | 2x with trend filter | Buy & hold 1x | 2x always |
+|---|---|---|---|
+| 1927–49 | **14.9% / DD 60%** | 4.8% / 84% | 2.9% / 98% |
+| 1950–74 | **19.9% / 24%** | 9.3% / 48% | 12.4% / 78% |
+| 1975–99 | **22.7% / 33%** | 17.4% / 33% | 24.7% / 60% |
+| 2000–26 | 8.4% / 58% | 8.5% / 55% | 9.6% / 88% |
+
+On its own the simple version stopped beating the market after 2000, which is why the core diversifies across 31 strategies. Earlier rounds also showed:
+- Industry momentum and small value beat the market in all 4 eras since 1926.
+- The oil filter worked in 1950–2001.
+
+**The dip rules are a modern-era effect.** In-market edge vs the average day (S&P/Nasdaq index level):
+- **RSI(2):** negative or flat in the 1950s–70s (t = −3.1 in the 1960s); positive from the 1990s (t = 3.0) and since 2000 (t = 2.1).
+- **Monday-down:** positive in 1928–39 and the 1980s and since 2000; negative in 1950–79.
+- **IBS < 0.2:** clearly negative before 2000 (S&P 1970s t = −5.9; Nasdaq 1980s–90s t = −4.5/−5.7); positive since 2000 (t = 3.5 / 2.2).
+- Part of this is a measurement effect: pre-1990s index levels used stale component prices, which creates artificial day-to-day momentum. Also, the index was not tradable before futures (1982) and SPY (1993).
+- The honest reading: these edges exist in today's ETF-driven market, have held since about 1990–2000, and **could fade the way they appeared**.
+
+**Safety rule added: an off-switch.** Trade a dip rule only while its trailing 3-year excess is positive. Tested across 1930–2026 on the S&P (excess %/yr, raw → with switch):
+- RSI(2) in 1950–69: −2.7 → −0.5.
+- Monday-down in 1950–69: −3.0 → −0.2.
+- IBS in 1970–89: −6.5 → never switched on.
+- In good decades it keeps most of the gain (e.g. IBS 2010–26: +5.3 → +4.9).
+
+Now in `dip_signals.py`. As of 2026-12-04: RSI(2) ON (+21% trailing), QQQ IBS ON (+24%), **Monday-down OFF (−4% over the last 3 years)**.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

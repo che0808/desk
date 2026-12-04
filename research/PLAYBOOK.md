@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 52", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 53", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -99,6 +99,10 @@ Expect roughly 25–45 orders a month (README batch 19).
   - The low end is roughly what an S&P 500 fund at the same risk would earn.
   - The extra on top depends on the edges continuing. They are supported by pre-2000 and random-timing tests, but after this much searching they are *not* statistically proven (README batch 39).
 - **A bad decade with no BTC edge: about 10%/yr** (still above the S&P in past bad decades).
+- **Odds of 20%+/yr** (batch 53, every window since 1929):
+  - Core alone: about half of all 5- and 10-year stretches for B, about 60% for C.
+  - Whole account: about half if the BTC sleeve earns T-bills + 20%/yr; about 1 in 5 if it earns nothing extra.
+  - 20%/yr is a coin flip, not a floor.
 - If BTC stops working, move its share into the core:
   - Version B: about 13–16%/yr.
   - Version A's core alone: about 17–18%/yr, reaching 20%+ in about 4 of 10 five-year stretches.

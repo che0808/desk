@@ -392,6 +392,27 @@ Scripts: `b8.py`, `sec_fetch.py`, `b8b.py`. Data: CBOE equity and total put/call
   - Survivorship bias (today's members only) particularly flatters insider buying in distressed firms.
   - **Not adopted.** A real test needs delisted-stock data.
 
+## Round: batch 9, Bitcoin on-chain data (2026-12-04)
+
+Scripts: `b9.py`, `b9b.py`. Data: the Coin Metrics community API (BTC price from July 2010, plus MVRV, active addresses and hash rate).
+
+- **The BTC trend sleeve in an untouched era (2011–14):** +601%/yr with a 68% drawdown vs buy-and-hold +471% / 93%.
+
+| Era | Trend sleeve | Buy & hold |
+|---|---|---|
+| 2011–14 | +601% / 68% | +471% / 93% |
+| 2015–18 | +97% / 50% | +84% / 84% |
+| 2019–22 | +62% / 51% | +45% / 77% |
+| 2023–26 | +34% / 30% | +39% / 53% |
+
+  **The sleeve rule is confirmed out of sample:** much smaller drawdowns in every era, and a higher return in 3 of 4.
+- **MVRV filters** (thresholds from 2011–18):
+  - Cash when MVRV is above its training 80th/90th percentile cut returns heavily in every era. **Failed.**
+  - Extra BTC when MVRV < 1 was mixed (worse in 2015–18). **Failed.**
+- **Hash ribbons** (as a filter or a buy signal): **failed**.
+- **Active addresses** (half size when the 30-day average is below the 365-day average): the sleeve's ratio improved in 3 of 4 eras. Inside the full system it scored 44.3% / 25% (ratio 1.78) vs 44.9% / 25% (1.79) without it, and a shuffled null's 95th percentile was 1.79. **Failed: no gain at portfolio level.**
+- Current reading (Dec 3): MVRV 1.01, trend score 0, active addresses rising, hash ribbon in "capitulation".
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

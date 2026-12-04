@@ -58,4 +58,6 @@ print(f"B. QQQ close-in-range {ibs:.2f} (buy <0.20) -> {b}")
 mon = d.dayofweek == 0; down = p.iloc[-1] < p.iloc[-2]
 c = "BUY SPY at the close, sell Tuesday's close" if (mon and down) else ("SELL Monday's SPY at the close" if d.dayofweek == 1 and p.index[-2].dayofweek == 0 and p.iloc[-2] < p.iloc[-3] else "no trade")
 print(f"C. Monday-down rule: today {d.day_name()}, SPY {'down' if down else 'up'} -> {c}")
-print("Size: each rule 0.5x of account; total add-on at most 0.5x of account (if several fire, split 0.5x between them).")
+print("Size: each rule 0.5x of account in exposure, total add-on at most 0.5x (if several fire, split it).")
+print("Preferred (no margin): use the 2x funds at HALF that size - SSO instead of SPY, QLD instead of QQQ (e.g. 25% of account in SSO = 50% SPY exposure).")
+print("Use market-on-close orders (QQQ/QLD by 3:50pm ET; SPY/SSO by 3:50pm to be safe). Edge breaks even at ~12bp cost per side.")

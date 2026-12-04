@@ -2424,6 +2424,18 @@ Idea: if a top-5 strategy's own 12-month return is negative, hold cash in its sl
 
 **Verdict: rejected.** Within ±0.6 points in every era, and worse in 1929–49 and 2014–26. The top-5 picks are rarely negative over 12 months, and the trend legs and the oil filter already handle bear markets. The real test was not run.
 
+## Batch 93: re-pick the core less often (every 2 months, quarterly) — rejected, monthly stays
+
+Fewer re-picks would mean fewer trades. Pre-registered: switch only if a slower schedule costs no more than 0.3 points a year in every era. Script: `scripts/b93.py` (SIMPLE proxy, 12-month lookback, oil filter). In the proxy, a breaker trip also lasts until the next re-pick, so slower schedules stay in cash longer after one.
+
+| SIMPLE proxy | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| **Monthly (current)** | 12.5% / DD 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| Every 2 months | 11.3% / 60% | 20.9% / 26% | 24.3% / 32% | 12.2% / 28% | 21.1% / 31% |
+| Quarterly | 10.4% / 62% | 20.5% / 28% | 24.1% / 34% | 11.7% / 29% | 18.5% / 33% |
+
+**Verdict: rejected.** Slower schedules lose 0.3–2 points a year in 4 of 5 eras. Monthly re-picks (spread over 4 weekly tranches) stay.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

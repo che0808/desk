@@ -2200,7 +2200,7 @@ The effect is real and broad. Average overnight vs intraday return, 1x ETFs, bp/
 | QQQ | +6.2 | −4.1 | +5.1 | +2.3 |
 | IWM | +5.5 | −2.2 | +5.3 | −0.3 |
 
-Overnight beat intraday in 14 of 14 US stock ETFs in 1994–2009, and in 11 of 14 in 2010–26. UPRO's overnight return, compounded: +57% in 2021 and +71% in 2024, but −42% in 2022.
+Overnight beat intraday in 14 of 14 US stock ETFs in 1994–2009, and in 12 of 14 in 2010–26. UPRO's overnight return, compounded: +57% in 2021 and +71% in 2024, but −42% in 2022.
 
 | Whole account | 2015–20 | 2021–26 | 2015–26 |
 |---|---|---|---|

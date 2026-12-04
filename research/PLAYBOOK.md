@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 38", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 39", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -81,7 +81,9 @@ Expect roughly 25–45 orders a month (README batch 19).
 - The dip rules only work since about 1990.
 
 **Planning numbers:**
-- **A normal decade: about 15–22%/yr.**
+- **A normal decade: about 12–20%/yr** (lowered in batch 39).
+  - The low end is roughly what an S&P 500 fund at the same risk would earn.
+  - The extra on top depends on the edges continuing. They are supported by pre-2000 and random-timing tests, but after this much searching they are *not* statistically proven (README batch 39).
 - **A bad decade with no BTC edge: about 10%/yr** (still above the S&P in past bad decades).
 - If BTC stops working, move its share into the core:
   - Version B: about 13–16%/yr.

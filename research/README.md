@@ -1271,6 +1271,40 @@ Script: `scripts/b38.py`. The quality / low-volatility factor ETF idea was skipp
 - Cost: about **1.5–2.5 points/yr** in this strong period, for 1–4 points less drawdown and 4–5 points less loss in a no-oil 2022.
 - The PLAYBOOK's optional-insurance line now says "about 1.5–2.5 points/yr" and names DBMF as the fund that matches the tests best.
 
+## Round: batch 39, honesty audit: how much could be luck from searching? (2026-12-04)
+
+Script: `scripts/b39.py`. It applies the **deflated Sharpe ratio** (Bailey & López de Prado 2014): if you try N strategies with no skill, the best one's Sharpe will look good by luck alone. The DSR asks how likely the result is to be real after N tries.
+
+How many tries have there been? This research ran several mega-searches (1.4M rules, 2M signals, 6M systems, 7,110 overlays), about 40 batches of variants, and saved 168 core variants. The tries are highly correlated, so the *effective independent* count is far smaller. A fair range is **N ≈ 100–1,000**.
+
+**Test 1: is the Sharpe above zero?** (Weak test.) Probability real at N = 1,000:
+- margin core 85%;
+- SIMPLE core 85%;
+- A and B whole account 2015–26: 98%;
+- A and B 2021–26 alone: 38–39%, because the window is short.
+
+This test is too easy: any leveraged stock portfolio earns the equity premium without skill.
+
+**Test 2: skill over the S&P 500 at the same risk.** (The honest test.) The benchmark is SPY, levered or de-levered to each series' volatility and financed at T-bills.
+
+| Series | Return | Same-risk S&P | Extra/yr | Info ratio | Real? N=10 | N=100 | N=1,000 |
+|---|---|---|---|---|---|---|---|
+| Margin core 2002–26 | 19.0% | 11.0% | +8.0% | 0.31 | 48% | 16% | 4% |
+| SIMPLE core 2002–26 | 16.9% | 10.2% | +6.7% | 0.29 | 44% | 14% | 3% |
+| A whole account 2015–26 | 45.8% | 18.2% | +27.5% | 0.81 | 89% | 60% | 32% |
+| B whole account 2015–26 | 34.5% | 15.0% | +19.5% | 0.78 | 87% | 56% | 28% |
+| A whole account 2021–26 | 33.9% | 19.5% | +14.4% | 0.48 | 34% | 9% | 2% |
+| B whole account 2021–26 | 25.2% | 15.8% | +9.4% | 0.43 | 30% | 7% | 1% |
+
+What this means:
+- **After this much searching, the extra return over a same-risk S&P is NOT statistically proven.** At 100 effective tries, the chance that the cores' +7–8%/yr is real skill is only about 15%. For the whole account 2015–26 it is about 55–60%, mostly from BTC's one-time boom.
+- What the DSR does **not** count, and which argues for the edges:
+  - Evidence from *outside* the searched data: trend beats the market in every era 1927–2000 (batch 22 etc.), and the oil filter beats 95–100% of random timings before and after 2000 (batch 35).
+  - The cores' main benefit is **smaller crashes**. A same-volatility levered S&P would have fallen about 55–60% in 2008, while the cores fell about 27–30%. The Sharpe test only measures average return.
+- **What you can count on:** roughly the same-risk S&P return, about **10–15%/yr** over long periods. The extra 5–10 points is plausible but unproven.
+
+**PLAYBOOK change:** the planning numbers are lowered and explained. A normal decade is now **about 12–20%/yr** (was 15–22%), with the low end equal to a same-risk S&P. The bad-decade number (about 10%) is unchanged.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

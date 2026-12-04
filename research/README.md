@@ -1618,6 +1618,36 @@ Findings:
 - **(c) Parking idle reserve in the core** is worse: it deepens drops and returns less, because dips happen exactly when the core is falling. Rejected. (a) is mixed. Rejected.
 - Dropping the dip sleeve entirely (75/25) costs 1–2 points/yr and deepens the worst drop, so the sleeve earns its place.
 
+## Round: batch 50, a leveraged Bitcoin sleeve (2026-12-04). REJECTED: FAILS ON OTHER COINS
+
+Script: `scripts/b50.py`. The BTC trend exposure is multiplied by 1.5x or 2x. The part above 1x is held in a 2x daily-reset BTC fund (BITX-like: 1.85%/yr fee + financing).
+
+| BTC sleeve | Sleeve 2015–20 | Sleeve 2021–26 | Account B 2015–26 | B 2021–26 | Account C 2015–26 | C 2021–26 |
+|---|---|---|---|---|---|---|
+| 1x (current) | 116% / DD 47% | 24.0% / 50% | 34.5% / 20% | 25.2% / 17% | 36.5% / 23% | 27.5% / 23% |
+| 1.5x always | 189% / 64% | 30.1% / 66% | 45.6% / 25% | 29.0% / 25% | 46.8% / 26% | 31.1% / 24% |
+| 2x always | 262% / 77% | 32.0% / 78% | 55.4% / 32% | 32.0% / 31% | 57.0% / 33% | 33.2% / 31% |
+| 2x only when all 3 MAs up | 251% / 75% | 38.3% / 68% | 53.6% / 29% | 31.5% / 25% | 55.4% / 31% | 34.0% / 26% |
+
+Independent check: the same sleeve on 8 other large coins, 2018–26 (sleeve return / max drawdown):
+
+| Coin | 1x | 1.5x | 2x | 2x when all up |
+|---|---|---|---|---|
+| ETH | +47% / 56% | +59% / 76% | +60% / 88% | +66% / 82% |
+| XRP | +10% / 80% | −2% / 95% | −22% / 99% | −14% / 99% |
+| LTC | +7% / 88% | −4% / 98% | −21% / 100% | −15% / 100% |
+| BCH | +14% / 76% | +2% / 90% | −18% / 98% | −1% / 93% |
+| ADA | +59% / 66% | +71% / 83% | +68% / 93% | +80% / 90% |
+| XLM | +21% / 72% | +12% / 90% | −7% / 98% | −9% / 99% |
+| EOS | −9% / 89% | −29% / 99% | −51% / 100% | −45% / 100% |
+| TRX | +23% / 66% | +18% / 85% | +4% / 94% | +4% / 95% |
+
+- On BTC itself the backtest is spectacular: 45–57%/yr whole-account. Even in 2021–26, +4 to +7 points/yr.
+- **But leverage made the trend sleeve worse on 6 of 8 other coins, with drawdowns of 90–100%.** Several were wiped out.
+  - It worked only where the coin kept trending strongly (ETH, ADA, and BTC itself).
+  - So this is a bet that BTC keeps behaving like 2015–2026, not a tested edge. Crypto's daily swings make 2x daily-reset funds bleed in choppy years.
+- **Not adopted, even for Version C.** It is the single biggest backtest lever found so far, which is exactly why it is the most dangerous to trust.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

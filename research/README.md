@@ -2188,6 +2188,30 @@ Caveat: Yahoo's foreign data has missing days that this method counts as holiday
 
 **Verdict:** the batch 77 pre-holiday trade stays an *optional* extra for Version C, like turn-of-month, with the expected gain cut to about 0 to +0.5 points a year. Nothing else changes. The batch 67 rule did its job: it stops us from over-trusting a 2015–26 backtest.
 
+## Batch 80: overnight drift with the idle dip reserve — rejected
+
+Since the 1990s, most US stock gains have come overnight (close to next open), not during the trading day. Idea: when no dip trade is open, hold UPRO (C) or SSO (B) with the reserve from each close to the next open. Script: `scripts/b80.py`.
+
+The effect is real and broad. Average overnight vs intraday return, 1x ETFs, bp/day:
+
+| | 1994–2009 overnight | intraday | 2010–26 overnight | intraday |
+|---|---|---|---|---|
+| SPY | +4.4 | −0.7 | +3.7 | +2.0 |
+| QQQ | +6.2 | −4.1 | +5.1 | +2.3 |
+| IWM | +5.5 | −2.2 | +5.3 | −0.3 |
+
+Overnight beat intraday in 14 of 14 US stock ETFs in 1994–2009, and in 11 of 14 in 2010–26. UPRO's overnight return, compounded: +57% in 2021 and +71% in 2024, but −42% in 2022.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| C, current | 50.0% / DD 23% | 28.5% / 23% | 38.9% / 23% |
+| C + overnight, 2 bp per side | 50.9% / 26% | 25.3% / 28% | 37.6% / 28% |
+| C + overnight, 4 bp per side | 49.2% / 26% | 24.3% / 29% | 36.3% / 29% |
+| B, current | 44.3% / 20% | 25.2% / 17% | 34.5% / 20% |
+| B + overnight, 2 bp per side | 44.8% / 23% | 22.8% / 24% | 33.4% / 24% |
+
+**Verdict: rejected.** The trade is in the market almost every night (the reserve is idle about 3 days in 4). That makes it a near-permanent extra stock position, and it deepens the worst drop by 3–5 points. Trading twice a day costs about 10%/yr of the reserve even at 2 bp per side. On top of that, the reserve gives up T-bill interest for the whole day to earn only the overnight part. The calendar trades (batches 52 and 77) work better because they are in the market only on a few chosen days.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

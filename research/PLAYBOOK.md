@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 43", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 44", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -140,3 +140,27 @@ Built in:
 4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.
 
 Start with paper trading, or small real money, for at least a few months before scaling up.
+
+## 6. Evidence scorecard (batches 18–44)
+
+Each ingredient, judged on data it was tuned on, on US history before 2000, and on markets or assets it never saw.
+
+| Ingredient | In-sample (US, 2002–26) | US before 2000 | Other markets / assets | Verdict |
+|---|---|---|---|---|
+| 2x index fund + 200-day trend | Strong | Beat the market 1927–99 | 14 countries: about a tie overall; lost in all 14 in 2010–26; won in 2000–09 (b40) | **Crash insurance only.** Expect same-risk-index returns with smaller drops in long bear markets |
+| Top-5 strategies by 12-month return | +1–2 pts/yr vs 3-month (b31–32) | Proxy: as good or better 1950–2026 | International pool: worked 1991–2008, not 2009–26 (b40) | **Unconfirmed recently** |
+| Oil filter | Big help (2008, 2022) | Beat 99% of random timings since 1950; cost the core in 1977–99 | 14 countries: helped 11, beat random timing; cost every market in the 1990s (b41) | **Supported, but lumpy:** can lag for a decade |
+| Circuit breaker (−25% in 20 days) | Small help | — | — | Supported as damage control only (tighter versions fail, b36) |
+| BTC trend sleeve | Huge 2015–20, about 23%/yr 2024–26 | n/a (BTC exists since 2010) | 8 other coins: beat holding in 7, but only 4 of 8 in about 2022–26; fails on commodities (b43) | **Crypto crash-avoider, fading** |
+| BTC safeguard | Never fired on real data | n/a | — | Supported as a cheap safety rule (b28) |
+| Dip rule A (RSI(2)) | Positive | Did not work before about 1990 | Weakly positive since 2000 in most countries, not significant (b42) | **Weakly supported** |
+| Dip rule B (QQQ near day's low) | Positive (mined) | Negative before 2000 | Failed in most countries, every period (b42) | **Unconfirmed, optional** |
+| Dip rule C (Monday-down) | Positive | Did not work before about 1990 | Small, mostly positive since 2000 (b42) | **Weakly supported** |
+
+**Bottom line:**
+- The parts with the most independent support are about **avoiding big losses**: the oil filter, the trend rules in long bear markets, and BTC trend in crypto crashes. They are not about adding return.
+- **Plan near the low end of 12–20%/yr** (section 4). Judge the system over 3+ years, and against an S&P fund held at the same risk.
+
+**"Evidence-only" Version B** (no dip rule B; b44):
+- 2015–26: 32.2% vs 34.5%; 2021–26: 24.0% vs 25.2%; worst drop 21% vs 20%.
+- It costs about 2.3 points/yr over 2015–26, more than the 1.5-point bar set in advance. So it is **not the default**: skipping rule B is a free choice, not a recommendation.

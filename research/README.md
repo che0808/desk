@@ -1468,6 +1468,24 @@ By group:
 - **Recent decay is visible across coins too.** In the second half of each coin's history (about 2022–26) it beat same-risk holding in only 4 of 8 coins. That matches the BTC sleeve's fade (181%/yr in 2015–17, about 23% in 2024–26).
 - No rule change. This supports keeping the **BTC safeguard** (batch 28) and not counting on BTC's past returns. The PLAYBOOK notes it.
 
+## Round: batch 44, evidence scorecard and an "evidence-only" Version B (2026-12-04)
+
+Script: `scripts/b44.py`. PLAYBOOK.md section 6 now has the **evidence scorecard**: every ingredient judged in-sample, on US history before 2000, and on markets or assets it never saw (batches 40–43).
+
+Pre-registered test: drop the one ingredient that failed independently (dip rule B, IBS) from Version B. The bar was to adopt it only if it costs < ~1.5 points/yr.
+
+| Version | 2015–20 | 2021–26 | 2015–26 | Return / DD |
+|---|---|---|---|---|
+| A, current (dip A+B+C) | 58.5% / DD 22% | 33.9% / 23% | 45.8% / 23% | 2.00 |
+| A, dip A+C | 52.2% / 23% | 31.7% / 22% | 41.7% / 23% | 1.79 |
+| A, no dip rules | 48.3% / 24% | 28.8% / 21% | 38.3% / 24% | 1.56 |
+| **B, current (dip A+B+C)** | **44.3% / 20%** | **25.2% / 17%** | **34.5% / 20%** | **1.77** |
+| B, evidence-only (dip A+C) | 40.8% / 21% | 24.0% / 15% | 32.2% / 21% | 1.54 |
+| B, no dip rules | 38.9% / 22% | 23.7% / 15% | 31.1% / 22% | 1.43 |
+
+- The evidence-only B costs 1.2 points/yr in 2021–26 but 2.3 points/yr over 2015–26. That fails the pre-set bar, so **it is not the default.** Rule B stays optional, behind its off-switch, and plans should not count on it.
+- The dip rules add 3–7 points/yr in the US backtest. Independent evidence supports only small parts of that (rules A and C weakly).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

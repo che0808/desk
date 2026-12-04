@@ -835,6 +835,36 @@ Scripts: `b23.py` (real no-margin simulator), `b22.py` (pre-2000 proxy, now with
   - FULL: diversified, 15+ tickers. History favours it.
   - Either way, plan on FULL-like returns.
 
+## Round: batch 24, selling S&P puts (volatility risk premium) (2026-12-04). REJECTED
+
+Scripts: `b24.py`, `b24b.py`. Data: CBOE PutWrite (PUT) and BuyWrite (BXM) index files; CBOE's free daily history starts in 2007, so no pre-2000 test is possible.
+
+| | S&P total return | PUT (sell 1-month ATM puts, cash-secured) | BXM (buy-write) |
+|---|---|---|---|
+| 2007–13 | 5.8% / DD 56% | 5.8% / 37% | 3.6% / 40% |
+| 2014–26 | 13.4% / 34% | 7.8% / 29% | 7.2% / 30% |
+| 2007–26 | 10.6% / 56% | 7.1% / 37% | 5.9% / 40% |
+
+- **Crashes:**
+
+  | | S&P | PUT |
+  |---|---|---|
+  | 2008 | −55% | −35% |
+  | COVID 2020 | −33% | −29% |
+  | 2022 | −24% | −14% |
+
+  PUT has a beta of 0.63 and a **correlation of 0.90 with the S&P**. It is not a diversifier.
+- **Against the same exposure** (63% S&P + 37% T-bills): 7.1% vs 7.7% over 2007–26, with the same drawdown. In 2014–26 it was worse on both return and drawdown.
+- **Inside the SIMPLE no-margin mix:**
+  - 10% PUT in place of core: 2021–26 23.6% vs 24.9%.
+  - PUT in place of the dip reserve's idle cash: 2021–26 +1.0 point, but 2015–20 drawdown rises from 19% to 22%. It also overstates the gain, because the cash is needed when dip trades fire.
+  - Fails "improve both periods".
+- **Practical notes for a beginner:**
+  - It needs options approval (cash-secured puts are usually the lowest level).
+  - The PUTW ETF closed.
+  - The risk is selling crash insurance right before a crash.
+  - Not adopted.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

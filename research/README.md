@@ -1422,6 +1422,52 @@ The measure is excess return per held day vs the market's average day, in basis 
   - With no dip rules at all: A 28.8%, B 23.7%.
 - **Decision:** rule B stays, but only behind its off-switch (which already stops it if its US 3-year edge turns negative). It is now labelled *unconfirmed*, and the planning numbers should not count on it. Anyone who wants only independently supported rules can skip B.
 
+## Round: batch 43, the BTC trend rule on assets it was never tuned on (2026-12-04)
+
+Script: `scripts/b43.py`.
+- Rule: exposure = average of [price > 20/50/100-day average], applied the next day, 0.1% per unit switched.
+- Benchmark: buy & hold scaled to the same volatility (rest in T-bills).
+- Null: the same exposure series shifted to random times.
+- Crypto list: the large coins of early 2018, including ones that later faded, to limit survivorship.
+
+| Asset | Start | Buy & hold | Trend rule | Same-risk B&H | Extra/yr | Own 1st half | Own 2nd half | Beats random timing |
+|---|---|---|---|---|---|---|---|---|
+| Gold ETF | 2005 | 10.1% / DD 46% | 5.0% / 41% | 8.0% / 34% | −3.0% | −4.1% | −1.9% | 20% |
+| Silver ETF | 2006 | 6.6% / 76% | 6.0% / 53% | 6.3% / 59% | −0.3% | +2.1% | −2.8% | 72% |
+| Oil ETF | 2006 | −6.3% / 98% | 0.8% / 67% | −1.2% / 86% | +2.0% | +6.4% | −2.7% | 86% |
+| Nat gas ETF | 2007 | −27.5% / 100% | −14.3% / 96% | −14.2% / 97% | −0.1% | +2.5% | −2.9% | 11% |
+| Copper ETF | 2012 | −0.8% / 67% | −5.3% / 59% | 0.8% / 50% | −6.1% | −4.6% | −7.8% | 1% |
+| Gold futures | 2001 | 10.7% / 44% | 3.9% / 41% | 8.5% / 33% | −4.6% | −5.7% | −3.4% | 0% |
+| Silver futures | 2001 | 10.5% / 76% | 5.6% / 68% | 9.0% / 58% | −3.4% | −2.7% | −4.1% | 38% |
+| Copper futures | 2001 | 7.6% / 69% | 1.9% / 62% | 6.5% / 54% | −4.7% | −1.6% | −7.6% | 6% |
+| Hong Kong | 1987 | 6.5% / 65% | 7.8% / 45% | 5.8% / 43% | +2.0% | +5.4% | −1.2% | 92% |
+| Korea | 1997 | 7.4% / 65% | 9.8% / 37% | 6.2% / 43% | +3.6% | +6.8% | +0.6% | 96% |
+| Brazil | 1993 | 23.7% / 65% | 22.1% / 39% | 16.9% / 46% | +5.2% | +15.7% | −2.7% | 99% |
+| ETH | 2018 | 6.3% / 91% | 44.5% / 56% | 13.6% / 76% | +30.9% | +58.8% | +7.9% | 100% |
+| XRP | 2018 | −8.6% / 88% | 6.2% / 83% | 5.0% / 69% | +1.2% | +16.2% | −14.2% | 74% |
+| LTC | 2014 | 20.7% / 94% | 30.4% / 88% | 26.3% / 85% | +4.1% | +28.0% | −9.4% | 86% |
+| BCH | 2018 | −20.2% / 96% | 12.4% / 76% | −3.6% / 87% | +16.0% | +49.9% | −20.6% | 88% |
+| ADA | 2018 | −16.5% / 97% | 51.6% / 74% | 0.0% / 85% | +51.6% | +117.9% | +12.9% | 100% |
+| XLM | 2018 | −23.8% / 94% | 6.0% / 81% | −8.7% / 81% | +14.7% | +28.0% | +1.0% | 83% |
+| EOS | 2018 | −43.9% / 100% | −12.0% / 90% | −21.8% / 95% | +9.8% | +3.3% | +16.2% | 66% |
+| TRX | 2018 | 12.2% / 91% | 10.5% / 66% | 17.6% / 75% | −7.1% | +2.8% | −15.7% | 54% |
+
+By group:
+
+| Group | Beats same-risk B&H | Both halves | Median extra/yr | Median random-timing percentile |
+|---|---|---|---|---|
+| Commodities (ETFs, 5) | 20% | 0% | −0.3% | 20% |
+| Commodities (futures, 3) | 0% | 0% | −4.6% | 6% |
+| Stock indices (3) | 100% | 33% | +3.6% | 96% |
+| Crypto other than BTC (8) | 88% | 50% | +12.2% | 85% |
+
+- **The rule is a crypto-specific crash-avoider, not a universal trend edge.**
+  - It fails on commodities.
+  - On stock indices it is good early and weak recently (same as batch 40).
+  - On crypto it beats holding in 7 of 8 coins, mostly by stepping aside in the 2018 and 2022 crypto crashes.
+- **Recent decay is visible across coins too.** In the second half of each coin's history (about 2022–26) it beat same-risk holding in only 4 of 8 coins. That matches the BTC sleeve's fade (181%/yr in 2015–17, about 23% in 2024–26).
+- No rule change. This supports keeping the **BTC safeguard** (batch 28) and not counting on BTC's past returns. The PLAYBOOK notes it.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

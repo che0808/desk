@@ -1243,6 +1243,34 @@ MF long-only helps less: no-oil 2022 is −32% / −29% for margin at 10% / 20%.
 - But it costs about 0.5–1.5 points/yr of return in both halves. That fails the "improve both halves" rule, and real managed-futures ETFs charge about 0.85–0.95%/yr more than this simulation.
 - **Not adopted as the default. Listed in the PLAYBOOK as an optional insurance extra:** about 10% in a managed-futures ETF (e.g. DBMF or KMLM). Expect about 1–2 points/yr less return in exchange for smaller drops in a no-oil bear market.
 
+## Round: batch 38, checking the managed-futures sleeve against real ETFs (2026-12-04)
+
+Script: `scripts/b38.py`. The quality / low-volatility factor ETF idea was skipped: factor ETFs were already tested as core streams (round 17, "no help out of sample").
+
+**Batch 37's simulated MF sleeve vs real managed-futures ETFs:**
+
+| ETF | Period | Real ETF | My sim, same period | Daily / monthly correlation | ETF 2022 | Sim 2022 |
+|---|---|---|---|---|---|---|
+| DBMF | 2019-05 → 2026-11 | 9.3% / DD 20% | 11.5% / 23% | 0.49 / 0.55 | +22% | +15% |
+| KMLM | 2020-12 → 2026-11 | 6.0% / 31% | 13.0% / 23% | 0.35 / 0.42 | +24% | +15% |
+| CTA | 2022-03 → 2026-11 | 6.0% / 22% | 12.7% / 23% | 0.12 / 0.29 | +10% | +9% |
+
+- The real funds gained *more* in 2022 than my simulation, but made 2–7 points/yr less overall. That reflects fees and different markets; KMLM and CTA are commodity/currency-heavy.
+- They only partly track my sleeve (correlation 0.3–0.55), so "managed futures" is not one thing.
+
+**Whole account effect with the real DBMF** (cores + 10% sleeve, 2019-06 → 2026-11):
+
+| Core | Filter | No sleeve | + 10% real DBMF | + 10% sim MF |
+|---|---|---|---|---|
+| Margin | with oil | 34.1% / DD 27% | 31.8% / 26% | 32.1% / 25% |
+| Margin | no oil (2022) | 27.6% / 39% (−35%) | 26.2% / 35% (−30%) | 26.4% / 35% (−31%) |
+| SIMPLE | with oil | 29.3% / 28% | 27.5% / 26% | 27.7% / 25% |
+| SIMPLE | no oil (2022) | 23.8% / 35% (−30%) | 22.7% / 31% (−26%) | 22.9% / 31% (−26%) |
+
+- The real DBMF gives almost the same portfolio effect as the simulation, so the batch-37 numbers hold.
+- Cost: about **1.5–2.5 points/yr** in this strong period, for 1–4 points less drawdown and 4–5 points less loss in a no-oil 2022.
+- The PLAYBOOK's optional-insurance line now says "about 1.5–2.5 points/yr" and names DBMF as the fund that matches the tests best.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

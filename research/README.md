@@ -630,6 +630,35 @@ Scripts: `b16.py`, `b16b.py`.
 - Paper decile returns also leave out momentum's heavy turnover costs, and the tradable ETF (MTUM) already failed in 2014–26 (batch 4).
 - With commodity, currency, managed-futures, gold and factor-ETF trend also rejected earlier, **no BTC-like diversifier has been found**.
 
+## Round: batch 17, can a margin version reach 20%/yr without Bitcoin? (2026-12-04)
+
+Scripts: `b17.py`, `b17b.py`. Settings: margin at T-bill+3%, breaker −25% in 20 days, immediate oil exit, 4 tranches.
+
+Core alone, 2002–26 (as if BTC's edge were gone and its 30% moved into the core):
+
+| Setting | 2002–13 | 2014–26 | 2002–26 | worst yr | 5y median / P(≥20%) | 10y P(≥20%) | −20% day, high exposure |
+|---|---|---|---|---|---|---|---|
+| **Current margin core (1.5x, cap 2.5)** | 13.6% / DD 26% | **21.7% / 30%** | **17.7% / 30%** | −17% | 17.8% / 44% | 41% | −52% of core |
+| + BOOST, 1.5x, cap 2.5 | 14.5% / 28% | 19.8% / 30% | 17.2% / 30% | −19% | 18.9% / 45% | 29% | −50% |
+| + BOOST, 1.5x, cap 3.0 | 16.4% / 33% | 19.0% / 39% | 17.7% / 39% | −23% | 20.9% / 53% | 47% | −60% |
+| + BOOST, 1.25x, cap 3.0 | 16.2% / 33% | 17.7% / 39% | 17.0% / 39% | −23% | 20.0% / 50% | 34% | −60% |
+
+- **With margin, BOOST does not help.** The exposure cap already binds, so 3x funds only add risk unless the cap is raised. The cap-3.0 version reaches a 5y median of about 21%, but drawdown rises from 30% to 39% and the crash-day loss to about 60% of the core.
+- **Bad case, 70% core / 30% BTC sleeve in T-bills:** about 13%/yr, 5y median 13–15%, ≥20% in 11–26% of 5y windows.
+- **Pre-2000, S&P + 200d trend, all leverage financed at T-bill+3%:**
+
+  | Era | 1x | 2x | 3x |
+  |---|---|---|---|
+  | 1929–49 | 4.8% / DD 52% | 5.0% / 80% | 2.0% / 94% |
+  | 1950–74 | 10.2% / 14% | 18.3% / 26% | 26.1% / 37% |
+  | 1975–99 | 12.5% / 17% | 21.9% / 33% | 30.4% / 47% |
+  | 2000–13 | 3.9% / 26% | 4.7% / 47% | 4.2% / 64% |
+
+  Leverage pays in good eras and does nothing (or hurts) in bad ones.
+- **Verdict:** no setting reliably clears 20%/yr without Bitcoin and with an acceptable drawdown.
+  - The best balance remains the **current margin core: about 17–18%/yr long-run, 20%+ in roughly 4 of 10 five-year windows, worst drop about 30%.**
+  - Reaching 20% consistently depends on the BTC sleeve continuing to work, or on accepting about 40% drawdowns.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

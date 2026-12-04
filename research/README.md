@@ -1893,6 +1893,21 @@ Script: `scripts/b62.py`. Exposure steps in thirds based on how many of the 50-,
 
 - It smooths some eras (1950–99) but costs 1–3 points/yr in both recent US periods, and it does not help abroad recently. Faster signals mean more whipsaw in choppy markets. Rejected. The single 200-day switch stays.
 
+## Round: batch 63, are the simulated leveraged funds accurate? (2026-12-04). SMALL OVERSTATEMENT, NO CHANGE
+
+Script: `scripts/b63.py`. The backtests model a leveraged fund as L × index − (L−1) × (T-bill + 0.4%) − 0.95%/yr. Here that is compared with the real funds' total returns.
+
+| Fund | Full history | Gap (real − sim) | 2015–26 gap | 2021–26 gap | daily corr. |
+|---|---|---|---|---|---|
+| SSO (2x S&P) | 2006–26: sim 15.9%, real 15.2% | −0.71%/yr | −0.25% | −0.31% | 0.996–0.999 |
+| QLD (2x Nasdaq) | 2006–26: 25.5% vs 24.7% | −0.77% | −0.15% | −0.31% | 0.996–1.000 |
+| UPRO (3x S&P) | 2009–26: 30.4% vs 29.8% | −0.55% | −0.77% | −0.82% | 0.999 |
+| TQQQ (3x Nasdaq) | 2010–26: 37.5% vs 37.1% | −0.38% | −0.64% | −1.03% | 0.999 |
+
+- The model tracks the real funds almost perfectly day to day, but overstates them slightly: about 0.3%/yr for 2x funds and 0.6–1.0%/yr for 3x funds recently, from swap financing costs above the assumed spread.
+- Effect on results: the legs are half the core and the core is 60% of the account. Backtests are overstated by about 0.1–0.2 points/yr for B and 0.2–0.3 for C at whole-account level. That makes **C's edge over B about 0.1–0.2 points/yr smaller** than shown.
+- This is well inside the 2–4 point execution haircut already in the planning numbers, so nothing changes.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

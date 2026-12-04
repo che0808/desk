@@ -1762,6 +1762,19 @@ US SIMPLE proxy 1929–2026:
 - S1 is about as good as plain 3x everywhere, so it adds complexity for nothing.
 - Rejected. **The batch-54 warning stands:** C wins only if US stocks keep trending.
 
+## Round: batch 56, adding Ethereum to the crypto sleeve (2026-12-04). REJECTED
+
+Script: `scripts/b56.py`. The same 20/50/100-day trend rule on BTC only (current) vs 70/30 and 50/50 BTC/ETH. ETH spot ETFs exist since mid-2024. The daily sleeve correlation between BTC and ETH is 0.64.
+
+| Crypto sleeve | Sleeve 2018–21 | Sleeve 2022–26 | Account B 2018–21 | B 2022–26 | Account C 2018–21 | C 2022–26 |
+|---|---|---|---|---|---|---|
+| BTC only (current) | 67.0% / 41% | 16.4% / 40% | 42.8% / 20% | 23.8% / 16% | 45.0% / 22% | 25.5% / 23% |
+| 70% BTC / 30% ETH | 79.0% / 37% | 16.1% / 37% | 45.4% / 20% | 23.8% / 16% | 48.9% / 22% | 25.1% / 23% |
+| 50% BTC / 50% ETH | 85.0% / 37% | 15.5% / 36% | 47.8% / 21% | 23.6% / 16% | 50.0% / 22% | 24.6% / 23% |
+
+- All of ETH's extra return came from its 2018–21 boom. In 2022–26 it is equal or slightly worse, and drawdowns are unchanged. The two coins move together too much (correlation 0.64) for ETH to diversify.
+- Fails the "better in both halves" rule. The sleeve stays BTC only.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

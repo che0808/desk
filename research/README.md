@@ -1395,6 +1395,33 @@ Summary (2x):
 - Because every market shares the same ~25 spells, this is not 14 independent confirmations. The 2000s are carrying the result.
 - **No rule change.** The PLAYBOOK now warns that the oil filter can lag for a decade, as in the 1990s.
 
+## Round: batch 42, the dip rules on 14 international markets (2026-12-04)
+
+Scripts: `scripts/b42.py` (international), `scripts/b42b.py` (US account without rule B). Fixed rules, no tuning, price indices with local trading dates.
+
+The measure is excess return per held day vs the market's average day, in basis points after 5bp per side. "Beats random timing" is the median market's percentile against 200 random shifts of the same trades.
+
+| Rule | Period | Markets | Positive in | Median bp/day | t > 2 in | Beats random timing |
+|---|---|---|---|---|---|---|
+| A. RSI(2) dip | 1970–99 | 13 | 31% | −1.7 | 0% | 38% |
+| A. RSI(2) dip | 2000–09 | 13 | 69% | +5.4 | 0% | 76% |
+| A. RSI(2) dip | 2010–26 | 14 | 79% | +3.7 | 0% | 76% |
+| **B. IBS < 0.2** | 1970–99 | 12 | **0%** | **−21.7** | 0% | 0% |
+| **B. IBS < 0.2** | 2000–09 | 14 | 21% | −2.5 | 0% | 30% |
+| **B. IBS < 0.2** | 2010–26 | 14 | 36% | −4.4 | 7% | 7% |
+| C. Monday-down | 1970–99 | 13 | 46% | −3.0 | 0% | 22% |
+| C. Monday-down | 2000–09 | 14 | 64% | +2.8 | 0% | 57% |
+| C. Monday-down | 2010–26 | 14 | 71% | +1.5 | 0% | 62% |
+
+- **Rule A (RSI2 dip):** weakly confirmed since 2000. It is positive in most markets, but significant in none. Like the US, it did not work before 2000.
+- **Rule C (Monday-down):** weak, small, mostly positive since 2000.
+- **Rule B (QQQ closes in the bottom 20% of its range) fails the independent test.** It is negative in most markets in every period, and worse than random timing. It came out of the 14-signal × 28-ETF mining (batches 22–24), so this is a classic sign of a mined or US-specific result.
+- US effect of dropping rule B (whole account, current rules):
+  - Version A 2021–26: 33.9% → 31.7% (2015–20: 58.5% → 52.2%).
+  - Version B 2021–26: 25.2% → 24.0%, drawdown 17% → 15%.
+  - With no dip rules at all: A 28.8%, B 23.7%.
+- **Decision:** rule B stays, but only behind its off-switch (which already stops it if its US 3-year edge turns negative). It is now labelled *unconfirmed*, and the planning numbers should not count on it. Anyone who wants only independently supported rules can skip B.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

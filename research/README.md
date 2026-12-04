@@ -505,6 +505,26 @@ Scripts: `crash_nm.py` (MAXTOT caps account exposure; 1.0 = no borrowing, levera
 
 **For a small or beginner account, the no-margin 60/25/15 mix has the best ratio (about 30% / 18%), at about 20% a year recently.** Margin adds about 10 points a year in the backtest, at the cost of bigger drops, borrowing risk and margin calls.
 
+## Round: batch 13, improving the no-margin version (2026-12-04)
+
+Scripts: `b13.py`, `b13b.py`.
+
+- **Core with 1x streams swapped for 2x funds** (SSO, QLD, UBT, UGL, EFO, EET, UWM, URE, ROM, etc.; no margin, account exposure ≤ 1.0x):
+
+| No-margin core | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| As batch 12 (1x streams) | 9.6% / DD 13% | 13.8% / 26% | 11.7% / 26% |
+| Trend/allocation streams → 2x funds | 11.5% / 17% | 15.1% / 27% | 13.4% / 27% |
+| **All 1x streams (except BTC) → 2x funds** | **12.2% / 20%** | **16.2% / 28%** | **14.3% / 28%** |
+
+  Chosen on 2002–13 return, it also wins in 2014–26. Inside the whole-account mixes it raised returns in both 2015–20 and 2021–26 in all 12 weight pairings. **Adopted for the no-margin version.** Caveat: several of those 2x funds (EFO, EET, URE, UGL) trade thinly with wider spreads than modelled.
+- **Weight lesson: do not optimise the BTC weight on the past.** The mix with the best 2015–20 ratio (35% BTC) ranked 23rd of 24 in 2021–26, because 2015–20 rewards BTC's manias. Keep a moderate weight.
+- **Recommended no-margin mix: 60% 2x-fund core / 25% BTC trend / 15% dip reserve.**
+  - 2015–20: 42.5% / DD 18.5%.
+  - 2021–26: **22.7% / 18.5%**.
+  - 2015–26: **32.3% / 18.5%**.
+  - The 1x-core version scored 30.5% / 18% (2015–26) and 20.9% (2021–26).
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

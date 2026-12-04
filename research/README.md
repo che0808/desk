@@ -2150,6 +2150,30 @@ It has shrunk since it became known, but it never went away. That is better supp
 
 **Verdict: adopted as part of C's optional calendar trades.** On top of turn-of-month it adds 0.3 points in 2015–20 and 0.8 in 2021–26 with no deeper drop. On its own it was slightly worse in 2015–20, so the gain is small and partly luck. Expect about +0.3 to +0.6 points a year. `BOOST=1 python3 scripts/dip_signals.py` now prints the next holiday's buy and sell dates (the NYSE holiday list in the script runs through 2027 and needs extending each year).
 
+## Batch 78: pre-FOMC drift with the idle dip reserve — rejected (faded)
+
+Lucca and Moench (2015) found that stocks rose about 0.5% in the day before scheduled Fed (FOMC) announcements. Idea: hold UPRO/SSO with the idle dip reserve from the close before each announcement day to its close. Dates: 247 scheduled meetings from 1996 to 2026, taken from the minutes links on federalreserve.gov (`data/fomc_dates.txt`). Script: `scripts/b78.py`.
+
+| S&P 500, bp/day | FOMC day | day before | other days |
+|---|---|---|---|
+| 1996–2003 | +18.8 (58% up) | +35.3 | +2.1 |
+| 2004–10 | +52.4 (62% up) | +15.7 | −0.6 |
+| 2011–18 | +9.7 (48% up) | +2.5 | +3.6 |
+| 2019–26 | +10.0 (47% up) | +5.9 | +6.0 |
+
+On 14 foreign indices (which close before the 2pm ET announcement), FOMC days beat other days by 38 bp in 1996–2010 (14 of 14 markets) and by 11 bp since 2011 (12 of 14). The effect was real, but most of it went away after it was published.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| C, current | 50.0% / DD 23% | 28.5% / 23% | 38.9% / 23% |
+| C + FOMC day | 49.9% / 23% | 28.5% / 21% | 38.9% / 23% |
+| C + turn-of-month + pre-holiday (batch 77) | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% |
+| C + turn-of-month + pre-holiday + FOMC | 52.6% / 23% | 29.7% / 24% | 40.8% / 24% |
+| B + turn-of-month + pre-holiday | 45.4% / 19% | 26.8% / 17% | 35.8% / 19% |
+| B + turn-of-month + pre-holiday + FOMC | 45.7% / 19% | 26.4% / 17% | 35.8% / 19% |
+
+**Verdict: rejected.** It adds nothing in 2015–26 and is worse in 2021–26 on top of the batch 77 calendar trades. The contrast with the pre-holiday effect (batch 77), which held through 2026, is a useful reminder: a published edge often fades.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

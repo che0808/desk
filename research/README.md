@@ -1486,6 +1486,35 @@ Pre-registered test: drop the one ingredient that failed independently (dip rule
 - The evidence-only B costs 1.2 points/yr in 2021–26 but 2.3 points/yr over 2015–26. That fails the pre-set bar, so **it is not the default.** Rule B stays optional, behind its off-switch, and plans should not count on it.
 - The dip rules add 3–7 points/yr in the US backtest. Independent evidence supports only small parts of that (rules A and C weakly).
 
+## Round: batch 45, SIMPLE core without the top-5 picks (2026-12-04). TOP-5 STAYS
+
+Script: `scripts/b45.py`. The batch-44 scorecard marked the top-5 picks "unconfirmed recently", so I tested replacing them (pre-registered):
+- (a) SPY/QQQ 200-day legs only (50/50);
+- (b) 50% equal weight over all live streams, plus the legs at 25/25.
+
+| SIMPLE core | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| **Current (top-5 by 12m + legs)** | **12.8% / DD 21%** | **20.8% / 28%** | **16.9% / 28%** |
+| (a) legs only | 12.4% / 21% | 21.4% / 30% | 17.0% / 30% |
+| (b) equal weight all + legs | 11.5% / 16% | 17.9% / 27% | 14.8% / 27% |
+
+Pre-2000 proxy (oil filter on):
+
+| | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| Current | 12.5% / 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| (a) legs only | 7.7% / 62% | 18.7% / 29% | 22.2% / 30% | 11.8% / 25% | 23.8% / 29% |
+| (b) EW all + legs | 11.7% / 57% | 20.2% / 23% | 21.9% / 30% | 12.5% / 23% | 19.8% / 27% |
+
+Whole account B (60/25/15, 5-point band):
+- current: 2015–26 34.5% / DD 20%; 2021–26 25.2%;
+- (a): 35.7% / 19%; 25.7%;
+- (b): 33.5% / 19%; 23.1%.
+
+- **(a) Legs only** wins in 2014–26 thanks to US big tech, but is worse in 2002–13 and in every pre-2000 era (by 2–5 points/yr). Rejected.
+- **(b) Equal weight** gives slightly smaller drawdowns but 1–3 points/yr less return almost everywhere. Rejected.
+- **The top-5 picks stay.** In US history they add 1–5 points/yr over the alternatives. That they stopped working in the international pool after 2009 (batch 40) remains a warning, not a reason to drop them. The scorecard notes this.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

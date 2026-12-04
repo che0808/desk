@@ -525,6 +525,54 @@ Scripts: `b13.py`, `b13b.py`.
   - 2015–26: **32.3% / 18.5%**.
   - The 1x-core version scored 30.5% / 18% (2015–26) and 20.9% (2021–26).
 
+## Round: batch 14, making the no-margin version usable + why recent years look so good (2026-12-04)
+
+Scripts: `b14.py`, `b14b.py`, `b14c.py`, `liq.py`, `why_recent.py`, `check_sh.py`, `stream_holdings.py`; `signals.py` gains `NOMARGIN=1`.
+
+**1. Why 2015–26 looks better than earlier years (a fair worry):**
+
+| CAGR | 2015–17 | 2018–20 | 2021–23 | 2024–26 |
+|---|---|---|---|---|
+| SPY | 11.3% | 14.0% | 10.0% | 17.4% |
+| BTC trend sleeve | **181%** | 66% | 25% | 23% |
+| Core (2x funds, no margin) | 4.3% | 22.7% | 18.4% | 20.8% |
+| Mix 60/25/15 | 41.2% | 43.8% | 21.9% | 23.5% |
+| Same mix, BTC → T-bills | 4.2% | 24.2% | 14.3% | 17.8% |
+
+- Most of the extra comes from **Bitcoin's one-time growth from a small asset into a large one**. That edge has shrunk every period: 181% → 66% → 25% → 23%.
+- The rest comes from a **strong US stock market**: SPY made about 13%/yr since 2009, against a long-run average of about 10%.
+- Rates were near zero until 2022, so leverage was cheap.
+- The **dip rules only work since about 1990**; their best stretch, 2018–20, was mostly the COVID crash and rebound.
+- Core minus SPY by period: +2, −7, +9, +8, +3 points. The edge is real but uneven.
+- In a bad decade (2002–13, SPY about 5%/yr) the no-margin core still made about 12%/yr.
+- **Planning numbers:**
+  - A normal decade: about 15–22%/yr.
+  - A bad decade with no BTC boom: about 10%/yr.
+  - The 2015–20 figures should not be used for planning.
+
+**2. Liquidity of the 2x funds** (Yahoo 3-month median dollar volume; live bid/ask 2026-12-04 midday):
+- **Fine:** SSO (3bp, $250M/day), QLD (3bp, $417M), UGL (6bp, $121M), UWM (9bp, $18M), DIG (12bp), UYG (13bp), ROM (15bp), RXL (16bp), UCC (17bp), URE (19bp).
+- **Too thin:** UBT (28bp, $1M/day), UST (25bp), EFO (**109bp**), EET (33bp), UXI (78bp), UGE (44bp), UPW (40bp), UYM (36bp).
+- **Re-test with thin streams kept in the 1x fund:**
+  - Core 2002–26: **13.6%/DD 28%**, against 14.3%/28% with every stream in a 2x fund. Most of that 0.7-point gap would be lost to the thin funds' spreads anyway.
+  - 60/25/15 mix: 2021–26 **22.6%/DD 18%**; 2015–26 31.9%/18%.
+  - **Adopted** (liquid 2x funds only).
+
+**3. `NOMARGIN=1 python3 scripts/signals.py`** prints ticker-level holdings for 60% core / 25% BTC trend / 15% dip reserve:
+- The core uses at most 100% of its sleeve.
+- Each stream's current position comes from `stream_holdings.py`.
+- **Check:** applying those positions to the next day's returns reproduces every stream's backtest return on 250/250 days. Mismatches equal exactly the 0.10% trade cost on entry and exit days.
+- Status today: the oil filter is on (+52% y/y), so the core is in T-bills. BTC is below all three averages, so that sleeve is in T-bills too. Only the dip reserve is live (QQQ IBS fired today; off-switch ON).
+
+**4. New idea: credit-spread risk filter. REJECTED.**
+- The rule: move the core to T-bills when the Moody's Baa−10y spread (FRED BAA10Y, daily since 1986) is above its n-day average by more than k.
+- No setting improved the core's return/drawdown in **training (2002–13)**; the best was 0.57, below the unfiltered 0.60.
+- The setting picked on training improved the **test (2014–26)**: 16.0%/DD 23% vs 15.7%/28%. It also beat 98% of shuffled-timing nulls over 2002–26.
+- But in the **independent era 1987–2001** (real S&P 500), every setting made it worse:
+  - 2x S&P: 17.4%/DD 65% vs 19.0%/63% plain.
+  - One setting cut 27.7% to 10.7%.
+- Spreads did not warn before the 1987 crash. Not adopted.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

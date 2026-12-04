@@ -4,6 +4,9 @@ Run from research/ after update_prices.py, lt_suite.py, lib_build.py and ultimat
     python3 scripts/signals.py
 Prints stream weights (as % of the account), leverage, oil-filter status and recent performance.
 Information only; it never places trades.
+
+NOMARGIN=1 python3 scripts/signals.py  -> no-margin version (README batch 13-14): 60% core / 25% BTC trend / 15% dip reserve,
+core capital capped at 100% of its sleeve, liquid 2x funds instead of 1x where the backtest did so, ticker-level holdings.
 """
 import sys, io, contextlib
 import numpy as np, pandas as pd
@@ -62,6 +65,37 @@ for k, v in final.items():
 print(f"  {final.sum():7.1%}  TOTAL")
 u = pd.read_pickle("ext/ult2.pkl")["vt30"]
 print(f"\nMachine (vt30, before oil/1.5x) last months: " + " ".join(f"{i.strftime('%b')}:{x:+.1%}" for i, x in u.iloc[-4:].items()))
+
+NOMARGIN = os.environ.get("NOMARGIN") == "1"
+if NOMARGIN:
+    import json, urllib.request
+    from stream_holdings import holdings, to_tickers, DAILY
+    exec(open("scripts/lt_engine.py").read().split("DIV =")[0])  # C = latest closes
+    def ybars(sym, rng="1y"):
+        d = json.load(urllib.request.urlopen(urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d",
+                      headers={"User-Agent": "Mozilla/5.0"}), timeout=30))["chart"]["result"][0]
+        return pd.Series(d["indicators"]["quote"][0]["close"], index=pd.to_datetime(d["timestamp"], unit="s").normalize()).dropna()
+    CORE_W, BTC_W, DIP_W = 0.60, 0.25, 0.15
+    gb = ybars("GBTC"); bt = ybars("BTC-USD")
+    H, t_px, t_me = holdings(C, gb)
+    tot_nm = 0.0 if spike else min(Lvt * LEV, 1.0)          # no margin: core capital <= 100% of its sleeve
+    sw = (w * tot_nm * CORE_W)[lambda x: x > 0]               # stream -> fraction of ACCOUNT
+    tk = to_tickers(H, sw.to_dict())
+    btc_frac = sum(float(bt.iloc[-1] > bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
+    print("\n=== NO-MARGIN VERSION (60% core / 25% BTC trend / 15% dip reserve) ===")
+    print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its 60%.")
+    if spike: print("  Oil spike -> the whole core sleeve (60% of account) sits in T-bills / a money-market fund.")
+    print("Core holdings (% of whole account):")
+    for k, v in tk.items(): print(f"  {v:6.1%}  {k}")
+    core_cash = CORE_W - sum(tk.values())
+    print(f"  {core_cash:6.1%}  T-bills / money market (core's uninvested part)")
+    daily = [s for s in sw.index if s in DAILY]
+    if daily: print("  Daily-rule streams in the mix (re-check these each day):", ", ".join(daily))
+    print(f"BTC trend sleeve: price above {int(btc_frac*3)}/3 of its 20/50/100-day averages -> hold {btc_frac*BTC_W:.1%} of account in bitcoin "
+          f"(spot BTC or a spot bitcoin ETF), {(1-btc_frac)*BTC_W:.1%} in T-bills. Check daily.")
+    print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into SSO (rule A/C) or QLD (rule B), "
+          f"at most the whole reserve (= 30% SPY/QQQ exposure).")
+    print("Liquid 2x funds only (SSO QLD UGL UWM URE ROM UYG DIG RXL UCC); thin ones (UBT UST EFO EET UXI UGE UPW UYM) replaced by the 1x fund. Use limit orders.")
 
 # Dip-buy add-on: see scripts/dip_signals.py (run daily at ~3:45pm ET). Summary of where SPY/QQQ stand:
 import subprocess

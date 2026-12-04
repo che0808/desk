@@ -1305,6 +1305,54 @@ What this means:
 
 **PLAYBOOK change:** the planning numbers are lowered and explained. A normal decade is now **about 12–20%/yr** (was 15–22%), with the low end equal to a same-risk S&P. The bad-decade number (about 10%) is unchanged.
 
+## Round: batch 40, independent test on 14 international markets (2026-12-04). SOBERING
+
+Script: `scripts/b40.py`. Batch 39 said the edges need evidence from data that was never searched. Here the **same fixed rules (no tuning)** run on 14 international stock indices (Yahoo daily price indices + 2.5%/yr dividend approximation; cash and borrowing at US T-bills).
+
+**1. 2x index fund + 200-day trend vs buy & hold levered to the same volatility.** Each market runs from its own start date. "Own 1st/2nd half" is the extra return per year in the first and second half of that market's own history.
+
+| Market | Start | B&H | 2x + trend | Same-risk B&H | Own 1st half | Own 2nd half | Smaller drawdown? |
+|---|---|---|---|---|---|---|---|
+| Japan | 1971 | 9.0% / DD 73% | 11.1% / 54% | 9.5% / 85% | +3.9% | −0.5% | yes |
+| UK | 1985 | 7.9% / 49% | 3.6% / 70% | 8.7% / 59% | −1.2% | −8.6% | no |
+| Germany | 1989 | 10.8% / 71% | 13.9% / 60% | 12.3% / 82% | +5.0% | −1.7% | yes |
+| Hong Kong | 1988 | 8.7% / 64% | 10.2% / 61% | 9.2% / 75% | +4.6% | −2.1% | yes |
+| Canada | 1980 | 8.9% / 49% | 12.9% / 45% | 9.9% / 59% | +7.7% | −1.7% | yes |
+| France | 1991 | 6.9% / 63% | 7.1% / 49% | 7.2% / 72% | +6.1% | −6.5% | yes |
+| Switzerland | 1991 | 9.0% / 53% | 10.4% / 66% | 10.2% / 63% | +7.2% | −6.4% | no |
+| Netherlands | 1993 | 8.5% / 67% | 10.3% / 60% | 9.3% / 76% | +8.4% | −6.2% | yes |
+| Euro Stoxx 50 | 2008 | 5.1% / 52% | 3.4% / 55% | 5.3% / 57% | −1.0% | −2.8% | yes |
+| Australia | 1993 | 7.2% / 52% | 4.6% / 45% | 8.1% / 63% | +0.4% | −7.3% | yes |
+| Korea | 1997 | 12.6% / 54% | 14.5% / 71% | 14.5% / 68% | +8.7% | −7.7% | no |
+| Taiwan | 1998 | 8.7% / 65% | 12.4% / 60% | 9.8% / 78% | +2.5% | +2.6% | yes |
+| Brazil | 1994 | 16.9% / 64% | 19.1% / 71% | 19.8% / 78% | +8.8% | −8.2% | yes |
+| Mexico | 1992 | 14.5% / 48% | 16.1% / 65% | 18.1% / 62% | +2.4% | −5.5% | no |
+
+By calendar period, extra return of 2x+trend over same-risk buy & hold:
+
+| Period | Markets | Trend wins in | Median extra/yr | Median drawdown difference |
+|---|---|---|---|---|
+| 1980–99 | 11 | 36% | −4.6% | −7 points (smaller) |
+| 2000–09 | 13 | 92% | +7.6% | −13 points (smaller) |
+| **2010–26** | 14 | **0%** | **−6.5%** | +5 points (larger) |
+
+**2. Picking the top-5 strategies** on the international pool (each market's B&H, 1x+trend, 2x+trend; from 1991):
+- 1991–2008: equal weight 13.5% / DD 24%; top-5 by 12m 20.2% / 41%; by 3m 18.3% / 40%.
+- 2009–26: equal weight 7.7% / 16%; top-5 by 12m 7.2% / 41%; by 3m 8.7% / 36%.
+
+Strategy momentum worked before 2009 and did not afterwards, with much deeper drawdowns.
+
+**What this means (independent evidence, so it carries more weight than in-sample results):**
+- **The 200-day trend on 2x funds is mainly crash insurance, not a return engine.**
+  - It wins big in decades with long bear markets (2000–09).
+  - It loses about 4–7 points/yr to a same-risk buy & hold in normal or V-shaped markets. It lost in every one of 14 markets in 2010–26.
+  - The US core's good 2010–26 result rests on the US/tech boom and the oil filter, not on trend.
+- Over full histories it roughly ties a same-risk buy & hold (median +0.1%/yr), with smaller drawdowns in 10 of 14 markets.
+- Combined with batch 39, the honest conclusion is: **expect roughly same-risk-index returns with smaller crashes in long bear markets. Do not expect a reliable extra return.**
+- Caveats: price indices plus an assumed dividend; US T-bill financing (local rates differ, e.g. Japan ~0%, Brazil much higher); a few data gaps (Taiwan).
+
+**PLAYBOOK change:** "Why you should NOT expect those numbers" now says this. The planning guidance says to plan near the **low end** of 12–20%/yr.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

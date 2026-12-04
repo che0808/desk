@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 39", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 40", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -79,9 +79,12 @@ Expect roughly 25–45 orders a month (README batch 19).
 - The US stock market made about 13%/yr since 2009, against about 10% over the long run. Borrowing was nearly free until 2022.
 - SIMPLE's edge over the full core was a 2014–26 effect (big US tech). Before 2014 the diversified version was as good or better.
 - The dip rules only work since about 1990.
+- **Outside the US, the same 200-day trend rule on 2x funds lost to a same-risk buy & hold in all 14 markets tested in 2010–26**, and in most of them in 1980–99. It won clearly only in 2000–09, a decade of long bear markets (batch 40).
+  - Trend is mainly crash insurance, not a reliable source of extra return.
+  - Picking the top-5 strategies also stopped working internationally after 2009.
 
 **Planning numbers:**
-- **A normal decade: about 12–20%/yr** (lowered in batch 39).
+- **A normal decade: about 12–20%/yr** (lowered in batch 39). **Plan near the low end** (batch 40).
   - The low end is roughly what an S&P 500 fund at the same risk would earn.
   - The extra on top depends on the edges continuing. They are supported by pre-2000 and random-timing tests, but after this much searching they are *not* statistically proven (README batch 39).
 - **A bad decade with no BTC edge: about 10%/yr** (still above the S&P in past bad decades).

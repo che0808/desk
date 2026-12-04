@@ -1060,6 +1060,36 @@ Core only, 2002–2026 (2008 included; BTC with no edge, safeguard on; `b31c.py`
 - No 3- or 5-year stretch lost meaningful money, against −15%/yr for the stock market over its worst 3 years.
 - **Lesson: judge the system over 3+ years.** A bad first year is normal and not a reason to quit. The stop rules in the PLAYBOOK (trailing SPY by >15 points over 12 months; drawdown >40%) are set beyond these normal bad years.
 
+## Round: batch 32, 12-month lookback for the margin core; 12-minus-1 momentum (2026-12-04)
+
+Script: `scripts/b32.py` (`margin` / `simple` in the sim folder, `proxy` from `research/`).
+
+**Margin version, full core** (1.5x, cap 2.5, breaker, oil filter; top-5 boost by lookback):
+
+| Lookback | 2002–13 | 2014–26 | 2002–26 |
+|---|---|---|---|
+| 3 months (old) | 13.6% / DD 26% | 21.7% / 30% | 17.7% / 30% |
+| 6 months | 14.1% / 25% | 21.3% / 29% | 17.8% / 29% |
+| **12 months** | **13.8% / 25%** | **24.0% / 27%** | **19.0% / 27%** |
+| 12−1 months (skip the latest month) | 13.3% / 22% | 23.1% / 30% | 18.2% / 30% |
+
+**SIMPLE** (12 months adopted in batch 31): 12−1 months 13.3% / 21% · 20.6% / 29% · 17.0% / 29%, vs 12 months 12.8% / 21% · 20.8% / 28% · 16.9% / 28%. No consistent gain.
+
+Pre-2000 proxy (batch 22 pool):
+
+| Version, lookback | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| Full 3m | 15.4% / 60% | 23.1% / 33% | 23.7% / 32% | 13.2% / 24% | 15.1% / 34% |
+| Full 12m | 14.7% / 66% | 23.4% / 26% | 24.4% / 31% | 13.2% / 27% | 16.6% / 30% |
+| Full 12−1m | 13.4% / 72% | 22.2% / 25% | 23.2% / 31% | 12.9% / 26% | 15.6% / 31% |
+| SIMPLE 12m | 12.5% / 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| SIMPLE 12−1m | 11.1% / 71% | 20.9% / 29% | 23.4% / 32% | 12.3% / 25% | 20.1% / 31% |
+
+- **12 months for the margin core: adopted.** It improves both real halves, with a lower drawdown (27% vs 30%). In the proxy it is better or equal in 1950–2026, but worse in 1929–49 (the Depression: 14.7% vs 15.4%, drawdown 66% vs 60%). That is the one exception, and it is recorded here.
+- **12−1 months: rejected.** It is worse than plain 12 months in every proxy era for both versions, and mixed in real data.
+- `signals.py` now ranks the top-5 by 12-month return in both versions. The vol-target estimate still uses the old machine series; it only sets the size.
+- Two batches in a row picked "12 months", so be wary of the combined selection effect. Budget the margin core at about 18%/yr, not 19%.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

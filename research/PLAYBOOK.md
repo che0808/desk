@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 44", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 45", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -148,7 +148,7 @@ Each ingredient, judged on data it was tuned on, on US history before 2000, and 
 | Ingredient | In-sample (US, 2002–26) | US before 2000 | Other markets / assets | Verdict |
 |---|---|---|---|---|
 | 2x index fund + 200-day trend | Strong | Beat the market 1927–99 | 14 countries: about a tie overall; lost in all 14 in 2010–26; won in 2000–09 (b40) | **Crash insurance only.** Expect same-risk-index returns with smaller drops in long bear markets |
-| Top-5 strategies by 12-month return | +1–2 pts/yr vs 3-month (b31–32) | Proxy: as good or better 1950–2026 | International pool: worked 1991–2008, not 2009–26 (b40) | **Unconfirmed recently** |
+| Top-5 strategies by 12-month return | +1–2 pts/yr vs 3-month (b31–32) | Proxy: adds 1–5 pts/yr over trend legs or equal weight in every era 1929–2013 (b45) | International pool: worked 1991–2008, not 2009–26 (b40) | **Supported in US history; unconfirmed recently abroad**. Kept (b45) |
 | Oil filter | Big help (2008, 2022) | Beat 99% of random timings since 1950; cost the core in 1977–99 | 14 countries: helped 11, beat random timing; cost every market in the 1990s (b41) | **Supported, but lumpy:** can lag for a decade |
 | Circuit breaker (−25% in 20 days) | Small help | — | — | Supported as damage control only (tighter versions fail, b36) |
 | BTC trend sleeve | Huge 2015–20, about 23%/yr 2024–26 | n/a (BTC exists since 2010) | 8 other coins: beat holding in 7, but only 4 of 8 in about 2022–26; fails on commodities (b43) | **Crypto crash-avoider, fading** |

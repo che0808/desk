@@ -463,6 +463,30 @@ Script: `b10.py`. Settings: realistic margin T-bill + 3%, chosen settings, one r
 - **The full pool is optimistic for 2014–26.** It sits near the 90th percentile of random half-pools, so roughly **3 points a year of the recent core return may come from hindsight in building the pool**. A fairer expectation for the core is about 20%/yr, not 23%.
 - **Overlap note:** the pool already contains a "Bitcoin (GBTC) trend" stream and an "SPY RSI2 dip-buy" stream. The BTC sleeve and the RSI(2) add-on therefore add more of things the core already holds a little of.
 
+## Round: batch 11, a conservative realistic expectation (2026-12-04)
+
+Scripts: `b11.py`, `b11b.py`. All runs use margin at T-bill + 3%, the dip trio via SSO/QLD with the 3-year off-switch, and (C) the core cut by 3%/yr for the hindsight found in batch 10.
+
+| Setup | 2015–26 | 2021–26 | Worst year |
+|---|---|---|---|
+| A. As backtested | 45.0% / DD 25% | 32.1% / 25% | −18% |
+| B. + off-switch | 44.2% / 25% | 31.7% / 25% | −18% |
+| **C. B with the core haircut** | **41.2% / 26%** | **28.9% / 26%** | −19% |
+| C without the BTC edge (sleeve earns T-bills) | 19.9% / 25% | | |
+| SPY buy & hold | 13.1% / 34% | 13.6% / 24% | −18% |
+
+**Monte Carlo** (10,000 five-year paths, 12-month blocks of real monthly returns; $10,000 start):
+
+| Scenario | 10th pct | Median | 90th pct | Drop > 30% | Drop > 40% |
+|---|---|---|---|---|---|
+| C, resampling 2015–26 (includes BTC's 2017/2020 manias, optimistic) | $25,157 | $62,984 | $177,263 | 6% | 0% |
+| **C, resampling 2021–26 only** | $17,413 | **$32,953 (~27%/yr)** | $59,667 | 10% | 1% |
+| **C with no BTC edge** | $14,725 | **$26,358 (~21%/yr)** | $49,135 | 4% | 0% |
+| Core alone 2002–26 incl. 2008 (haircut) | $11,736 | $20,081 (~15%/yr) | $35,822 | 10% | 2% |
+| SPY 2002–26 | $10,287 | $17,107 (~11%/yr) | $24,253 | 24% | 16% |
+
+**Honest expectation: roughly 20–30%/yr, not 44%.** The upper part of the backtest comes from Bitcoin's early manias. Even if the BTC edge disappears, the rest still makes about 20%. A losing calendar year within any 5 years is likely (56–74% of paths). Twelve-month blocks understate long drawdowns, so real drops can be bigger than shown.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

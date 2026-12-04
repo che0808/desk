@@ -2048,6 +2048,27 @@ Script: `scripts/b72.py`. When no US dip trade is open, the idle reserve trades 
 - The local-index edges in batches 70–71 do not carry over to **US-listed** foreign ETFs. These trade while their home markets are closed, so their US-hours prices partly reflect the next day's foreign moves, and the short-term reversal pattern is lost. Costs on the smaller funds add to it.
 - Rejected.
 
+## Round: batch 73, RSI(2) dip rule on US small caps (2026-12-04). REJECTED
+
+Script: `scripts/b73.py`. Rule A on IWM, traded via UWM (B) or TNA (C) with the dip reserve, as a 4th rule.
+
+Edge per day in a trade vs all days, Fama-French size portfolios:
+
+| Portfolio | 1929–59 | 1960–89 | 1990–2026 |
+|---|---|---|---|
+| Small 30% | −6.6 bp | −27.3 bp | −6.7 bp |
+| Middle 40% | −8.9 bp | −21.5 bp | −0.8 bp |
+| Large 30% | −5.3 bp | −6.8 bp | +12.8 bp |
+
+IWM: 2001–13 +12.2 bp; 2014–26 +3.1 bp.
+
+Whole account:
+- B: 2015–20 43.8% vs 44.3%; 2021–26 24.3% vs 25.2%.
+- C: 49.2% vs 50.0%; 28.0% vs 28.5%.
+
+- Worse in both halves. Before 1990, buying short-term dips *lost* money in every size group: daily returns then trended rather than reverted, especially in small caps.
+- The dip edge is a large-cap, post-1990 phenomenon, consistent with batches 49 and 59. Rejected.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

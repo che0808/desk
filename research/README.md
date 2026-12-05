@@ -2650,6 +2650,18 @@ Abroad (median, markets positive):
 
 **No change.** Rule C keeps its 3-year off-switch, which is currently OFF.
 
+## Batch 105: run dip rule B (QQQ IBS, US-only evidence) in 2x QLD instead of 3x TQQQ in Version C — rejected
+
+Rule B is the one dip rule whose edge we only have US evidence for, so I tested trading it at 2x as a risk control, keeping everything else in Version C the same (rules A and C in UPRO, calendar trades on).
+Pre-registered: adopt only if the worst drop and the worst year both improve by at least 1 point while 2015–26 growth falls by less than 0.5 point.
+
+| Version C | 2015–20 | 2021–26 | 2015–26 | Worst drop | Worst year |
+|---|---|---|---|---|---|
+| current (all dip trades 3x) | 52.4% | 30.3% | 41.0% | 24.2% | −13.4% |
+| rule B in 2x QLD | 49.9% | 29.7% | 39.5% | 23.8% | −11.7% |
+
+The worst year improves (1.8 points), but the worst drop barely moves (0.4 point) while growth falls 1.5 points a year. The account's big drops come from the trend legs and BTC, not from one-day rule B trades, so cutting rule B's size mostly cuts return. **No change.** Anyone who wants less risk should use Version B rather than trim one rule. Script: `scripts/b105.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

@@ -2970,6 +2970,16 @@ The user asked earlier for the maximum-return version. This redoes that table on
 - The bigger reserve (25%) adds a little in both periods. The bigger BTC share adds only in the boom. This matches batch 94: above 25%, BTC is a bet on Bitcoin repeating 2015–17.
 - **The new max (40/35/25) is about 7 points a year above C on 2015–26**, with a 3.5-point deeper worst drop and a 4-point worse worst year. Its long-history support is no better than C's, so **C stays the recommended aggressive version**. The max rows are listed for anyone who knowingly wants a bigger bet on Bitcoin. Script: `scripts/b120.py`.
 
+## Batch 121: dry run of the weekly pipeline before the forward paper test (starts 2026-12-07) — runs clean; one instruction fixed
+
+Every step the weekly scheduled task runs was executed today: `update_prices.py` (data through 2026-12-04), `lt_suite.py`, `lib_build.py`, `ultimate.py`, `ult2.py`, `signals.py` for A / B / C / full no-margin, and `dip_signals.py` with and without `BOOST=1`. All exit cleanly. Current state:
+- **Oil filter: SPIKE** (WTI Sep 2026 +52% y/y), so every version's core is in T-bills. Version C prints its new 55/25/20 split.
+- **BTC:** below all three averages, so the sleeve is in T-bills. Safeguard ON (trailing 3 years +87% vs T-bills +12%).
+- **Dip rules:** off-switches A ON, B ON, C OFF (−4.0%). SPY is below its 200-day average, so rule A cannot fire.
+- **Calendar dates:** pre-holiday buy 2026-12-23, sell 12-24; turn-of-month buy 12-30, sell at the close of the 3rd trading day of January.
+
+**Fixed:** the dip-check sizing text was written for the margin version ("0.5x of account… half size"). Its Version C line said "same dollar amount as the 2x trade", which no longer matched the 20% reserve. The backtests (batches 12–120) put the **whole dip reserve** into the fund when a rule fires and split it if two fire. `dip_signals.py` now prints exactly that: B, 15% of the account in SSO/QLD; C, 20% in UPRO/TQQQ; A keeps its margin sizing. The PLAYBOOK line is clarified the same way. No rule changed; only the wording now matches what was tested.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

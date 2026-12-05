@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 114", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 121", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -32,7 +32,7 @@ python3 scripts/ultimate.py && python3 scripts/ult2.py
   - **A.** SPY RSI(2) below 10 and SPY above its 200-day average: buy, then sell at the first close above the 5-day average. *Confirmed abroad (batch 70): positive in 10–11 of 14 foreign markets, but about half the US size.*
   - **B.** QQQ closes in the bottom 20% of its day's range: buy, sell at the next close. *Unconfirmed (batch 42): it failed on 14 international markets and may be a US-only or data-mined effect. It is optional; skipping it costs about 1–2 points/yr in the 2021–26 backtest.*
   - **C.** Monday and SPY is down: buy, sell at Tuesday's close. *Confirmed abroad (batch 71): positive in 13 of 14 foreign markets in 2010–26.*
-  - Use SSO/QLD at half size.
+  - Version A (margin): SSO/QLD at half size. **Versions B and C:** when a rule fires, the whole dip reserve goes in (B: 15% of the account in SSO/QLD; C: 20% in UPRO/TQQQ). Split it equally if two rules fire. This is how the backtests size it (clarified in batch 121).
 - **Optional calendar trades for Version B too** (batch 87): when no dip trade is open, put the dip reserve in **SSO** for the turn-of-month days and for the last session before each NYSE holiday. Same rules as Version C's options, with SSO instead of UPRO. Whole account 2015–26: 35.8% / DD 19% vs 34.5% / 20%, better in 2015–20 (45.4% vs 44.3%) and 2021–26 (26.8% vs 25.2%). Before 2000 (batch 87, simulated 2x S&P), these days beat the same number of random days in 1950–2009 every time, but since 2010 only in about 3 of 4 random draws, and abroad the effects have faded since 2010 (batches 71, 79). Expect about 0 to +0.5 points a year. Skip them if you want the simplest routine. Also skip them if your all-in trading cost is above about 10 bp per side (batch 88: at 20 bp the gain is gone), and use the printed dates, because entering a day late lost the gain in 2021–26. `python3 scripts/dip_signals.py` prints the dates. *Alternative (batch 97):* the calendar trades can use QLD (B) or TQQQ (C) instead of SSO/UPRO. That is about +0.5 points a year in 2015–26 with about 1 point more drawdown: the same edge with more risk, not a better one.
 
 Optional extras, both tested and neither recommended as the default:

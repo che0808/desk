@@ -3026,6 +3026,22 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 152: expected returns from today's expensive starting point (Shiller CAPE)
+
+Script: `scripts/b152.py`. Every 5- and 10-year window of the long-history account model (1950–2026; BTC-like sleeve at T-bills; no haircut), grouped by the S&P's Shiller CAPE at the start (quintiles since 1950; "priciest" = CAPE above about 26.7; the latest CAPE in the data file is 35.2, Sep 2024).
+
+| 10-year windows (median CAGR) | cheapest | 2 | 3 | 4 | **priciest** |
+|---|---|---|---|---|---|
+| S&P 500 (with dividends) | 15.1% | 12.7% | 10.8% | 9.6% | **5.7%** |
+| C (worst window) | 24.8% (+20.1%) | 22.0% (+10.8%) | 19.7% (+11.1%) | 16.9% (+12.1%) | **12.4% (+6.4%)** |
+| B (worst window) | 20.6% (+16.5%) | 18.2% (+10.0%) | 16.2% (+10.2%) | 13.4% (+9.7%) | **9.5% (+5.1%)** |
+
+5-year windows from the priciest quintile: C 13.6%, B 11.2%, S&P 8.6% (median); C beat the S&P in 97% of them, B in 91%.
+
+- **The system's return falls with valuations, roughly point for point with the S&P's.** The trend rules beat the market from every starting point, but they do not turn an expensive market into a cheap one.
+- The priciest 10-year windows (n = 87 overlapping months) come almost entirely from 1997–2001 starts, i.e. essentially one episode. Treat the numbers as a warning, not a forecast.
+- **Planning change (honesty fix, PLAYBOOK):** if the next decade resembles past expensive starts, expect about 10–14%/yr for C and 8–11% for B before tax (vs about 16–20% and 13–17% unconditionally after the 2-point haircut, batch 139). The 20%/yr goal then needs the BTC sleeve to keep working or more leverage than C uses.
+
 ## Batch 151 (new direction): 3x only when the market has not been choppy — rejected
 
 Script: `scripts/b151.py` (built on batch 55's harness: 14 foreign indices and the US proxy). Batch 54 found 3x funds bleed in sideways markets, and batch 55's trend-*strength* switches could not see that coming. This tries choppiness *memory*: count the 200-day crossings over the last 2 years; hold 3x only if there were at most 4 (CH4) or 8 (CH8), otherwise 2x. Pre-registered: the foreign median must beat plain 3x in the full history and in 2010–26, and the US proxy must be within 0.2 point of 3x.

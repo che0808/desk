@@ -3026,6 +3026,23 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 126: how much trading cost the dip reserve can take (no change)
+
+Robustness check, nothing to adopt. The model charges 0.04% per side on each dip and calendar trade. I re-ran the real 2015–26 account with 0.10%, 0.15%, 0.20% and 0.30% per side (`scripts/b126.py`, run from the scratchpad).
+
+| 2015–26 whole account | 0.04% | 0.10% | 0.15% | 0.20% | 0.30% |
+|---|---|---|---|---|---|
+| C, dip rules only | 40.4% | 38.2% | 36.1% | 34.5% | 32.1% |
+| C, dip + calendar | **42.3%** | 39.9% | 37.8% | 35.6% | 31.9% |
+| B, dip rules only | 34.5% | 33.6% | 32.8% | 31.8% | 29.9% |
+| B, dip + calendar | **35.8%** | 33.9% | 32.5% | 31.0% | 29.1% |
+
+With the reserve left in T-bills: C 31.4%, B 31.1%.
+
+- **The dip rules survive realistic costs.** Even at 0.30% per side, C's reserve still adds about 0.7 points over T-bills (32.1% vs 31.4%). But each 0.05% of extra cost removes roughly 1.5–2 points from C. Trading costs matter more than any rule tweak tested since batch 96.
+- **Calendar trades are the cost-sensitive part.** In C they add about 1.7 points up to 0.15%, 1.1 at 0.20%, and nothing at 0.30%. In B they add 1.3 at 0.04%, 0.3 at 0.10%, and lose money from 0.15%. This matches batch 88, so the PLAYBOOK rule stays: skip calendar trades if your all-in cost is above about 0.10% per side.
+- **Practical point:** UPRO, TQQQ, SSO and QLD have spreads of about 0.01–0.03% and market-on-close orders cross no spread. So 0.04% is realistic for a commission-free broker. Paying a spread on market orders during the day, or a per-trade fee on a small account (for example $1 on a $2,000 order is 0.05%), is what would push costs into the range where the edge shrinks.
+
 ## State of the research after 125 batches (2026-12-05)
 
 This updates the 95-batch summary below; the earlier one is kept for the record.

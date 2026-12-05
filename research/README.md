@@ -3038,7 +3038,7 @@ Script: `scripts/b147.py` (second half). Every time the long-history account mod
 | Next 12 months after first hitting −20% | +1% to +54% (median about +25%); never negative | +28% to +39% |
 
 - C's long one was 1999–2002 (4.2 years to recover). Its worst follow-up year was 1973–74 (+1%).
-- Selling after a drop has been tested many times and always lost (batches 15, 18 and 30). **These numbers are for staying the course, not a new rule.** For C, a fall of 20–25% is a normal event, not a sign that the system broke. The 35–40% planning figure (batch 130) still stands for a crash that the oil filter does not catch.
+- Selling after the system falls was tested early on (equity-curve exits and drawdown cuts; section 'Round: maximizing the system') and lost 2-30%/yr. **These numbers are for staying the course, not a new rule.** For C, a fall of 20–25% is a normal event, not a sign that the system broke. The 35–40% planning figure (batch 130) still stands for a crash that the oil filter does not catch.
 
 ## Batch 147 (planning aid): projections with monthly contributions
 

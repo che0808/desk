@@ -3010,6 +3010,22 @@ Pre-registered: change the cap only if the whole account is better in both 2015�
 - 2.0 is lower in both halves. 3.0 earns the same over 2015–26 but its worst drop goes from 24% to 30%. Its core alone also drops 38% vs 33% in 2014–26.
 - **No change; the 2.5 cap is still the sweet spot** with the bigger reserve. Script: `scripts/b123.py`.
 
+## Batch 124: the oil filter's threshold for 3x legs (+15% / +25% / +35% / none) — keep +25%
+
+The oil filter (core to cash when 2-month-lagged WTI is more than 25% above a year earlier) was chosen on the original margin machine. This checks whether the threshold still fits Version C's 3x legs, using the SIMPLE proxy since 1950. Batch 29 already covered re-entry hysteresis, so only the threshold is tested here.
+Pre-registered: change C's threshold only if it beats +25% in every era since 1950, with no deeper worst drop in any era.
+
+| SIMPLE proxy | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1950–2026 | Time in cash |
+|---|---|---|---|---|---|---|
+| C (3x legs), +15% | 26.5% / DD 33% | 24.5% / 38% | 11.7% / 31% | 23.4% / 39% | 22.5% / 39% | 23% |
+| **C, +25% (current)** | 26.0% / 33% | **28.0%** / 38% | **14.8%** / 31% | 22.8% / 39% | **24.0%** / 41% | 17% |
+| C, +35% | 26.0% / 33% | 26.9% / 38% | 11.8% / 35% | 23.5% / 39% | 23.2% / 46% | 13% |
+| C, no filter | 25.9% / 33% | 34.0% / 38% | 11.0% / **63%** | 23.0% / 39% | 25.1% / **63%** | 0% |
+| B (2x legs), +15% / +25% / +35% / none, 1950–2026 | | | | | 19.6% / 20.9% / 20.4% / 22.0% | |
+
+- Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
+- **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (1973–74, 2008, 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

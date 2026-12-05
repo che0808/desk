@@ -2583,6 +2583,29 @@ Idea: the trend legs use 3x funds only in pre-election years and 2x otherwise. P
 - Year 3 is strong, but the other years are positive too, so being more levered only then adds little.
 - With only 24 presidential cycles, the pattern is too thin to trade on.
 
+## Batch 102: is dip rule A's RSI(2) < 10 threshold a knife-edge? — no, the effect is smooth (no change)
+
+A robustness check, not a tweak. Script: `scripts/b102.py`. Entry at RSI(2) below 5, 10, 15 or 20 (above the 200-day average); exit on a close above the 5-day average.
+
+| S&P, excess per year at 1x (bp per day held) | < 5 | **< 10 (current)** | < 15 | < 20 |
+|---|---|---|---|---|
+| 1950–69 | −1.5% (−6.4) | −1.7% (−4.4) | −2.0% (−4.3) | −2.9% (−5.3) |
+| 1970–89 | +0.6% (+3.4) | +0.4% (+1.1) | −1.5% (−3.5) | −3.2% (−6.4) |
+| 1990–2009 | +3.6% (+24.9) | +5.1% (+17.7) | +4.7% (+11.2) | +5.1% (+10.3) |
+| 2010–26 | +2.7% (+17.5) | +3.3% (+10.9) | +4.2% (+9.8) | +4.3% (+8.1) |
+
+Abroad (median bp per day held; markets positive):
+- **< 5:** +10.1, 12 of 13 (1990–2009); +8.6, 13 of 14 (2010–26).
+- **< 10:** +5.6, 9 of 13; +7.0, 12 of 14.
+- **< 15 and < 20:** +3 to +6, 9 of 13 and 12 of 14.
+
+**Findings:**
+- The deeper the dip, the bigger the bounce per day held, in the US since 1990 and in nearly every foreign market. It is a smooth effect, not a lucky number.
+- A stricter threshold trades less, while a looser one trades more for a weaker edge per day. Per year, 10 sits in the middle.
+- Before 1970 there was no edge at any threshold (the off-switch handles that).
+
+**No change.** This is reassuring evidence that rule A is real and not curve-fit to 10.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

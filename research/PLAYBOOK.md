@@ -139,7 +139,7 @@ Expect roughly 25–45 orders a month (README batch 19).
   - 20.5% at + 0.5%.
   A broker with a low-cost margin tier is worth about +1 point/yr over a typical retail rate. Box-spread financing is cheaper still, but not for beginners.
 - **A bear market without an oil spike** (batch 35):
-  - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–35% in 2022** (about 20–25% of the whole account).
+  - 2022 looks flat in the backtest only because the oil filter had the core in cash. Without it, the cores would have lost about **30–38% in 2022** (about 29–34% of the whole account, with BTC also falling that year; batch 130 corrected the earlier 20–25% estimate).
   - **Version C rechecked (batch 130):** with the oil filter off, C's core loses 38% in 2022 and 20% in 2008 (its worst drop rises from 26–33% to 44%). The whole C account (55/25/20) would have lost about **34% in 2022** (29% even if BTC had been flat), with a worst drop of about 40% instead of 24%. Plan for a 35–40% drop in C the next time stocks fall without an oil spike first.
   - Version B, same test: whole account about **−29% in 2022** (instead of −11.5%), worst drop about 35% instead of 19%.
   - A stock bear market with rising rates but no oil spike is the main weakness left. No tested fix helped (batches 35–36). The only real lever is less leverage: no-margin Version B, or Version A with an exposure cap of 2.0.

@@ -3026,6 +3026,29 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 132: a script for the forward paper test
+
+The forward paper test (hypothetical $10,000 per version from 2026-12-07) is the only check that is truly out of sample. Until now the weekly task would have worked out the hypothetical accounts by hand each week. That is error-prone, and different runs could use slightly different assumptions. Two changes fix it:
+
+- `scripts/signals.py`: with `TARGETS_OUT=<file>`, the no-margin versions (B, C, FULL) also write their targets as JSON: tickers as a share of the account, plus sleeve weights, oil and safeguard status. The printed output is unchanged.
+- **New `scripts/paper_log.py`.** It appends each week's targets to `data/paper_targets.jsonl`, then recomputes every version day by day from the start using real closing prices, and appends one row per version to `data/paper_log.csv`. Both files are append-only. The model follows the backtest rules:
+  - New targets take effect at Monday's close (the first trading day after the data date).
+  - The core holds the target tickers and lets them drift until the next week. The whole core is re-set each week, since batch 128 found the 4 tranches make little difference.
+  - The BTC sleeve is re-set at each NYSE close to the 20/50/100-day score, invested through IBIT.
+  - Dip rules A/B/C, each with its 3-year off-switch, use the whole reserve (SSO/QLD for B and FULL, UPRO/TQQQ for C).
+  - Sleeves are re-set at month-end only when one is more than 5 points off.
+  - Idle cash earns the 13-week T-bill; trades cost 2bp per side. SPY buy-and-hold is tracked from the same first close.
+- **Not modelled:** the optional calendar trades, the daily breaker, intraday fills, taxes, and Version A (margin).
+
+**Checks run** (in a test folder, not the real log):
+- **Backdated run from 2026-06-01** with made-up targets (60% SSO/QLD for B, 55% UPRO/TQQQ for C; then an empty core from September): no errors. B −6.4% vs SPY −3.5% (SSO −10.9% and QLD −27.2% over the same period).
+- **Hand check:** the drifting core, the BTC sleeve on its own (+14.0%) and the dip reserve on its own (+16.0%) add up to −5.5% before costs and month-end re-sets. That is within about 1 point of the script's −6.4%.
+- **Off-switch match:** rule C's off-switch reads −4.0% (OFF), the same as `dip_signals.py`.
+- **Re-runs:** running twice does not duplicate rows.
+- **Live start:** with today's real targets (oil spike, so the core is in cash), every version correctly reports "not started yet", because the first targets take effect at the close on 2026-12-07.
+
+The weekly task now runs this script and reports its numbers.
+
 ## Batch 131: managed-futures insurance against the no-oil crash, re-checked for Version C (stays optional)
 
 Batch 130 showed that C's whole account could fall about 40% in a bear market without an oil spike. The PLAYBOOK already lists about 10% of the core in a managed-futures ETF (DBMF) as optional insurance (batches 37–38). Is it worth recommending more strongly for C?

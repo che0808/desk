@@ -2993,7 +2993,7 @@ Market during oil spikes, calendar days vs other spike days (bp/day): 1950–74 
 | calendar trades 1x in spikes | 21.7% / 27% | 26.8% / 32% | 12.8% / **31%** | 20.8% / 29% | 21.5% / 32% |
 | calendar trades 3x in spikes | 21.5% / 33% | 31.3% / 32% | 11.1% / **56%** | 21.5% / 31% | 22.6% / 56% |
 
-- Calendar days do beat other spike days in every era, but spikes are often bear markets. A few bad calendar days inside them (2008 especially) deepen the worst drop. The 1x version adds about 0.7 point a year overall, but its 2000–13 drop goes from 26% to 31%, and 1950–74 is slightly worse. 3x is plainly dangerous (56% drop).
+- Calendar days do beat other spike days in every era, but spikes are often bear markets. A few bad calendar days inside them deepen the worst drop. The 1x version adds about 0.7 point a year overall, but its 2000–13 drop goes from 26% to 31%, and 1950–74 is slightly worse. 3x is plainly dangerous (56% drop).
 - **No change: the core's oil-filter cash stays in T-bills.** The calendar trades remain a dip-reserve option only. Script: `scripts/b122.py`.
 
 ## State of the research after 95 batches (2026-12-05)

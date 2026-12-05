@@ -2675,7 +2675,7 @@ Pre-registered: this is an honesty check, not a candidate. If the realistic vers
 | NYSE days only, averages counted in NYSE days | 121.4% | 21.9% | 34.6% / DD 21% | 36.7% | 24% |
 
 Trading only on stock-market days costs nothing measurable: every whole-account difference is under 0.6 point. Since 2015, BTC's weekend moves are about 30% smaller than weekday moves (1.7% vs 2.5% average size), so waiting until Monday rarely hurts.
-**No change.** Keep computing the 20/50/100-day averages on BTC's 7-day price history, as `dip_signals.py` does now. Counting the averages in NYSE days gives the sleeve a deeper drawdown (57% vs 46% in 2015–20) for no gain. The PLAYBOOK's IBIT instruction stands. Script: `scripts/b106.py`.
+**No change.** Keep computing the 20/50/100-day averages on BTC's 7-day price history, as `signals.py` does now. Counting the averages in NYSE days gives the sleeve a deeper drawdown (57% vs 46% in 2015–20) for no gain. The PLAYBOOK's IBIT instruction stands. Script: `scripts/b106.py`.
 
 ## State of the research after 95 batches (2026-12-05)
 

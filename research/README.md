@@ -2606,6 +2606,21 @@ Abroad (median bp per day held; markets positive):
 
 **No change.** This is reassuring evidence that rule A is real and not curve-fit to 10.
 
+## Batch 103: should the S&P and Nasdaq trend legs switch together? — no change
+
+Script: `scripts/b103.py`. SIMPLE proxy, 1975–2026; before 1971 the two legs are the same. Pre-registered: change only if better in all three eras without a deeper drop.
+
+| SIMPLE proxy | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|
+| 2x, each leg on its own 200-day (current) | 24.6% / DD 32% | 12.6% / 26% | 20.5% / 29% |
+| 2x, both on while EITHER index is above | 25.3% / 32% | 12.0% / 31% | 20.5% / 33% |
+| 2x, both on only while BOTH are above | 23.5% / 32% | 13.4% / 23% | 20.3% / 28% |
+| 3x, each leg on its own (current) | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% |
+| 3x, either above | 29.1% / 38% | 13.1% / 38% | 23.7% / 39% |
+| 3x, both above | 26.4% / 38% | 16.0% / 29% | 22.5% / 38% |
+
+**Verdict: no change.** "Either" helps in strong bull eras but deepens drops in 2000–13 (the 2000–02 tech crash). "Both" helps in 2000–13 but costs in 1975–99. Each leg following its own index is the balanced middle.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

@@ -2707,6 +2707,24 @@ Extra days vs the average day (bp per day):
 An extra day in a 2x/3x fund adds risk and costs, and it competes with month-end dip trades for the reserve. The small per-day edge does not cover that. **No change.**
 Also worth knowing: the current window's own edge over an average US day is near zero in 2014–26 (+0.2 bp) and abroad since 2010 (median +1.1 bp, 8 of 14 markets positive). It keeps its long pre-2000 record, but the expectation for the turn-of-month trade should be modest, like the pre-holiday trade (batch 79). Scripts: `scripts/b107.py`, `scripts/b107b.py`.
 
+## Batch 108: should the core's top-5 picks avoid S&P/Nasdaq streams the trend legs already hold? — no
+
+The core holds the SPY and QQQ 200-day trend legs at 25% each, plus the top 5 strategy streams by 12-month return at 10% each. Those picks are often S&P/Nasdaq-based too: in 86% of months for B and 90% for C. A trend leg itself is among the picks in 17% (B) and 47% (C) of months, which effectively doubles it. Two variants were tested on the 2002–26 core simulation: skip the two trend legs when picking, or skip every SPY/QQQ-based stream (14 of the pool).
+Pre-registered: adopt only if better in both 2002–13 and 2014–26 for both the B and C cores, with no deeper drawdown. A pre-2000 check would come next.
+
+| Core | 2002–13 | 2014–26 | 2002–26 | Worst year |
+|---|---|---|---|---|
+| B current | 12.8% / DD 21% | 20.8% / DD 28% | 16.9% | −9% |
+| B, skip the two trend legs | 12.8% / 21% | 20.4% / 28% | 16.7% | −10% |
+| B, skip all SPY/QQQ streams | 11.3% / 15% | 15.7% / 26% | 13.5% | −8% |
+| C current | 15.3% / DD 26% | 22.6% / DD 33% | 19.0% | −14% |
+| C, skip the two trend legs | 15.1% / 26% | 22.8% / 33% | 19.1% | −14% |
+| C, skip all SPY/QQQ streams | 13.8% / 20% | 20.3% / 28% | 17.1% | −11% |
+
+- Skipping only the trend legs changes almost nothing; the next pick is usually a similar stream.
+- Skipping all SPY/QQQ streams lowers drawdowns by 5–6 points but costs 2–3.4 points a year. Return per unit of drawdown is also worse, because the non-US-index streams are weaker.
+- **No change.** The overlap is real concentration risk, but in this pool the US index streams have simply been the best performers, and the 12-month ranking is right to pick them. Script: `scripts/b108.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

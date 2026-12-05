@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 97", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 113", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -40,7 +40,7 @@ Optional extras, both tested and neither recommended as the default:
   - Core 2002–26: **19.0%/yr, worst drop 33%** (B: 16.9% / 28%). Better in both halves and in all 5 eras since 1929 (proxy: 21.4% vs 19.1%/yr long-run).
   - Whole account with the C rules (batches 49, 67; 3x dip funds, 20-day breaker, no turn-of-month): 2015–26 **38.9% / DD 23%** (B: 34.5% / 20%); 2021–26 28.5% (B: 25.2%). If BTC had faded from 2021: 2021–26 21.8% / 28% (B: 19.2% / 20%). The worst calendar year is about −14% (B: −12%).
   - **Cost:** every drop is deeper: 1929–49 proxy 72% vs 65%, a worst year of about −14%, and roughly −48% of the core on a 1987-style crash day.
-  - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 14–22%/yr in a normal decade.
+  - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 15–23%/yr in a normal decade (raised 1 point in batch 113, once the active 3x dip reserve was counted instead of T-bills + 3%).
   - **Warning (batch 54):** 3x beat 2x in 11 of 14 foreign markets over their full history, but in only 3 of 14 in 2010–26, when those markets went sideways. C is a bet that US stocks keep trending. In a flat decade it would likely trail B.
   - *Version C's breaker: the same −25% within 20 trading days as B.* A 10-day window looked better in US data (batch 64), but on 14 foreign markets it beat the 20-day window in only 4–6 of 14 (batch 67). The US gain came from 3 events, so it is not adopted. It is optional, at your own risk.
   - **Dip trades in Version C use UPRO/TQQQ (3x) instead of SSO/QLD, with the same dollar amount** (batch 49). Whole account 2015–26: 38.9% vs 36.5%, better in both halves, worst drop unchanged at 23%. The RSI(2) dip edge held in 1929–59 and 1990–2026 but was zero in 1960–89. In an era like that, 3x dip trades only add noise.
@@ -108,6 +108,7 @@ Expect roughly 25–45 orders a month (README batch 19).
   - Core alone: about half of all 5- and 10-year stretches for B, about 60% for C.
   - Whole account: about half if the BTC sleeve earns T-bills + 20%/yr; about 1 in 5 if it earns nothing extra.
   - 20%/yr is a coin flip, not a floor.
+  - Refreshed in batch 113 with the dip reserve simulated as it now runs (3x dip rules + calendar trades, windows from 1950). Version C's whole account, if the BTC sleeve earns nothing extra: 10-year median about 20%, 20%+ in about half of all 10-year stretches, but only 28% of those starting in 1990 or later. Version B: about 1 in 5.
 - If BTC stops working, move its share into the core:
   - Version B: about 13–16%/yr.
   - Version A's core alone: about 17–18%/yr, reaching 20%+ in about 4 of 10 five-year stretches.

@@ -2809,6 +2809,35 @@ Pre-registered: replace 3 years only if a window beats it for both rules in S&P 
 - That is why rule C is currently OFF in the US (its trailing 3 years are negative): the switch is doing what it was built for. Over 1990–2026 it would have cost rule C about 0.4 point a year of index-level edge, which shrinks further at the reserve's 15% share.
 - **No change.** Script: `scripts/b112.py`.
 
+## Batch 113: refreshed odds of 20%+ a year, with the dip reserve as it now runs — Version C's planning range raised 1 point
+
+Batch 53 gave the 15% dip reserve a flat T-bills + 3%. It now trades dip rules A and C with the off-switch, plus the calendar trades, in 2x (B) or 3x (C) funds. This batch simulates that reserve as batch 86 did (Fama-French total market, T-bill financing, 0.95% fee, 4bp per side; rule B left out, as it failed before 2000). It is combined with the 1929+ core proxy and a BTC-like sleeve earning T-bills + X. Windows start in 1950, after the reserve's warm-up period.
+Not a candidate; this refreshes expectations. Pre-registered: a version's planning range changes only if its 10-year median moves more than 2 points vs batch 53.
+The reserve alone made 18.6%/yr at 2x and 26.7%/yr at 3x over 1950–2026.
+
+| Whole account (windows from 1950) | 5y median | 5y ≥ 20% | worst 5y | 10y median | 10y ≥ 20% | worst 10y |
+|---|---|---|---|---|---|---|
+| B, BTC sleeve = T-bills, reserve T-bills + 3% (b53) | 15.1% | 17% | +2.4% | 14.8% | 5% | +3.2% |
+| B, BTC sleeve = T-bills, reserve simulated | 17.0% | 29% | +2.4% | 16.6% | 20% | +4.9% |
+| B, BTC sleeve T-bills + 10%, reserve simulated | 20.0% | 50% | +5.0% | 19.5% | 46% | +7.5% |
+| C, BTC sleeve = T-bills, reserve T-bills + 3% (b53) | 17.3% | 32% | +1.0% | 16.9% | 24% | +2.2% |
+| **C, BTC sleeve = T-bills, reserve simulated** | **20.6%** | **53%** | +0.9% | **20.1%** | **51%** | +4.9% |
+| C, BTC sleeve T-bills + 10%, reserve simulated | 23.6% | 65% | +3.4% | 23.1% | 69% | +7.6% |
+| C, BTC sleeve T-bills + 20%, reserve simulated | 26.7% | 76% | +6.1% | 26.3% | 86% | +10.3% |
+
+Where the lift comes from (10-year medians, BTC sleeve = T-bills; all windows → windows starting 1990 or later):
+
+| | B | C |
+|---|---|---|
+| reserve T-bills + 3% | 14.8% → 12.4% | 16.9% → 14.7% |
+| reserve with dip rules only | 15.0% → 13.5% | 17.6% → 16.4% |
+| reserve with dip rules + calendar trades | 16.6% → 14.4% | 20.1% → 17.6% (20%+ in 28% of those windows) |
+
+- **Version C's 10-year median rises 3.2 points (16.9% → 20.1%), past the pre-registered 2-point bar.** About half of that comes from the calendar trades. Their edge was large before 2010 but small since (batches 79, 86, 107), so the planning range is raised by only 1 point: **14–22% → 15–23%/yr**. Version B moves 1.8 points, under the bar, so it stays at 12–20%.
+- Windows starting in 1990 or later are weaker (the core struggled in 2000–13). Even with every current extra and no BTC edge, C reached 20%+ in only 28% of those 10-year stretches.
+- **20%+ a year still depends on the BTC sleeve earning something.** With the BTC sleeve at T-bills + 10%, C is above 20% in about two thirds of 10-year stretches. With no BTC edge, it is about a coin flip (about 1 in 4 since 1990).
+- These remain backtest numbers: subtract about 2–4 points for execution, taxes and edge decay (batches 39, 47). PLAYBOOK planning lines updated. Scripts: `scripts/b113.py` (main table); `scripts/b113b.py` (the split).
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

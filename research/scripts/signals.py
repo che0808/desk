@@ -97,10 +97,12 @@ if NOMARGIN:
         d = json.load(urllib.request.urlopen(urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d",
                       headers={"User-Agent": "Mozilla/5.0"}), timeout=30))["chart"]["result"][0]
         return pd.Series(d["indicators"]["quote"][0]["close"], index=pd.to_datetime(d["timestamp"], unit="s").normalize()).dropna()
-    CORE_W, BTC_W, DIP_W = 0.60, 0.25, 0.15
+    SIMPLE = os.environ.get("SIMPLE") == "1"
+    # batch 114: Version C (SIMPLE + BOOST) uses a 20% dip reserve (55/25/20); B and the full no-margin version keep 60/25/15
+    CORE_W, BTC_W, DIP_W = (0.55, 0.25, 0.20) if (SIMPLE and BOOST) else (0.60, 0.25, 0.15)
     gb = ybars("GBTC"); bt = ybars("BTC-USD", "5y")
     H, t_px, t_me = holdings(C, gb)
-    SIMPLE = os.environ.get("SIMPLE") == "1"  # batch 20: top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
+    # SIMPLE (batch 20): top-5 streams (10% each) + SPY & QQQ 200d trend (25% each), ~8 tickers
     if SIMPLE:
         w = pd.Series(0.0, index=N); w[top5.index] += 0.1
         w["SPY 1x + 200d trend"] += 0.25; w["QQQ 1x + 200d trend"] += 0.25
@@ -113,9 +115,9 @@ if NOMARGIN:
     if btc_off:
         CORE_W, BTC_W = CORE_W + BTC_W, 0.0
         sw = (w * tot_nm * CORE_W)[lambda x: x > 0]; tk = to_tickers(H, sw.to_dict(), BOOST)
-    print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''}{' SIMPLE (top-5 + SPY/QQQ trend)' if SIMPLE else ''} (60% core / 25% BTC trend / 15% dip reserve) ===")
-    print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its 60%.")
-    if spike: print("  Oil spike -> the whole core sleeve (60% of account) sits in T-bills / a money-market fund.")
+    print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''}{' SIMPLE (top-5 + SPY/QQQ trend)' if SIMPLE else ''} ({CORE_W:.0%} core / {BTC_W:.0%} BTC trend / {DIP_W:.0%} dip reserve) ===")
+    print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its {CORE_W:.0%}.")
+    if spike: print(f"  Oil spike -> the whole core sleeve ({CORE_W:.0%} of account) sits in T-bills / a money-market fund.")
     print("Core holdings (% of whole account):")
     for k, v in tk.items(): print(f"  {v:6.1%}  {k}")
     core_cash = CORE_W - sum(tk.values())
@@ -126,7 +128,7 @@ if NOMARGIN:
     print(f"BTC trend sleeve: price above {int(btc_frac*3)}/3 of its 20/50/100-day averages -> hold {btc_frac*BTC_W:.1%} of account in bitcoin "
           f"(spot BTC or a spot bitcoin ETF), {(1-btc_frac)*BTC_W:.1%} in T-bills. Check daily.")
     print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into {'UPRO' if BOOST else 'SSO'} (rule A/C) or {'TQQQ' if BOOST else 'QLD'} (rule B), "
-          f"at most the whole reserve (= 30% SPY/QQQ exposure).")
+          f"at most the whole reserve (= {DIP_W*(3 if BOOST else 2):.0%} SPY/QQQ exposure).")
     print("Liquid 2x funds only (SSO QLD UGL UWM URE ROM UYG DIG RXL UCC); thin ones (UBT UST EFO EET UXI UGE UPW UYM) replaced by the 1x fund. Use limit orders.")
 
 # Dip-buy add-on: see scripts/dip_signals.py (run daily at ~3:45pm ET). Summary of where SPY/QQQ stand:

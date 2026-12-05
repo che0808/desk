@@ -2838,6 +2838,34 @@ Where the lift comes from (10-year medians, BTC sleeve = T-bills; all windows �
 - **20%+ a year still depends on the BTC sleeve earning something.** With the BTC sleeve at T-bills + 10%, C is above 20% in about two thirds of 10-year stretches. With no BTC edge, it is about a coin flip (about 1 in 4 since 1990).
 - These remain backtest numbers: subtract about 2–4 points for execution, taxes and edge decay (batches 39, 47). PLAYBOOK planning lines updated. Scripts: `scripts/b113.py` (main table); `scripts/b113b.py` (the split).
 
+## Batch 114: a bigger dip reserve for Version C (55/25/20) — ADOPTED for C only
+
+Batch 89 rejected a bigger reserve for Version B (2x funds). Batch 113 showed that Version C's 3x reserve, which now runs dip rules plus calendar trades, earns more than C's core over the long run. So this batch re-asked the question for each version, with the BTC sleeve fixed at 25%.
+Pre-registered: a split is adopted only if, for C with the BTC sleeve at T-bills + 0% and + 10%, both the 10-year median and the worst 10 years improve (windows from 1950, b113 model), and the real 2015–26 whole account falls by no more than 0.5 point.
+
+Long history (windows from 1950; BTC sleeve = T-bills + X):
+
+| Split core/BTC/reserve | C, X=0: 10y median / worst 10y | C, X=10%: 10y median / worst 10y | C worst drop | B, X=0: 10y median / worst 10y |
+|---|---|---|---|---|
+| 65/25/10 | 19.9% / +3.7% | 22.9% / +6.4% | 31% | 16.7% / +4.1% |
+| **60/25/15 (old)** | 20.1% / +4.9% | 23.1% / +7.6% | 31% | 16.6% / +4.9% |
+| **55/25/20 (new for C)** | **20.4% / +6.1%** | **23.4% / +8.8%** | 32% | 16.5% / +5.6% |
+| 50/25/25 | 20.5% / +7.1% | 23.6% / +9.8% | 33% | 16.4% / +6.3% |
+
+Real 2015–26 whole account, Version C with calendar trades (`scripts/b114b.py`):
+
+| Split | 2015–20 | 2021–26 | 2015–26 | Worst year | If BTC had faded from 2021: 2021–26 / worst year |
+|---|---|---|---|---|---|
+| 60/25/15 (old) | 52.4% / DD 23% | 30.3% / 24% | 41.0% / 24.2% | −13.4% | 17.3% / −7.3% |
+| **55/25/20** | **55.1% / 23%** | **30.4% / 24%** | **42.3% / 23.9%** | −14.8% | 17.8% / −8.8% |
+| 50/25/25 | 57.8% / 24% | 30.5% / 23% | 43.6% / 23.7% | −15.0% | 18.1% / −10.9% |
+
+- **For C, both bigger reserves pass every pre-registered check.** The 10-year median rises slightly, the worst 10 years improve clearly, and the real 2015–26 account improves in both halves.
+- **I adopted the smaller step, 55/25/20.** Much of the reserve's long-run edge comes from calendar trades that have faded since 2010 (batches 79, 86, 107). The worst calendar year also gets worse as the reserve grows (−13.4% → −14.8% → −15.0%). The 25% reserve passed too, but I did not take it.
+- **For B, nothing changes.** Its 2x reserve lowers the 10-year median as it grows, so 60/25/15 stays, matching batch 89.
+- What actually happens: the reserve is in UPRO/TQQQ on dip and calendar days (about a third of days), so a bigger reserve means a bit more 3x exposure on those days and a bit less core.
+- `signals.py` now prints 55/25/20 for Version C (`SIMPLE=1 NOMARGIN=1 BOOST=1`), with the dip reserve at 20% of the account. Its exposure line now uses the real fund multiple (20% × 3 = 60%). The old text always printed 30%, a 2x figure. The BTC-safeguard fallback for C is now 80/0/20. PLAYBOOK and the weekly scheduled task updated. Scripts: `scripts/b114.py`, `scripts/b114b.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

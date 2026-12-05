@@ -2773,6 +2773,23 @@ Part 2: the 2002–26 C core:
 - In the core, Nasdaq at 2x costs about 0.8 point a year for a 3-point smaller drop. S&P at 2x keeps the full-period return but loses 0.9 point in 2002–13.
 - **No change: keep both legs at 3x in Version C.** The real caveat is the one batch 54 found: 3x pays only in strongly trending markets, and most foreign markets have not trended that way since 2010. Note the Nasdaq 3x worst drop of 90% in 1990–2009, even with the trend rule. Script: `scripts/b110.py`.
 
+## Batch 111: dip rule A's trend filter (none / 100-day / 200-day / 300-day) — keep the 200-day
+
+Rule A buys when RSI(2) < 10 only while the market is above its 200-day average. I compared this with no filter and with 100-day and 300-day filters, using the same entry and exit. The measure is edge per year: the return on held days above the average day, summed over a year, in bp.
+Pre-registered: a variant replaces the 200-day filter only if it beats it in S&P 1990–2009 and 2010–26, is not worse over 1950–89, and beats it in most foreign markets in both 1990–2009 and 2010–26.
+
+| S&P, bp/yr (days held/yr) | No filter | 100-day | **200-day (current)** | 300-day |
+|---|---|---|---|---|
+| 1950–89 | −390 (60) | −179 (33) | **−119 (36)** | −168 (37) |
+| 1990–2009 | +630 (49) | +377 (25) | **+471 (29)** | +483 (32) |
+| 2010–26 | +301 (41) | +213 (25) | **+196 (30)** | +255 (33) |
+| Abroad 1990–2009: median; markets beating 200-day | +169; 6 of 13 | +115; 6 of 13 | +71 | +67; 5 of 13 |
+| Abroad 2010–26: median; markets beating 200-day | +154; 8 of 14 | +97; 6 of 14 | +138 | +105; 4 of 14 |
+
+- **No filter** earns the most since 1990 in the US, but it was by far the worst before 1990. It beats the 200-day filter in only about half the foreign markets. It also buys dips inside bear markets, which with 3x funds is exactly where a dip trade can lose badly. It fails the pre-registered test.
+- **300-day** is slightly better in the US since 1990 but worse before 1990 and in most foreign markets. **100-day** is worse almost everywhere.
+- **No change.** As batch 102 found for the RSI threshold, the 200-day setting sits in a smooth region, not on a knife-edge. Script: `scripts/b111.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

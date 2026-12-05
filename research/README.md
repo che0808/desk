@@ -2899,6 +2899,24 @@ What would you have earned depending on the month you started? This uses Version
 - Even with BTC fading from 2021, every 3-year start in this period beat +10% a year. 20%+ a year held in 81–87% of 3- and 5-year starts.
 - Not a candidate; nothing changes. Script: `scripts/b116.py`.
 
+## Batch 117: Version B with its dip reserve in 3x funds — rejected (B's risk limit)
+
+Batch 49 kept B's dip trades in 2x funds as a conservative choice. Since then the reserve also runs calendar trades, and batches 113–115 showed the 3x reserve earns its keep over the long run. So I re-asked the question for B (core unchanged, 60/25/15, calendar trades on).
+Pre-registered: adopt for B only if (1) the 10-year median and worst 10 years improve (BTC sleeve at T-bills + 0% and + 10%), (2) the real 2015–26 account improves in both halves, and (3) B's worst drop and worst calendar year are no more than 1 point worse, both over the long history and in 2015–26. B is the lower-risk version, so its risk limit is part of the test.
+
+| Version B | 10y median (X=0) | worst 10y | 10y median (X=10%) | worst 10y | 1950–2026 worst drop | worst year (X=0) |
+|---|---|---|---|---|---|---|
+| reserve 2x (current) | 16.6% | +4.9% | 19.5% | +7.5% | 24.9% | −14.7% |
+| reserve 3x | 18.0% | +6.0% | 21.0% | +8.7% | 27.4% | −16.5% |
+
+| Real 2015–26 | 2015–20 | 2021–26 | 2015–26 | Worst year |
+|---|---|---|---|---|
+| B, reserve 2x (current) | 45.4% / DD 19.2% | 26.8% / 17.2% | 35.8% / 19.2% | −11.5% |
+| B, reserve 3x | 50.5% / 19.7% | 28.0% / 20.1% | 38.9% / 20.1% | −13.4% |
+
+- Return passes everywhere (+1.4 to +3 points a year), but the risk test fails. The long-history worst drop is 2.5 points deeper and the worst year about 2 points worse, both over the long history and in 2015–26.
+- **No change to B.** This is the same trade-off that separates B from C. Anyone who wants a middle path can run B with UPRO/TQQQ dip and calendar trades, at their own risk. Version C (3x legs and a 20% 3x reserve) remains the higher-return choice. Scripts: `scripts/b117.py`, `scripts/b117b.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

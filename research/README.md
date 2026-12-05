@@ -3026,6 +3026,21 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 153 (new direction): cap how long the oil filter can keep the core out — rejected
+
+Script: `scripts/b153.py` (proxy 1929–2026). Since 1946 there were 25 oil spells (median 6 months, longest 18; 10 lasted over 6 months, 4 over 12). Idea: after N months in a spell, go back in until oil drops below the threshold. Pre-registered: B and C must improve 1929–2026 and in 4 of 5 eras with no deeper worst drop.
+
+| | 1975–99 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|
+| B current | 24.7% / 32% | 12.6% / 26% | 20.6% / 29% | **19.0%** / 65% |
+| B cap 6 months | 26.6% / 32% | 9.0% / **54%** | 19.1% / 29% | 18.7% / 65% |
+| B cap 12 months | 25.6% / 32% | 11.5% / 33% | 20.1% / 29% | 19.0% / 65% |
+| C current | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | **21.4%** / 72% |
+| C cap 6 months | 30.8% / 38% | 11.0% / **59%** | 20.7% / 39% | 21.1% / 72% |
+| C cap 12 months | 29.1% / 38% | 13.3% / 40% | 22.3% / 39% | 21.4% / 72% |
+
+The long spells are the valuable ones: a 6-month cap would have put the core back in during 2008 (C's worst drop 31% → 59%). **Rejected; the filter stays on for as long as oil stays high.** (Current spell: the lagged rule turned on again with the October 2026 reading, WTI +68% y/y; November was still +49%.)
+
 ## Batch 152: expected returns from today's expensive starting point (Shiller CAPE)
 
 Script: `scripts/b152.py`. Every 5- and 10-year window of the long-history account model (1950–2026; BTC-like sleeve at T-bills; no haircut), grouped by the S&P's Shiller CAPE at the start (quintiles since 1950; "priciest" = CAPE above about 26.7; the latest CAPE in the data file is 35.2, Sep 2024).

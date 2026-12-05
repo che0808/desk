@@ -2866,6 +2866,23 @@ Real 2015–26 whole account, Version C with calendar trades (`scripts/b114b.py`
 - What actually happens: the reserve is in UPRO/TQQQ on dip and calendar days (about a third of days), so a bigger reserve means a bit more 3x exposure on those days and a bit less core.
 - `signals.py` now prints 55/25/20 for Version C (`SIMPLE=1 NOMARGIN=1 BOOST=1`), with the dip reserve at 20% of the account. Its exposure line now uses the real fund multiple (20% × 3 = 60%). The old text always printed 30%, a 2x figure. The BTC-safeguard fallback for C is now 80/0/20. PLAYBOOK and the weekly scheduled task updated. Scripts: `scripts/b114.py`, `scripts/b114b.py`.
 
+## Batch 115: is batch 114's gain just more stock exposure? — no, the reserve's timing is doing the work
+
+The 20% reserve in Version C (batch 114) holds 3x funds on about 30% of days, an average exposure of about 0.9x. So a bigger reserve could look better just because it holds more stock. This batch compares the extra 5% of the account held four ways, using the same model as batches 113 and 114 (windows from 1950).
+Pre-registered reading: if a same-exposure benchmark matches the real reserve on both the 10-year median and the worst 10 years, the batch 114 gain is "just exposure", and that is stated. Rollback only if the real reserve does worse than T-bills.
+
+| The extra 5% of the account held as | 10y median (BTC sleeve = T-bills) | worst 10y | 10y median (BTC = T-bills + 10%) | worst 10y |
+|---|---|---|---|---|
+| 60/25/15, old (no extra 5%) | 20.13% | +4.92% | 23.14% | +7.58% |
+| **the real reserve (adopted 55/25/20)** | **20.39%** | **+6.10%** | **23.41%** | **+8.78%** |
+| 3x fund on the same number of days per year, random dates (20 draws, median) | 19.18% (best draw 19.53%) | +4.91% (best +6.27%) | 22.20% (best 22.56%) | +7.36% (best +8.52%) |
+| 1x market held all the time | 19.52% | +4.84% | 22.53% | +7.50% |
+| T-bills | 19.11% | +5.07% | 22.10% | +7.73% |
+
+- **The real reserve beats every same-exposure alternative.** Its 10-year median is about 1.2 points above random-day 3x trading and 0.9 point above holding the market. It does better than every one of the 20 random draws on the median, and on the worst 10 years it is beaten by only 1 draw out of 20 (with no BTC edge). The gain from the bigger reserve comes from *when* it is in the market (dip and calendar days), not from simply holding more stock.
+- **Caveat:** this is long-history evidence, and the calendar part of that timing was much stronger before 2010. Since 2010 the calendar trades beat random days by less (batch 86: 77% of draws). The real 2015–26 account also improved (batch 114), so the adoption stands, with the planning numbers already discounted for it (batch 113).
+- **No change; batch 114 confirmed.** Script: `scripts/b115.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

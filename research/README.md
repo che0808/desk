@@ -2545,6 +2545,21 @@ The BTC sleeve holds cash about half the time. Idea: on calendar days (turn-of-m
 
 **Verdict: rejected.** It is worse in both halves, with drawdowns 2–5 points deeper. The BTC sleeve is in cash mostly when bitcoin is falling, and those spells overlap stock sell-offs (2018, 2022). Calendar trades placed then lose more often. It is the same lesson as batch 81: the BTC sleeve's cash protects the account.
 
+## Batch 100: a time stop for dip rule A — rejected
+
+Rule A sells at the first close above the 5-day average, which can take a while in a falling market. Idea: also sell after N days. Script: `scripts/b100.py`. Measure: excess return over T-bills per year at 1x while in a trade (S&P price only). Pre-registered: better in every US era since 1950 and in most of 14 foreign markets in both periods.
+
+| S&P, excess per year (bp per day held) | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| **Current (no time stop)** | −1.70% (−4.4) | +0.38% (+1.1) | **+5.10%** (+17.7) | **+3.26%** (+10.9) |
+| Stop after 3 days | −0.32% | +0.04% | +3.39% | +2.36% |
+| Stop after 5 days | −0.78% | +0.52% | +4.53% | +2.89% |
+| Stop after 10 days | −1.07% | +0.34% | +4.99% | +2.89% |
+
+Abroad, a time stop was worse than no stop in most markets in both periods. The best case, 5 days in 1990–2009, was better in 7 of 13 markets, and every stop was worse in 9–12 of 14 since 2010.
+
+**Verdict: rejected.** The trades that take longest to recover are often the ones that bounce hardest, so cutting them early loses money in the eras when the rule works (1990–2026). Before 1990 the rule had no edge either way, and its 3-year off-switch handles that. Rule A stays as it is.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

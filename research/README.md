@@ -3026,6 +3026,25 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 131: managed-futures insurance against the no-oil crash, re-checked for Version C (stays optional)
+
+Batch 130 showed that C's whole account could fall about 40% in a bear market without an oil spike. The PLAYBOOK already lists about 10% of the core in a managed-futures ETF (DBMF) as optional insurance (batches 37–38). Is it worth recommending more strongly for C?
+
+Test (`scripts/b131.py`, run from the scratchpad): the real 2015–26 C account (55/25/20, calendar trades), with the core run both with and without the oil filter (batch 130). 10% or 20% of the core goes into managed futures: batch 37's simulated long/short trend sleeve with a 0.9% fee, or real DBMF from June 2019 (simulated before that).
+Pre-registered: recommend it more strongly for C only if it cuts the no-oil worst drop by at least 5 points **and** costs no more than 1.5 points a year in the normal (oil filter on) account.
+
+| C account 2015–26 | oil filter on: per year / worst drop | oil filter off: per year / worst drop | 2022 (filter off) |
+|---|---|---|---|
+| no managed futures | 42.3% / 24% | 39.4% / 40% | −34.0% |
+| 10% of core, simulated | 41.4% / 23% | 38.6% / 38% | −31.6% |
+| 10% of core, real DBMF from 2019 | 41.5% / 23% | 38.7% / 38% | −31.3% |
+| 20% of core, simulated | 40.8% / 22% | 38.6% / 36% | −29.1% |
+| 20% of core, real DBMF from 2019 | 40.4% / 22% | 38.1% / 35% | −28.4% |
+
+- **It fails the bar.** 10% of the core cuts the no-oil worst drop by only 2–3 points, for about 0.9 points a year. 20% cuts 4.5–5.3 points but costs 1.6–2.0 points a year. Managed futures did well in 2022 (DBMF about +22%), but 5–11% of the account can only offset a few points of a 34% loss.
+- **It stays an optional extra, unchanged.** It is a reasonable choice for someone who would rather give up about 1 point a year to shave 2–3 points off the next no-oil crash. It is not a fix: the realistic bad case for C stays about 35–40%.
+- No pre-2000 check was needed, since nothing is adopted. The only lever that really shrinks the no-oil crash is less leverage, i.e. Version B (batches 35–36, 130).
+
 ## Batch 130: stress test, a crash without an oil spike (honesty check, no change)
 
 Batch 129 noted that 2008 and 2022 look mild in the backtests because oil spiked first and the oil filter moved the core to cash. What if the next bear market comes with calm oil? I reran Version C's real 2002–26 core with the oil filter switched off. Every other rule stays on: 3x 200-day legs, 2.5 exposure cap, −25%/20-day breaker. Scripts: `scripts/b130.py` (core) and `scripts/b130b.py` (whole account), run from the scratchpad.

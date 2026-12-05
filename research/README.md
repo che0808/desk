@@ -3026,6 +3026,17 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 154: do the dip rules still work while the oil filter is on? Yes — keep trading them
+
+Script: `scripts/b154.py`. The simulated dip reserve (batch 113 model: rules A and C with the 3-year off-switch plus calendar trades, Fama-French market) excess return over T-bills, inside vs outside oil spikes. Pre-registered: a "pause dip trades during spikes" rule is only worth testing if the in-spike excess is negative in at least 3 of 4 eras.
+
+| 3x dip reserve, excess over T-bills | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|
+| During oil spikes (share of days) | −1.7% (3%) | +32.9% (16%) | +15.6% (40%) | +22.5% (22%) |
+| Outside spikes | +21.5% | +21.6% | +27.7% | +29.0% |
+
+(2x reserve: −1.7%, +21.1%, +9.5%, +14.0% during spikes.) Positive in 3 of 4 eras; the one negative era had spikes on only 3% of days. **No pause.** The reserve keeps trading during spikes, as now (batch 75's warning was about putting the *core's* oil-filter cash into dip trades, which stays rejected).
+
 ## Batch 153 (new direction): cap how long the oil filter can keep the core out — rejected
 
 Script: `scripts/b153.py` (proxy 1929–2026). Since 1946 there were 25 oil spells (median 6 months, longest 18; 10 lasted over 6 months, 4 over 12). Idea: after N months in a spell, go back in until oil drops below the threshold. Pre-registered: B and C must improve 1929–2026 and in 4 of 5 eras with no deeper worst drop.

@@ -118,7 +118,14 @@ if NOMARGIN:
         w = pd.Series(0.0, index=N); w[top5.index] += 0.1
         w["SPY 1x + 200d trend"] += 0.25; w["QQQ 1x + 200d trend"] += 0.25
     emb_w = sum(w[c] * emb_nm(c, BOOST) for c in w.index)
-    tot_nm = 0.0 if spike else min(Lvt * LEV, 1.0, (2.5 if BOOST else 2.0) / max(emb_w, 1e-9))  # no margin: capital <= 100% of sleeve
+    # batch 135: B/C size the core with the vol target of their OWN core mix, exactly as the backtest sim (stream_holdings.core_lvt);
+    # it only bites after violent years (C: about 1 month in 20, e.g. 2010 and late 2020), otherwise the 100% limit or the cap decides.
+    if SIMPLE:
+        from stream_holdings import core_lvt
+        Lvt_nm, core_vol = core_lvt(L, cs, BOOST)
+    else:
+        Lvt_nm, core_vol = Lvt, float("nan")
+    tot_nm = 0.0 if spike else min(Lvt_nm * LEV, 1.0, (2.5 if BOOST else 2.0) / max(emb_w, 1e-9))  # no margin: capital <= 100% of sleeve
     sw = (w * tot_nm * CORE_W)[lambda x: x > 0]               # stream -> fraction of ACCOUNT
     tk = to_tickers(H, sw.to_dict(), BOOST)
     btc_frac = sum(float(bt.iloc[-1] > bt.iloc[-n:].mean()) for n in (20, 50, 100)) / 3
@@ -128,6 +135,8 @@ if NOMARGIN:
         sw = (w * tot_nm * CORE_W)[lambda x: x > 0]; tk = to_tickers(H, sw.to_dict(), BOOST)
     print(f"\n=== NO-MARGIN VERSION{' + BOOST (3x funds for SPY/QQQ)' if BOOST else ''}{' SIMPLE (top-5 + SPY/QQQ trend)' if SIMPLE else ''} ({CORE_W:.0%} core / {BTC_W:.0%} BTC trend / {DIP_W:.0%} dip reserve) ===")
     print(f"Strategy positions as of close {t_px.date()} (month-end rules use {t_me.date()}). Core sleeve invested: {tot_nm:.0%} of its {CORE_W:.0%}.")
+    print(f"  sizing: vol target {Lvt_nm:.2f}x x {LEV} = {Lvt_nm*LEV:.2f}x{f' (own core vol {core_vol:.0%})' if SIMPLE else ''}; exposure cap allows "
+          f"{(2.5 if BOOST else 2.0) / max(emb_w, 1e-9):.2f}x; never above 1.00x of the sleeve{' (oil spike: 0)' if spike else ''}")
     if spike: print(f"  Oil spike -> the whole core sleeve ({CORE_W:.0%} of account) sits in T-bills / a money-market fund.")
     print("Core holdings (% of whole account):")
     for k, v in tk.items(): print(f"  {v:6.1%}  {k}")

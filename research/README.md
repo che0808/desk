@@ -2790,6 +2790,25 @@ Pre-registered: a variant replaces the 200-day filter only if it beats it in S&P
 - **300-day** is slightly better in the US since 1990 but worse before 1990 and in most foreign markets. **100-day** is worse almost everywhere.
 - **No change.** As batch 102 found for the RSI threshold, the 200-day setting sits in a smooth region, not on a knife-edge. Script: `scripts/b111.py`.
 
+## Batch 112: the dip rules' off-switch window (none / 1 / 2 / 3 / 5 years) — keep 3 years
+
+A dip rule trades only while its trailing 3-year excess is positive (added in the pre-2000 round). This batch tests other windows, and no switch at all, on rules A and C. Rule B cannot be checked abroad because there is no daily high/low data there. The measure is edge per year above the average day, in bp.
+Pre-registered: replace 3 years only if a window beats it for both rules in S&P 1950–89 and 1990–2026, and in most foreign markets for both rules in both periods.
+
+| S&P, bp/yr | No switch | 1y | 2y | **3y (current)** | 5y |
+|---|---|---|---|---|---|
+| Rule A, 1950–89 | −119 | +2 | +15 | **−14** | −28 |
+| Rule A, 1990–2026 | +346 | +286 | +311 | **+313** | +316 |
+| Rule C, 1950–89 | −99 | +15 | +50 | **+43** | +106 |
+| Rule C, 1990–2026 | +315 | +294 | +240 | **+276** | +253 |
+| Abroad, rule A: markets beating 3y (1990–2009 / 2010–26) | 8/13, 10/14 | 5/13, 6/14 | 6/13, 5/14 | — | 6/13, 10/14 |
+| Abroad, rule C: markets beating 3y | 9/13, 11/14 | 6/13, 3/14 | 6/13, 6/14 | — | 6/13, 9/14 |
+
+- **No other window passes.** 2 years helps rule A before 1990 but hurts rule C after 1990. 5 years helps rule C before 1990 but hurts rule A then.
+- **The off-switch is insurance, not a return booster.** Since 1990, running the rules with no switch at all would have earned more in the US and in most foreign markets. The switch pays only in a pre-1990-style regime, when these short-term bounces stopped working (1950–89: no switch −119 and −99 bp/yr vs about −14 and +43 with it).
+- That is why rule C is currently OFF in the US (its trailing 3 years are negative): the switch is doing what it was built for. Over 1990–2026 it would have cost rule C about 0.4 point a year of index-level edge, which shrinks further at the reserve's 15% share.
+- **No change.** Script: `scripts/b112.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

@@ -2479,6 +2479,26 @@ The 2x results rank the same way.
 
 A VIX term-structure crash filter was also considered. It was not run, because VIX3M data starts in 2006 and has no foreign or pre-2000 equivalent, so it could not pass the batch 67 rule. A VIX-inversion filter already failed in round 22–24.
 
+## Batch 96: Fama-French 49-industry momentum in the core — rejected
+
+The last idea with century-long data: hold the 5 industries (of 49) with the best 12-month return, re-picked monthly. It passed all eras on its own in round 6. The SIMPLE proxy pool had only 10 broad industries, so this adds something new. Script: `scripts/b96.py`. Pre-registered: better in all five proxy eras without a deeper drop.
+
+| | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| Industry momentum alone, 1x | 8.6% / DD 74% | 17.5% / 37% | 24.3% / 38% | 14.6% / 56% | 14.6% / 33% |
+| … as a 2x + 200-day trend stream | 13.9% / 75% | 29.8% / 41% | 37.5% / 57% | 15.0% / 56% | **4.0% / 60%** |
+| **SIMPLE proxy (current)** | 12.5% / 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| (a) industry momentum added to the pool | 11.2% / 65% | 22.9% / 27% | 24.8% / 32% | 12.4% / 25% | 21.2% / 29% |
+| (b) industry momentum replaces the QQQ leg | 15.6% / 59% | 24.8% / 31% | 26.1% / 35% | 14.4% / 24% | 16.1% / 28% |
+
+**Verdict: rejected.**
+- (a) is worse in 1929–49 and 2000–13.
+- (b) is better in four eras but costs 4.4 points a year in 2014–26 and deepens the drop in 1950–99.
+- Leveraged industry momentum whipsawed badly since 2014 (4%/yr at 2x).
+- It would also need about 49 industry funds to trade, which is not practical. The 11 sector ETFs were already in the real pool (batch 13).
+
+This was the last pre-registered candidate on the list. The back-to-back research loop stops here. The weekly scheduled task (Sundays) keeps running the signals, the paper test and 1–3 new ideas a week.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

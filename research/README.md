@@ -2621,6 +2621,35 @@ Script: `scripts/b103.py`. SIMPLE proxy, 1975–2026; before 1971 the two legs a
 
 **Verdict: no change.** "Either" helps in strong bull eras but deepens drops in 2000–13 (the 2000–02 tech crash). "Both" helps in 2000–13 but costs in 1975–99. Each leg following its own index is the balanced middle.
 
+## Batch 104: robustness of dip rule C (Monday down → hold Tuesday) — real and specific; no change
+
+Script: `scripts/b104.py`. Edge = average next-day return after the signal minus the average of all days (bp).
+
+| S&P, bp | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|
+| **Monday down (current)** | −10.8 | +3.9 | +15.9 | +13.4 |
+| Monday down > 0.5% | −7.2 | +0.2 | +22.9 | +38.3 |
+| Monday down > 1% | +12.9 | −2.3 | +51.4 | +56.1 |
+| Any day down → next day | −12.1 | −12.1 | +3.4 | +2.8 |
+| Tuesday down → Wednesday | −1.4 | −1.9 | +4.0 | +3.6 |
+| Friday down → Monday | −44.6 | −37.9 | +2.0 | −0.3 |
+
+Abroad (median, markets positive):
+- **Monday down:** +2.6 (9/13) in 1990–2009; +6.6 (13/14) in 2010–26.
+- **Monday down > 0.5%:** +9.6 (11/13); +11.1 (14/14).
+- **Monday down > 1%:** +17.0 (11/13); +23.0 (14/14).
+- **Placebos:** any day down, and Friday down → Monday, are negative in most markets.
+
+**Findings:**
+- The effect is specific to Mondays, which supports it being real and not a general bounce-back pattern. It did not exist before 1990.
+- Bigger Monday drops bounce more per trade. Per year, though, the current rule and the "> 0.5%" version are about even:
+  - US 1990–2009: 347 vs 248 bp/yr.
+  - US 2010–26: 279 vs 344 bp/yr.
+  - Abroad: "> 0.5%" was better in 10 of 13 markets in 1990–2009 but only 5 of 14 since 2010.
+- Pre-registered follow-up: switch to "> 0.5%" only if better per year in both US periods and in most foreign markets in both. It failed.
+
+**No change.** Rule C keeps its 3-year off-switch, which is currently OFF.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

@@ -3026,6 +3026,29 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 127: the BTC safeguard's lookback window (keep 3 years)
+
+The safeguard moves the BTC sleeve's 25% into the core whenever the sleeve's trailing 3-year return is below T-bills. Would 2 or 4 years be better?
+
+Pre-registered rule: change the window only if it beats 3 years in **both** of these tests.
+1. Every BTC scenario in the real 2015–26 account by at least 0.5 points with no worse drawdown.
+2. On real boom-and-fade assets, in at least 60% of assets both before and after 2000, with a median gain of at least 0.2 points.
+
+**Part 1: real 2015–26 Version C account with made-up BTC paths** (`scripts/b127.py`, from the scratchpad). With actual BTC the safeguard never triggers at 3 or 4 years, so all windows give 42.3%. When BTC is made to fade in a straight line (T-bills, −20%/yr or −40%/yr from 2019, 2021 or 2023), 2 years beats 3 years by 1.4–3 points in 2021–26. But a smooth straight-line decline is exactly where a fast switch wins by construction.
+
+**Part 2: real assets** (`scripts/b127b.py`). The same sleeve design (2x, trend ensemble on 20/50/100-day averages) on 10 US industries from 1950 and 14 foreign stock indices from 1975, each as 25% of an account next to the US market. These assets really did boom and fade: Japan after 1989, tech after 2000, Europe after 2007, energy, Brazil.
+
+| window vs 3 years | before 2000: beats in | median | 2000–26: beats in | median |
+|---|---|---|---|---|
+| no safeguard | 59% of 17 | +0.06 pt | 33% of 24 | −0.44 pt |
+| 2 years | **24%** | **−0.17 pt** | **46%** | **−0.22 pt** |
+| 4 years | 59% | +0.05 pt | 54% | +0.04 pt |
+
+- **The 2-year window fails on real data.** Real prices are choppy, so a 2-year look switches the sleeve off after ordinary bad stretches and misses the recovery. The smooth made-up fades in part 1 hid this.
+- **4 years is a tie with 3**, well under the bar. No reason to change.
+- **The safeguard itself earns its place since 2000** (no safeguard is 0.44 points worse at the median) and costs almost nothing before 2000. It is cheap insurance, like the dip rules' 3-year off-switch (batch 112).
+- **Decision: keep 3 years.** No change to PLAYBOOK or the weekly task.
+
 ## Batch 126: how much trading cost the dip reserve can take (no change)
 
 Robustness check, nothing to adopt. The model charges 0.04% per side on each dip and calendar trade. I re-ran the real 2015–26 account with 0.10%, 0.15%, 0.20% and 0.30% per side (`scripts/b126.py`, run from the scratchpad).

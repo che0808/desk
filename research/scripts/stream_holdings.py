@@ -81,10 +81,12 @@ L3X = {"SPY": "UPRO", "QQQ": "TQQQ", "TLT": "TMF"}
 
 
 def emb_nm(s, boost=False):
-    """Leverage inside the funds a stream is held in (no-margin version)."""
-    if boost and (s in SPYQQQ or s in THREEX): return 3
+    """Leverage inside the funds a stream is held in (no-margin version), counted exactly as the backtest's cap does (batch 135):
+    Version C (boost) holds only the liquid SPY/QQQ streams in 3x funds; the '3x' library streams stay in 2x funds as in every
+    backtest (b48 BOOST core: D2o = 2/3 of the 3x stream + 1/3 cash). The QQQ vol-target stream counts 2 (its name has '2x')."""
+    if boost and s in SPYQQQ: return 3
     if s in CONVERT or s in EMBEDDED: return 2
-    return 1.5 if "vol-target" in s else 1
+    return 2 if "vol-target" in s else 1
 
 
 def to_tickers(H, stream_w, boost=False):
@@ -94,7 +96,7 @@ def to_tickers(H, stream_w, boost=False):
     for s, ws in stream_w.items():
         for tk, f in H.get(s, {}).items():
             if tk == "QQQ2x": add("QLD", ws * f)
-            elif boost and (s in SPYQQQ or s in THREEX): add(L3X.get(tk, LIQ2X.get(tk, tk)), ws * f)
+            elif boost and s in SPYQQQ: add(L3X.get(tk, LIQ2X.get(tk, tk)), ws * f)   # batch 135: not the 3x library streams (2x in the backtest)
             elif s in CONVERT or s in EMBEDDED: add(LIQ2X.get(tk, tk), ws * f)  # thin 2x funds -> 1x fund at the same capital
             else: add(tk, ws * f)
     return {k: v for k, v in sorted(out.items(), key=lambda x: -x[1]) if v > 0.0005}
@@ -124,3 +126,26 @@ def top5_held(L, cs, nomargin=False, boost=False, end=None, lb=252):
     win = H.iloc[-lb:]
     live = [c for c in win.columns if win[c].notna().all()]
     return ((1 + win[live]).prod() - 1).nlargest(5)
+
+
+def core_lvt(L, cs, boost=False, vt=0.30, end=None, legs=("SPY 1x + 200d trend", "QQQ 1x + 200d trend")):
+    """Batch 135: vol-target leverage exactly as the backtest sim computes it for the SIMPLE cores (B/C): the annualised std of the last
+    12 monthly returns of the core's own unlevered mix (top-5 at 10% + the two trend legs at 25%, as held, re-picked each month-end),
+    Lvt = min(2, vt / std). Returns (Lvt, std). `end` (exclusive) defaults to after the latest close."""
+    H = held_series(L, cs, True, boost)
+    H = H[H.index < end] if end is not None else H
+    me = H.index.to_series().groupby(H.index.to_period("M")).max()
+    ref = (pd.Timestamp(end) if end is not None else pd.Timestamp.today()).to_period("M")
+    me = me[me.index < ref]                                    # completed months only
+    me = list(me.iloc[-13:])
+    rets = []
+    for a, b in zip(me[:-1], me[1:]):
+        top = top5_held(L, cs, True, boost, end=a)
+        w = pd.Series(0.0, index=H.columns); w[top.index] += 0.1
+        for g in legs: w[g] += 0.25
+        seg = H[(H.index > a) & (H.index <= b)]
+        r = (1 + seg).prod() - 1
+        rets.append(float((w * r.fillna(0)).sum() + (1 - w.sum()) * ((1 + cs[(cs.index > a) & (cs.index <= b)]).prod() - 1)))
+    if len(rets) < 4: return 1.0, float("nan")
+    s = float(np.std(rets) * np.sqrt(12))          # ddof=0, as numpy .std() in the backtest sim
+    return (min(2.0, vt / s) if s > 0 else 1.0), s

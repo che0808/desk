@@ -2917,6 +2917,28 @@ Pre-registered: adopt for B only if (1) the 10-year median and worst 10 years im
 - Return passes everywhere (+1.4 to +3 points a year), but the risk test fails. The long-history worst drop is 2.5 points deeper and the worst year about 2 points worse, both over the long history and in 2015–26.
 - **No change to B.** This is the same trade-off that separates B from C. Anyone who wants a middle path can run B with UPRO/TQQQ dip and calendar trades, at their own risk. Version C (3x legs and a 20% 3x reserve) remains the higher-return choice. Scripts: `scripts/b117.py`, `scripts/b117b.py`.
 
+## Batch 118: breaker window for the 3x legs (15 / 20 / 30 days) — keep 20 days
+
+Version C's breaker moves the core to cash when it falls 25% within 20 trading days (batch 67 withdrew a 10-day window). This batch tests 15 and 30 days on 3x 200-day trend legs: 14 foreign indices (batch 67 method), and the US total market at 3x on the S&P's 200-day signal since 1950.
+Pre-registered: replace 20 days only if a window beats it in most foreign markets in each of full history, 1990–2009 and 2010–26, and in at least 3 of 4 US eras.
+
+| 3x legs abroad | median CAGR 15d / 20d / 30d / none | median worst drop 15d / 20d / 30d / none | 15d beats 20d | 30d beats 20d |
+|---|---|---|---|---|
+| Full history | 13.3% / 12.8% / 13.3% / 12.8% | 74% / 73% / 75% / 77% | 5 of 14 | 4 of 14 |
+| 1990–2009 | 20.6% / 18.0% / 18.1% / 21.4% | 64% / 67% / 65% / 77% | 6 of 13 | 9 of 13 |
+| 2010–26 | 2.1% / 2.3% / 2.9% / 2.5% | 65% / 64% / 69% / 68% | 4 of 14 | 4 of 14 |
+
+| US 3x, CAGR / worst drop | 15 days | 20 days (current) | 30 days | no breaker |
+|---|---|---|---|---|
+| 1950–69 | 34.2% / 28% | 34.2% / 28% | 32.8% / 34% | 34.3% / 34% |
+| 1970–89 | 21.9% / 42% | 21.3% / 42% | 22.2% / 42% | 22.8% / 42% |
+| 1990–2009 | 15.0% / 62% | 16.3% / 53% | 16.8% / 49% | 14.6% / 65% |
+| 2010–26 | 16.1% / 54% | 17.0% / 53% | 16.8% / 49% | 17.8% / 53% |
+
+- **Neither alternative passes.** 15 days loses to 20 in most foreign markets in every period. 30 days wins abroad only in 1990–2009 (9 of 13) and loses in most markets otherwise.
+- **The breaker itself is about crash depth, not return.** With no breaker, CAGR is about the same or higher in most periods. In the worst periods, though, the breaker cuts the drop by about 10 points or more (US 1990–2009: 53% vs 65%; abroad 1990–2009 median: 67% vs 77%).
+- **No change; keep −25% within 20 days.** Script: `scripts/b118.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

@@ -3041,9 +3041,9 @@ Test (`scripts/b128.py`): long proxy 1929–2026 (12-month top-5 of the trend po
 | 2014–26 | 23.6% (23.0–25.0) | **24.0%** (22.3–25.5) | 42% / 42% |
 | 1929–2026 | 21.2% (20.6–21.7) | 21.3% (20.2–21.8) | 80% / 80% |
 
-- **The rebalance day barely matters for this core.** The spread across start days is about 1 point (2–4 in 1929–49), against 13 points of spread in batch 15's leveraged machine. The daily-switching trend legs and the breaker carry the risk control, so the re-pick timing is a minor detail.
+- **The rebalance day barely matters for this core.** The spread across start days is about 1 point (2–4 in 1929–49), whereas batch 15's leveraged machine made 30.6% with exact month-end rebalancing but a median of 17.5% across nearby days. The daily-switching trend legs and the breaker carry the risk control, so the re-pick timing is a minor detail.
 - **Tranches make almost no difference either way.** One tranche is 0.3–0.5 points higher in 1950–99 but 0.4 lower in 2014–26, so it fails the "every era" rule. **Keep the 4 weekly tranches.** If the weekly routine ever feels like too much, one monthly re-pick would cost little; that is a convenience, not a rule change.
-- The 1929–49 drop of about 80% is the 1930s with 3x legs (proxy, no cap). It is the reason C's legs are capped at 2.5x total exposure, and why the PLAYBOOK warns that C is for money you can watch fall a lot.
+- The 1929–49 drop of about 80% is the 1930s with 3x legs (proxy, no cap). It is a reminder that 3x legs can fall very far in a long bear market. That is the case for the breaker, the 2.5x exposure cap in the real core, and the PLAYBOOK warning that C is for money you can watch fall a lot.
 
 ## Batch 127: the BTC safeguard's lookback window (keep 3 years)
 

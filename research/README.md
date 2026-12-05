@@ -2517,6 +2517,21 @@ Script: `scripts/b97.py`. Pre-registered: switch only if the Nasdaq calendar-day
 
 **Verdict: it passes the pre-registered test, but the gain is small (+0.3 to +0.5 points) and comes mostly from risk.** The Nasdaq moves about 1.4 times as much as the S&P, so per unit of risk its edge is about the same or smaller. It is allowed as an alternative, not a change: use QLD (B) or TQQQ (C) for the calendar trades if you accept slightly bigger swings. The PLAYBOOK has a one-line note.
 
+## Batch 98: a mid/small-cap trend leg beside the S&P and Nasdaq legs — rejected
+
+Script: `scripts/b98.py`. The Fama-French size portfolios (2x with the 200-day filter) were added to, or used in place of, the QQQ leg in the SIMPLE proxy. Pre-registered: better in all five eras without a deeper drop. Before 1971 the QQQ leg is the S&P leg, so gains there are partly just diversification.
+
+| SIMPLE proxy | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| **Current (S&P + Nasdaq legs)** | 12.5% / DD 65% | 21.8% / 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% |
+| QQQ leg = 50% Nasdaq + 50% mid-cap | 13.8% / 65% | 22.7% / 26% | 24.9% / 31% | 12.4% / 28% | 18.0% / 29% |
+| QQQ leg = mid-cap | 15.9% / 64% | 23.4% / 25% | 25.0% / 31% | 12.2% / 32% | 15.2% / 29% |
+| (reference) 50% Nasdaq + 50% small-cap | 14.8% / 65% | 23.0% / 27% | 25.2% / 31% | 13.1% / 25% | 18.6% / 29% |
+
+The small-cap row is reference only: old small-cap index data has stale prices that flatter trend rules.
+
+**Verdict: rejected.** It helps before 2000 but loses in 2000–13 and costs 2–5 points a year in 2014–26. The US small and mid caps lagged badly after 2010, and nothing in the data says that will reverse.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

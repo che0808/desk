@@ -130,6 +130,11 @@ if NOMARGIN:
     print(f"Dip reserve: {DIP_W:.0%} of account in T-bills; when the dip check below fires, move it into {'UPRO' if BOOST else 'SSO'} (rule A/C) or {'TQQQ' if BOOST else 'QLD'} (rule B), "
           f"at most the whole reserve (= {DIP_W*(3 if BOOST else 2):.0%} SPY/QQQ exposure).")
     print("Liquid 2x funds only (SSO QLD UGL UWM URE ROM UYG DIG RXL UCC); thin ones (UBT UST EFO EET UXI UGE UPW UYM) replaced by the 1x fund. Use limit orders.")
+    if os.environ.get("TARGETS_OUT"):  # batch 132: machine-readable targets for scripts/paper_log.py (forward paper test)
+        with open(os.environ["TARGETS_OUT"], "w") as _f:
+            json.dump({"asof": str(t_px.date()), "simple": SIMPLE, "boost": BOOST, "spike": bool(spike), "btc_safeguard_off": bool(btc_off),
+                       "core": {k: float(v) for k, v in tk.items()}, "core_w": CORE_W, "btc_w": BTC_W, "dip_w": DIP_W}, _f, indent=1)
+        print(f"Targets written to {os.environ['TARGETS_OUT']}")
 
 # Dip-buy add-on: see scripts/dip_signals.py (run daily at ~3:45pm ET). Summary of where SPY/QQQ stand:
 import subprocess

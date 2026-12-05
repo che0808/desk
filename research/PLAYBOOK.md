@@ -165,7 +165,7 @@ Built in:
 - BTC safeguard (batch 28): if the BTC sleeve's trailing 3 years are worse than T-bills, its 25% moves into the core.
 
 **Stop or scale down if:**
-1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`) trails SPY by **more than 15 points over 12 months**.
+1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`, computed by `scripts/paper_log.py` since batch 132) trails SPY by **more than 15 points over 12 months**.
 2. The core's drawdown exceeds **40%**. That is beyond anything in the backtest, so something is broken.
 3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batches 28/30: both versions' signals print a "BTC safeguard" line; when it says OFF, run 85/0/15 (B), 80/0/20 (C) or 100/0 (A).)*
 4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.

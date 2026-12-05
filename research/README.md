@@ -2952,6 +2952,24 @@ Pre-registered: adopt only if the 1950+ 10-year median and worst 10 years improv
 - Half size is worse everywhere except a 0.2-point gain in 2021–26, and the worst year is unchanged. The Monday trade earns more than T-bills on the days it is on (batch 104), and its 3-year off-switch already handles the "weaker evidence" risk (batch 112). Cutting its size only gives up return.
 - **No change.** Scripts: `scripts/b119.py`, `scripts/b119b.py`.
 
+## Batch 120: refreshed "maximum return" table on the adopted Version C (for information)
+
+The user asked earlier for the maximum-return version. This redoes that table on the current Version C base (3x legs, 3x dip reserve, calendar trades), changing the BTC and reserve shares. Real 2015–26 account. "BTC fades" assumes the BTC sleeve earned T-bills − 20%/yr from 2021, with the safeguard not modelled. For information only; no adoption.
+
+| Core / BTC / reserve | 2015–20 | 2021–26 | 2015–26 | $10k → (2015–Nov 2026) | Worst drop | Worst year | BTC fades: 2021–26 / worst year |
+|---|---|---|---|---|---|---|---|
+| **55/25/20 (Version C, adopted)** | 55.1% | 30.4% | **42.3%** | $664k | 23.9% | −14.8% | 17.8% / −8.8% |
+| 50/25/25 | 57.8% | 30.5% | 43.6% | $737k | 23.7% | −15.0% | 18.1% / −10.9% |
+| 50/30/20 | 61.4% | 30.2% | 45.1% | $833k | 24.9% | −16.8% | 15.3% / −10.4% |
+| 50/35/15 (previous "max") | 63.1% | 29.5% | 45.5% | $863k | 25.2% | −17.5% | 12.9% / −7.7% |
+| 45/30/25 | 64.7% | 31.0% | 47.0% | $978k | 24.9% | −16.9% | 15.5% / −12.4% |
+| 45/35/20 | 67.0% | 30.3% | 47.7% | $1.03M | 27.4% | −18.9% | 13.0% / −11.3% |
+| **40/35/25 (new "max")** | 70.0% | 31.3% | **49.6%** | $1.20M | 27.4% | −18.9% | 13.4% / −13.3% |
+
+- **Almost all of the extra return in the max rows comes from 2015–20**, Bitcoin's boom years. In 2021–26 every row earns about 30%, and if BTC had faded, the higher-BTC rows do *worse* (13% vs 18% a year).
+- The bigger reserve (25%) adds a little in both periods. The bigger BTC share adds only in the boom. This matches batch 94: above 25%, BTC is a bet on Bitcoin repeating 2015–17.
+- **The new max (40/35/25) is about 7 points a year above C on 2015–26**, with a 3.5-point deeper worst drop and a 4-point worse worst year. Its long-history support is no better than C's, so **C stays the recommended aggressive version**. The max rows are listed for anyone who knowingly wants a bigger bet on Bitcoin. Script: `scripts/b120.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

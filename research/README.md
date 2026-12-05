@@ -2894,7 +2894,7 @@ What would you have earned depending on the month you started? This uses Version
 | **B**, actual BTC | 36.1% | −12.8% | 12% | 43.0% | +20.3%/yr | 42.2% | +21.7%/yr |
 | B, BTC fades from 2021 | 28.5% | −9.2% | 14% | 39.8% | +10.6%/yr | 33.4% | +13.5%/yr |
 
-- **The first year is a gamble; three years is not, in this period.** About 1 start in 8 lost money over its first year (worst −17% for C, −13% for B), and about 1 in 10 started at least 3% down. No 3- or 5-year stretch lost money.
+- **The first year is a gamble; three years is not, in this period.** About 1 start in 8 lost money over its first year (worst −17% for C, −13% for B); for C, 1 start in 10 lost 3% or more. No 3- or 5-year stretch lost money.
 - **These medians are not a forecast.** They include Bitcoin's 2015–17 boom, when the BTC sleeve made about 181% a year, and an unusually strong US market. Batch 113's 1950–2026 numbers and the planning ranges (B 12–20%, C 15–23% a year in a normal decade) are the honest guide. They are much lower because they assume no BTC boom and include flat and bad decades.
 - Even with BTC fading from 2021, every 3-year start in this period beat +10% a year. 20%+ a year held in 81–87% of 3- and 5-year starts.
 - Not a candidate; nothing changes. Script: `scripts/b116.py`.

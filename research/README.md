@@ -2939,6 +2939,19 @@ Pre-registered: replace 20 days only if a window beats it in most foreign market
 - **The breaker itself is about crash depth, not return.** With no breaker, CAGR is about the same or higher in most periods. In the worst periods, though, the breaker cuts the drop by about 10 points or more (US 1990–2009: 53% vs 65%; abroad 1990–2009 median: 67% vs 77%).
 - **No change; keep −25% within 20 days.** Script: `scripts/b118.py`.
 
+## Batch 119: size the dip rules by evidence (Monday rule at half size) — rejected
+
+Rule C (Monday down → hold Tuesday) has weaker evidence than rule A, so this batch tests trading it with only half of Version C's 20% reserve. Rule A keeps the whole reserve.
+Pre-registered: adopt only if the 1950+ 10-year median and worst 10 years improve (BTC sleeve at T-bills + 0% and + 10%) and the real 2015–26 account improves in both halves.
+
+| Version C 55/25/20 | 10y median / worst 10y (X=0) | (X=10%) | Real 2015–20 | 2021–26 | 2015–26 | Worst year |
+|---|---|---|---|---|---|---|
+| rule C full size (current) | 20.4% / +6.1% | 23.4% / +8.8% | 55.1% | 30.4% | 42.3% | −14.8% |
+| rule C half size | 19.8% / +5.2% | 22.8% / +7.8% | 53.3% | 30.6% | 41.6% | −14.8% |
+
+- Half size is worse everywhere except a 0.2-point gain in 2021–26, and the worst year is unchanged. The Monday trade earns more than T-bills on the days it is on (batch 104), and its 3-year off-switch already handles the "weaker evidence" risk (batch 112). Cutting its size only gives up return.
+- **No change.** Scripts: `scripts/b119.py`, `scripts/b119b.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

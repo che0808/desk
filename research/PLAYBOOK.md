@@ -110,6 +110,7 @@ Expect roughly 25–45 orders a month (README batch 19).
   - Whole account: about half if the BTC sleeve earns T-bills + 20%/yr; about 1 in 5 if it earns nothing extra.
   - 20%/yr is a coin flip, not a floor.
   - Refreshed in batch 113 with the dip reserve simulated as it now runs (3x dip rules + calendar trades, windows from 1950). Version C's whole account, if the BTC sleeve earns nothing extra: 10-year median about 20%, 20%+ in about half of all 10-year stretches, but only 28% of those starting in 1990 or later. Version B: about 1 in 5.
+  - Year by year (batch 129, from 1950, BTC sleeve earning nothing extra, before execution costs): Version C lost money over about 1 twelve-month stretch in 8. Its worst 12 months were −24% and its worst calendar years −20% (1973, 2002). About 1 three-year stretch in 50 lost money, and no 5-year stretch did. Version B: about 1 in 9 losing years, worst 12 months −17%. Expect several losing years in a lifetime of investing.
 - If BTC stops working, move its share into the core:
   - Version B: about 13–16%/yr.
   - Version A's core alone: about 17–18%/yr, reaching 20%+ in about 4 of 10 five-year stretches.

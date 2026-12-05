@@ -3026,6 +3026,30 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 129: what to expect year by year, long history (no change)
+
+Batch 113 gave 5- and 10-year odds from 1950, and batch 116 gave 1-, 3- and 5-year odds for 2015–26 only. This fills the gap: 1-, 3-, 5- and 10-year return ranges for the adopted versions over the long history (`scripts/b129.py`, the batch 113/114 model, windows from 1950). The BTC sleeve is modelled as T-bills + 0% (no edge) or + 10%. These are backtest numbers before the 2–4 points for execution and decay.
+
+**Version C** (55/25/20), BTC sleeve with no edge:
+
+| holding period | worst 5% of starts | worst 10% | median | best 10% | chance of a loss | chance of 20%+/yr | worst ever |
+|---|---|---|---|---|---|---|---|
+| 1 year | −5.8% | −1.3% | **18.3%** | 49.1% | 12% | 47% | −23.6% |
+| 3 years (per yr) | +5.0% | +8.6% | **20.7%** | 33.2% | 2% | 53% | −7.5% |
+| 5 years (per yr) | +8.7% | +10.6% | **20.8%** | 30.0% | 0% | 54% | +1.1% |
+| 10 years (per yr) | +11.1% | +13.6% | **20.4%** | 26.0% | 0% | 53% | +6.1% |
+
+Worst drop 32% (since 1950). Worst calendar years: 2002 −20%, 1973 −20%, 1994 −9%, 1966 −7%, 1953 −6%. 14% of calendar years lost money.
+
+With the BTC sleeve at T-bills + 10%: 1-year median 21.3% (8% chance of a loss), 10-year median 23.4% (70% chance of 20%+, worst +8.8%).
+
+**Version B** (60/25/15), BTC sleeve with no edge: 1-year median 14.8% (11% chance of a loss, worst −17.4%), 3-year 16.8% (2% chance of a loss), 10-year 16.6% (20% chance of 20%+, worst +4.9%). Worst drop 25%. Worst calendar years: 1973 and 2002 at −15%.
+
+- **A single year is a wide bet.** For C, 1 year in 8 loses money and 1 in 10 gains over 49%. The 10-year spread is much narrower (13.6% to 26.0% for the middle 80%). This is why the PLAYBOOK asks for a 3-year minimum.
+- **2008 is not among the worst years in this model** because the oil filter had the core in cash for much of 2008 (oil spiked first). Batch 35 showed the same luck covering 2022. A crash without an oil spike would hit harder. 1973–74 and 2000–02 are the examples here.
+- **These windows start in 1950.** The 1929–49 stretch (the core proxy fell about 80% with 3x legs; batch 128) is left out because the dip reserve needs post-1945 data. A 1930s-type depression would be far worse than anything in this table.
+- PLAYBOOK: one line added under the odds bullets (an honesty addition, no rule change).
+
 ## Batch 128: rebalance day and tranches for the C core (keep 4 tranches)
 
 Batch 15 found the old leveraged machine depended a lot on which day it rebalanced, and adopted 4 weekly tranches. The C core is different: half of it is the two 3x trend legs, which switch daily, and only the top-5 picks are re-picked. Is the rebalance day still a risk, and do the 4 tranches still matter?

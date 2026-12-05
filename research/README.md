@@ -2560,6 +2560,29 @@ Abroad, a time stop was worse than no stop in most markets in both periods. The 
 
 **Verdict: rejected.** The trades that take longest to recover are often the ones that bounce hardest, so cutting them early loses money in the eras when the rule works (1990–2026). Before 1990 the rule had no edge either way, and its 3-year off-switch handles that. Rule A stays as it is.
 
+## Batch 101: presidential-cycle leverage tilt (3x legs only in pre-election years) — rejected
+
+The third year of a US presidential term has been the strongest on average. Script: `scripts/b101.py`. S&P average return by year of the term:
+
+| Period | Year 1 | Year 2 | Year 3 (pre-election) | Year 4 |
+|---|---|---|---|---|
+| 1929–75 | +3.5% | +7.2% | **+15.7%** | +9.1% |
+| 1976–2026 | +17.6% | +7.4% | **+20.3%** | +12.0% |
+
+Idea: the trend legs use 3x funds only in pre-election years and 2x otherwise. Pre-registered: beat always-2x in every era, and get close to always-3x's return with a smaller drop.
+
+| SIMPLE proxy | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 |
+|---|---|---|---|---|---|
+| Legs always 2x (B) | 13.6% / DD 65% | 22.1% / 27% | 24.7% / 32% | 12.7% / 26% | 20.6% / 29% |
+| Legs always 3x (C) | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% |
+| 3x only in pre-election years | 13.3% / 65% | 23.6% / 27% | 25.7% / 35% | 12.9% / 29% | 21.7% / 31% |
+
+**Verdict: rejected.**
+- The tilt loses to always-2x in 1929–49 and deepens drops by 2–3 points since 1975.
+- It captures only about a quarter of 3x's extra return, about what using 3x a quarter of the time at random would give.
+- Year 3 is strong, but the other years are positive too, so being more levered only then adds little.
+- With only 24 presidential cycles, the pattern is too thin to trade on.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

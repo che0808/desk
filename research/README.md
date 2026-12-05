@@ -3026,6 +3026,14 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 136: calendar-trade dates around holidays, and the audit wrap-up
+
+**Calendar dates.** The backtest holds the turn-of-month trade over the last trading day of the month and the first 3 trading days of the next (buy at the close before, sell at the close of the 3rd trading day). The pre-holiday trade is held over the last session before an NYSE holiday. `dip_signals.py` worked out the turn-of-month buy date with plain weekdays, ignoring holidays. Over 2026–27 that gives a wrong date once: **May 2027**, when Memorial Day (May 31) falls on the month's last weekday. The script would have said buy at the close of May 28 instead of May 27, missing the held day. **Fixed:** the script now uses NYSE trading days (weekdays minus the holiday list, which runs through 2027) and prints the exact sell date as well (for example, buy 2026-12-30, sell 2027-01-06). The pre-holiday dates already skipped holidays and were correct.
+
+**Paper script re-check.** After batches 134–135, `paper_log.py` ran cleanly on the backdated test folder, and the three `TARGETS_OUT` runs (B, C, FULL) wrote valid files. Re-running with the same data date added no duplicate rows.
+
+**Audit wrap-up (batches 133–136).** Every live component of the recommended versions has been checked against the backtest code: top-5 ranking, the stream-to-fund mapping, the exposure cap, vol-target sizing, oil timing, the breaker, the BTC sleeve, the dip rules and off-switches (batches 22–24 and 132), and the calendar dates. Five mismatches were found and fixed, and none changes a backtest number. From 2026-12-07 the forward paper test follows exactly what was tested.
+
 ## Batch 135: the rest of the live-vs-backtest audit (two more fixes, three components confirmed)
 
 I continued batch 134's audit through the remaining live components of Versions B and C, using the backtest code as the reference.

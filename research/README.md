@@ -2980,6 +2980,22 @@ Every step the weekly scheduled task runs was executed today: `update_prices.py`
 
 **Fixed:** the dip-check sizing text was written for the margin version ("0.5x of account… half size"). Its Version C line said "same dollar amount as the 2x trade", which no longer matched the 20% reserve. The backtests (batches 12–120) put the **whole dip reserve** into the fund when a rule fires and split it if two fire. `dip_signals.py` now prints exactly that: B, 15% of the account in SSO/QLD; C, 20% in UPRO/TQQQ; A keeps its margin sizing. The PLAYBOOK line is clarified the same way. No rule changed; only the wording now matches what was tested.
 
+## Batch 122: let the core's oil-filter cash take the calendar trades — rejected
+
+The oil filter puts the whole core in T-bills during oil spikes, as it does right now. Idea: on turn-of-month and pre-holiday days only, that cash holds the market at 1x or 3x. Dip rules are excluded because batch 75 found them dangerous on oil cash. Tested on the SIMPLE proxy (2x legs) since 1950 through batch 60's hook.
+Pre-registered: adopt only if better in all 4 eras with no deeper worst drop in any era; a real 2015–26 check would follow.
+
+Market during oil spikes, calendar days vs other spike days (bp/day): 1950–74 +1.5 vs −19.6 · 1975–99 +25.6 vs +4.2 · 2000–13 +5.6 vs −2.9 · 2014–26 +5.8 vs −1.2. Spikes cover 17% of days since 1950.
+
+| SIMPLE proxy | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1950–2026 |
+|---|---|---|---|---|---|
+| cash during spikes (current) | 21.8% / DD 27% | 24.6% / 32% | 12.6% / 26% | 20.5% / 29% | 20.8% / 32% |
+| calendar trades 1x in spikes | 21.7% / 27% | 26.8% / 32% | 12.8% / **31%** | 20.8% / 29% | 21.5% / 32% |
+| calendar trades 3x in spikes | 21.5% / 33% | 31.3% / 32% | 11.1% / **56%** | 21.5% / 31% | 22.6% / 56% |
+
+- Calendar days do beat other spike days in every era, but spikes are often bear markets. A few bad calendar days inside them (2008 especially) deepen the worst drop. The 1x version adds about 0.7 point a year overall, but its 2000–13 drop goes from 26% to 31%, and 1950–74 is slightly worse. 3x is plainly dangerous (56% drop).
+- **No change: the core's oil-filter cash stays in T-bills.** The calendar trades remain a dip-reserve option only. Script: `scripts/b122.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

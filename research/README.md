@@ -3026,6 +3026,68 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 140 (new direction): cut leverage when T-bill rates are high — rejected
+
+Script: `scripts/b140.py` (1929–2026 proxy, oil filter on). The idea: leveraged funds cost more to finance when rates are high, so drop the 200-day legs one notch (C 3x→2x, B 2x→1x) while T-bills are above a threshold. Since a leveraged fund returns about rf + L×(stock return − rf), this is really a bet that stocks beat T-bills by less when rates are high. Pre-registered: adopt only if B and C both improve 1929–2026 and in 4 of 5 eras, with no deeper worst drop, and neighbouring thresholds agree.
+
+| CAGR / worst drop | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|---|---|
+| B 2x always (current) | 13.6% / 65% | 22.1% / 27% | 24.7% / 32% | 12.7% / 26% | 20.6% / 29% | **19.1%** / 65% |
+| B 1x when T-bills > 5% | 13.3% / 65% | 22.6% / 27% | 21.3% / 28% | 12.7% / 26% | 18.9% / 28% | 18.1% / 65% |
+| C 3x always (current) | 13.7% / 72% | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | **21.4%** / 72% |
+| C 2x when T-bills > 5% | 13.2% / 72% | 26.5% / 33% | 25.1% / 32% | 14.9% / 30% | 23.1% / 33% | 20.7% / 72% |
+
+- Both lose about 1 point a year over the whole history. Most of the loss is in 1975–99, when T-bills were above 5% on 90% of days but stocks still did very well (the 1980s–90s bull market).
+- It does trim some drops (C 1975–99 38%→32%, 2014–26 39%→33%), but that is just less leverage, and the pre-registered rule asks for return.
+- The daily T-bill series in this data is rounded to 0.01% a day (steps of about 2.6%/yr), so the 4% and 5% thresholds behave identically. That does not change the result.
+- **Rejected.** High rates alone are not a reason to cut leverage.
+
+## Batch 139: projections for the report (block bootstrap, 1950–2026)
+
+Script: `scripts/b139.py`. The long-history account model from batch 129 (B and C, no margin, oil filter, active dip reserve, BTC-like sleeve at T-bills + 0% or + 10%), resampled in random 1-year blocks (20,000 paths). Starting from $10,000, with 0, 2 or 4 points a year taken off for real-world slippage, fund tracking error and edge decay. Not a candidate: expectations only.
+
+10-year outcomes from $10,000 (10th percentile / median / 90th percentile; median CAGR; chance of averaging 20%+/yr):
+
+| Version, BTC sleeve | haircut 0 | haircut 2 pts | haircut 4 pts |
+|---|---|---|---|
+| C, sleeve = T-bills | $32k / **$62k** / $126k; 20.1%; 51% | $26k / **$52k** / $105k; 17.8%; 37% | $22k / **$42k** / $86k; 15.5%; 24% |
+| C, sleeve = T-bills + 10% | — | $34k / **$65k** / $134k; 20.6%; 54% | $28k / **$54k** / $109k; 18.3%; 39% |
+| B, sleeve = T-bills | $27k / **$46k** / $83k; 16.5%; 26% | $22k / **$38k** / $68k; 14.2%; 14% | $18k / **$31k** / $56k; 12.0%; 7% |
+| B, sleeve = T-bills + 10% | $34k / **$59k** / $107k; 19.4%; 46% | $28k / **$49k** / $88k; 17.2%; 30% | $23k / **$39k** / $71k; 14.7%; 16% |
+
+- 1 year ahead (C, sleeve = T-bills, haircut 2): median +16%, 10th percentile −3%, a 15% chance of a losing year. B: median +13%, a 16% chance of a loss.
+- The bootstrap treats years as independent, so it understates long losing stretches. The real 1950–2026 rolling windows (batch 129) never showed a 5-year loss, but 1929–49 (not in this sample) had a 65–72% worst drop.
+- **Honest central case for planning: C about 16–20%/yr, B about 13–17%/yr, before tax.** The 2015–26 backtests (C 42%, B 36%) include Bitcoin's best decade and are not a forecast.
+
+## Batch 138: inverse-volatility weights for the top-5 — rejected (near miss)
+
+Script: `scripts/b138.py` (real B/C cores 2002–26, scratchpad harness). The top-5 get weights proportional to 1/volatility (still 50% in total, max 20% each) instead of 10% each. Pre-registered: B and C must both improve in 2002–13 and 2014–26 with the worst drop at most 1 point deeper, then pass the long proxy.
+
+| | 2002–13 | 2014–26 | 2002–26 | worst year |
+|---|---|---|---|---|
+| B equal 10% (current) | 12.8% / 21% | 20.8% / 28% | 16.9% / 28% | −9% |
+| B inverse vol, 63 days | 12.9% / 21% | 20.4% / 28% | 16.8% / 28% | −9% |
+| B inverse vol, 252 days | 13.6% / 21% | 20.7% / 28% | 17.2% / 28% | −9% |
+| C equal 10% (current) | 15.3% / 26% | 22.6% / 33% | 19.0% / 33% | −14% |
+| C inverse vol, 63 days | 15.4% / 26% | 22.9% / 33% | 19.2% / 33% | −13% |
+| C inverse vol, 252 days | 16.1% / 26% | 23.4% / 33% | 19.8% / 33% | −13% |
+
+- The 252-day version helps C in both periods (+0.8 points each) and B in 2002–13, but B is 0.1 point worse in 2014–26, so it fails the rule as written. Two variants were tried, which also raises the bar.
+- **Rejected; equal weights stay.** Recorded as a near miss. It is not re-tested with a looser rule.
+
+## Batch 137: rank the top-5 on 6/9/12-month returns together — rejected
+
+Script: `scripts/b137.py`. The top-5 are ranked on the average rank of 6-, 9- and 12-month returns instead of 12 months alone (a common way to make momentum less sensitive to one lookback). Same pre-registered rule as batch 138.
+
+| | 2002–13 | 2014–26 | 2002–26 | worst year |
+|---|---|---|---|---|
+| B 12-month (current) | 12.8% / 21% | 20.8% / 28% | 16.9% / 28% | −9% |
+| B 6/9/12 ensemble | 12.6% / 21% | 20.5% / 29% | 16.6% / 29% | −10% |
+| C 12-month (current) | 15.3% / 26% | 22.6% / 33% | 19.0% / 33% | −14% |
+| C 6/9/12 ensemble | 14.7% / 28% | 22.1% / 33% | 18.5% / 33% | −15% |
+
+Worse for both versions in both periods. **Rejected** without the long-proxy check.
+
 ## Batch 136: calendar-trade dates around holidays, and the audit wrap-up
 
 **Calendar dates.** The backtest holds the turn-of-month trade over the last trading day of the month and the first 3 trading days of the next (buy at the close before, sell at the close of the 3rd trading day). The pre-holiday trade is held over the last session before an NYSE holiday. `dip_signals.py` worked out the turn-of-month buy date with plain weekdays, ignoring holidays. Over 2026–27 that gives a wrong date once: **May 2027**, when Memorial Day (May 31) falls on the month's last weekday. The script would have said buy at the close of May 28 instead of May 27, missing the held day. **Fixed:** the script now uses NYSE trading days (weekdays minus the holiday list, which runs through 2027) and prints the exact sell date as well (for example, buy 2026-12-30, sell 2027-01-06). The pre-holiday dates already skipped holidays and were correct.

@@ -2745,6 +2745,34 @@ Abroad (turn-of-month only): after a >+1% entry day the median edge is +12.7 bp 
 - No entry-day condition stands out consistently. Results from "down day" and "big up day" swap places between eras, which is what noise looks like.
 - **No change: take the calendar trades whatever the entry day did.** Script: `scripts/b109.py`.
 
+## Batch 110: hold only one of Version C's trend legs in 3x? — no, keep both
+
+Version C holds both the S&P and the Nasdaq trend legs in 3x funds. The Nasdaq is more volatile, so 3x might hurt it more than it helps. I tested holding only one leg at 3x and the other at 2x.
+Pre-registered: a split is adopted only if (1) 2x beat 3x on that leg's own index in at least 2 of 3 eras since 1972, and (2) the C core is no more than 0.5 point a year worse in both 2002–13 and 2014–26, with a worst drop at least 2 points smaller.
+
+Part 1: the 200-day trend rule on the index itself (CAGR / worst drop; simulated funds with fees and financing):
+
+| Index, era | 1x | 2x | 3x |
+|---|---|---|---|
+| Nasdaq 1972–89 | 13.2% / 18% | 19.1% / 41% | 24.5% / 58% |
+| Nasdaq 1990–2009 | 11.5% / 45% | 18.0% / 75% | 21.9% / **90%** |
+| Nasdaq 2010–26 | 10.7% / 24% | 19.4% / 42% | 25.8% / 57% |
+| S&P 1972–89 | 12.9% / 14% | 18.3% / 29% | 22.8% / 42% |
+| S&P 1990–2009 | 7.8% / 23% | 11.9% / 46% | 14.6% / 65% |
+| S&P 2010–26 | 7.5% / 21% | 13.3% / 39% | 17.8% / 53% |
+
+Part 2: the 2002–26 C core:
+
+| C core | 2002–13 | 2014–26 | 2002–26 | Worst year |
+|---|---|---|---|---|
+| both legs 3x (current) | 15.3% / DD 26% | 22.6% / DD 33% | 19.0% | −14% |
+| S&P 3x, Nasdaq 2x | 14.5% / 23% | 21.7% / 30% | 18.2% | −13% |
+| S&P 2x, Nasdaq 3x | 14.4% / 26% | 23.4% / 34% | 19.0% | −12% |
+
+- In US index history, 3x beat 2x on both indices in every era, including the Nasdaq's 2000–02 crash. The trend rule got out early enough to keep the decay from 3x leverage manageable. Part 1 therefore fails for both splits.
+- In the core, Nasdaq at 2x costs about 0.8 point a year for a 3-point smaller drop. S&P at 2x keeps the full-period return but loses 0.9 point in 2002–13.
+- **No change: keep both legs at 3x in Version C.** The real caveat is the one batch 54 found: 3x pays only in strongly trending markets, and most foreign markets have not trended that way since 2010. Note the Nasdaq 3x worst drop of 90% in 1990–2009, even with the trend rule. Script: `scripts/b110.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

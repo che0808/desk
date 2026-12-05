@@ -81,16 +81,18 @@ else:
     print("Version B (no margin): when a rule fires, put the WHOLE dip reserve (15% of the account) into SSO (rules A/C) or QLD (rule B); if two rules fire, split it equally.")
 # Optional calendar trades with the idle dip reserve: UPRO in Version C, SSO in Version B (batches 52, 77, 86, 87).
 _fund = 'UPRO' if _os.environ.get('BOOST') == '1' else 'SSO'
-_t = _pd.Timestamp(d); _bd = _pd.bdate_range(_t - _pd.Timedelta(days=10), _t + _pd.Timedelta(days=40))
-_me = [x for i, x in enumerate(_bd[:-1]) if _bd[i + 1].month != x.month]
-_nxt = min(x for x in _me if x >= _t); _prev_bd = _bd[_bd.get_loc(_nxt) - 1]
-_starts = [x for i, x in enumerate(_bd[1:], 1) if _bd[i - 1].month != x.month]
-print(f"Optional turn-of-month trade (batches 52, 87): if no dip trade is open, buy {_fund} with the dip reserve at the close of {_prev_bd.date()} "
-      f"and sell at the close of the 3rd trading day of the next month. Holidays are not modelled, so check the calendar.")
-# batch 77: pre-holiday day (last session before an NYSE holiday). NYSE full-day closures; extend this list each year.
 _hol = _pd.to_datetime(["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07",
                         "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
                         "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"])
+_t = _pd.Timestamp(d)
+# batch 136: NYSE trading days (weekdays minus the holiday list), so a holiday on the month's last weekday or first days is handled
+_bd = _pd.DatetimeIndex([x for x in _pd.bdate_range(_t - _pd.Timedelta(days=10), _t + _pd.Timedelta(days=60)) if x not in _hol])
+_me = [x for i, x in enumerate(_bd[:-1]) if _bd[i + 1].month != x.month]
+_nxt = min(x for x in _me if x >= _t); _i = _bd.get_loc(_nxt); _prev_bd = _bd[_i - 1]
+_sell = _bd[_bd.to_period("M") == _bd[_i + 1].to_period("M")][2]
+print(f"Optional turn-of-month trade (batches 52, 87): if no dip trade is open, buy {_fund} with the dip reserve at the close of {_prev_bd.date()} "
+      f"and sell at the close of {_sell.date()} (3rd trading day of the month; NYSE holidays through 2027 accounted for).")
+# batch 77: pre-holiday day (last session before an NYSE holiday). NYSE full-day closures; extend this list each year.
 _up = [h for h in _hol if h > _t]
 if _up:
     _h = _up[0]; _pre = _pd.bdate_range(_h - _pd.Timedelta(days=7), _h - _pd.Timedelta(days=1))

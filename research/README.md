@@ -2996,6 +2996,20 @@ Market during oil spikes, calendar days vs other spike days (bp/day): 1950–74 
 - Calendar days do beat other spike days in every era, but spikes are often bear markets. A few bad calendar days inside them deepen the worst drop. The 1x version adds about 0.7 point a year overall, but its 2000–13 drop goes from 26% to 31%, and 1950–74 is slightly worse. 3x is plainly dangerous (56% drop).
 - **No change: the core's oil-filter cash stays in T-bills.** The calendar trades remain a dip-reserve option only. Script: `scripts/b122.py`.
 
+## Batch 123: Version C's exposure cap with the new 20% reserve (2.0 / 2.5 / 3.0) — keep 2.5
+
+Batch 48 chose the 2.5 cap on the core alone, with the old 15% reserve. This rechecks it in the whole account as now adopted: 55/25/20, 3x dip reserve, calendar trades. Weekly BTC checks, the other listed idea, were already rejected in batch 20, so they were skipped.
+Pre-registered: change the cap only if the whole account is better in both 2015–20 and 2021–26, with no deeper worst drop and no worse worst year.
+
+| C whole account | 2015–20 | 2021–26 | 2015–26 | Worst drop | Worst year | Core alone 2002–13 / 2014–26 |
+|---|---|---|---|---|---|---|
+| cap 2.0 | 54.3% | 29.2% | 41.3% | 22.3% | −14.8% | 12.8% / 21.0% |
+| **cap 2.5 (current)** | **55.1%** | **30.4%** | **42.3%** | 23.9% | −14.8% | 15.3% / 22.6% |
+| cap 3.0 | 54.4% | 30.9% | 42.3% | **30.2%** | −14.9% | 15.9% / 22.5% |
+
+- 2.0 is lower in both halves. 3.0 earns the same over 2015–26 but its worst drop goes from 24% to 30%. Its core alone also drops 38% vs 33% in 2014–26.
+- **No change; the 2.5 cap is still the sweet spot** with the bigger reserve. Script: `scripts/b123.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

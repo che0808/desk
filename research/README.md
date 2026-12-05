@@ -2725,6 +2725,26 @@ Pre-registered: adopt only if better in both 2002–13 and 2014–26 for both th
 - Skipping all SPY/QQQ streams lowers drawdowns by 5–6 points but costs 2–3.4 points a year. Return per unit of drawdown is also worse, because the non-US-index streams are weaker.
 - **No change.** The overlap is real concentration risk, but in this pool the US index streams have simply been the best performers, and the 12-month ranking is right to pick them. Script: `scripts/b108.py`.
 
+## Batch 109: skip the calendar trades after a big up day? — no
+
+Idea: when the market has just jumped more than 1% on the entry day, the turn-of-month or pre-holiday bounce might already be used up.
+Pre-registered: skip those trades only if their edge after a >+1% entry day is negative in at least 4 of 5 S&P eras since 1928 and in most foreign markets in both 1990–2009 and 2010–26.
+
+Edge of the trade's days over the average day, bp per day (S&P; trade count in brackets):
+
+| S&P era | TOM, all | TOM after >+1% day | TOM after a down day | Pre-holiday, all | Pre-holiday after >+1% day |
+|---|---|---|---|---|---|
+| 1928–49 | +16.7 | +13.3 (62) | +21.6 | +42.0 | +26.5 (59) |
+| 1950–74 | +11.8 | +19.4 (22) | +6.4 | +26.6 | +40.0 (18) |
+| 1975–99 | +8.0 | +11.2 (32) | +12.5 | +10.3 | +16.5 (26) |
+| 2000–13 | +5.6 | +6.9 (31) | +11.7 | +6.8 | +15.1 (19) |
+| 2014–26 | +0.4 | +4.0 (24) | −4.0 | +7.0 | −15.8 (19) |
+
+Abroad (turn-of-month only): after a >+1% entry day the median edge is +12.7 bp in 1990–2009 (12 of 13 markets positive) and −0.4 bp in 2010–26 (6 of 14).
+- After a big up day, turn-of-month trades did as well as or better than average in every US era. Pre-holiday trades were negative only in 2014–26, on just 19 trades.
+- No entry-day condition stands out consistently. Results from "down day" and "big up day" swap places between eras, which is what noise looks like.
+- **No change: take the calendar trades whatever the entry day did.** Script: `scripts/b109.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

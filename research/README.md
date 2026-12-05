@@ -2532,6 +2532,19 @@ The small-cap row is reference only: old small-cap index data has stale prices t
 
 **Verdict: rejected.** It helps before 2000 but loses in 2000–13 and costs 2–5 points a year in 2014–26. The US small and mid caps lagged badly after 2010, and nothing in the data says that will reverse.
 
+## Batch 99: use the BTC sleeve's idle cash for the calendar trades too — rejected
+
+The BTC sleeve holds cash about half the time. Idea: on calendar days (turn-of-month and pre-holiday), that cash also goes into UPRO (C) or SSO (B), on top of the dip reserve's calendar trades. Script: `scripts/b99.py`. Pre-registered: better in both halves, with the worst drop and worst year no more than 1 point worse.
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 | Worst year |
+|---|---|---|---|---|
+| B, calendar trades in the dip reserve (option) | 45.4% / DD 19% | 26.8% / 17% | 35.8% / 19% | −11.5% |
+| B, + BTC idle cash on calendar days | 45.0% / 22% | 26.7% / 19% | 35.6% / 22% | −10.4% |
+| C, calendar trades in the dip reserve (option) | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% | −13.4% |
+| C, + BTC idle cash on calendar days | 49.9% / 28% | 29.6% / 28% | 39.5% / 28% | −12.1% |
+
+**Verdict: rejected.** It is worse in both halves, with drawdowns 2–5 points deeper. The BTC sleeve is in cash mostly when bitcoin is falling, and those spells overlap stock sell-offs (2018, 2022). Calendar trades placed then lose more often. It is the same lesson as batch 81: the BTC sleeve's cash protects the account.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

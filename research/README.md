@@ -3026,6 +3026,26 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## State of the research after 125 batches (2026-12-05)
+
+This updates the 95-batch summary below; the earlier one is kept for the record.
+
+**What the system is now (see PLAYBOOK.md):**
+- **Version B** (recommended, no margin): unchanged. 60% core (top-5 + SPY/QQQ 200-day legs in 2x funds, oil filter, −25%/20-day breaker) / 25% BTC trend / 15% dip reserve in 2x funds. 2015–26: 34.5%, or 35.8% with the optional calendar trades.
+- **Version C** (aggressive): changed in batch 114 to **55% core / 25% BTC / 20% dip reserve**, with 3x legs and 3x dip and calendar trades. 2015–26: **42.3%**; 2021–26: about 30%; worst drop about 24%; worst year about −15%.
+- **Planning ranges** (batch 113, after the active reserve was counted properly): **B 12–20%/yr, C 15–23%/yr** in a normal decade. 20%+ is still roughly a coin flip without a continuing Bitcoin edge.
+- Execution wording fixed (batch 121): in B and C a firing dip rule takes the whole reserve. The full weekly pipeline was dry-run, ready for the forward paper test from 2026-12-07.
+
+**What batches 96–124 found:**
+- **Changes:** C's 20% reserve (b114). It passed every pre-registered check, and a same-exposure test (b115) confirmed the gain comes from timing, not just from more stock. Also optional QLD/TQQQ for the calendar trades (b97), and the C planning range raised by 1 point (b113).
+- **Robustness confirmed (no change):** RSI(2) threshold (b102), Monday rule (b104), rule A's 200-day filter (b111), 3-year off-switch (b112; it is insurance, not return), breaker window (b118), C's 2.5 cap (b123), oil threshold +25% (b124), BTC via IBIT on NYSE days (b106), both C trend legs at 3x (b110).
+- **Rejected:** Nasdaq 3x-only or S&P 3x-only legs, rule B in 2x within C, wider turn-of-month window, big-up-day filter, core picks without SPY/QQQ overlap, presidential-cycle tilt, rule A time stop, joint leg switching, mid/small-cap leg, BTC idle cash in calendar trades, 3x reserve for B (fails B's risk limit), half-size Monday rule, calendar trades with oil-filter cash.
+- The same pattern as before: the only real gains came from **using the dip reserve more fully with leverage** (a structural change, checked back to 1950), never from a new signal.
+
+**The maximum-return mix** (batch 120: 40/35/25, 49.6%/yr 2015–26) is documented but not recommended. Its extra return is almost entirely Bitcoin's 2015–20 boom; if BTC had faded from 2021, it would have done worse than C.
+
+**What matters most from here** is unchanged: the forward paper test, running the rules exactly (daily breaker check, market-on-close dip trades), low costs, and a tax-sheltered account.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

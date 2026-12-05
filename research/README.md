@@ -2883,6 +2883,22 @@ Pre-registered reading: if a same-exposure benchmark matches the real reserve on
 - **Caveat:** this is long-history evidence, and the calendar part of that timing was much stronger before 2010. Since 2010 the calendar trades beat random days by less (batch 86: 77% of draws). The real 2015–26 account also improved (batch 114), so the adoption stands, with the planning numbers already discounted for it (batch 113).
 - **No change; batch 114 confirmed.** Script: `scripts/b115.py`.
 
+## Batch 116: start-date table for the current versions (real 2015–26 account)
+
+What would you have earned depending on the month you started? This uses Version C as now adopted (55/25/20, 3x legs and dip funds, calendar trades) and Version B (60/25/15 with calendar trades), on the real 2015–26 data. Returns are annualised, for every month-start with enough data after it.
+
+| | 1 year: median | 1 year: worst | 1 year: chance of a loss | 3 years: median | 3 years: worst | 5 years: median | 5 years: worst |
+|---|---|---|---|---|---|---|---|
+| **C**, actual BTC | 42.6% | −16.7% | 12% | 48.8% | +20.9%/yr | 52.4% | +23.6%/yr |
+| C, BTC fades from 2021 | 34.9% | −12.1% | 15% | 46.3% | +12.7%/yr | 43.3% | +15.3%/yr |
+| **B**, actual BTC | 36.1% | −12.8% | 12% | 43.0% | +20.3%/yr | 42.2% | +21.7%/yr |
+| B, BTC fades from 2021 | 28.5% | −9.2% | 14% | 39.8% | +10.6%/yr | 33.4% | +13.5%/yr |
+
+- **The first year is a gamble; three years is not, in this period.** About 1 start in 8 lost money over its first year (worst −17% for C, −13% for B), and about 1 in 10 started at least 3% down. No 3- or 5-year stretch lost money.
+- **These medians are not a forecast.** They include Bitcoin's 2015–17 boom, when the BTC sleeve made about 181% a year, and an unusually strong US market. Batch 113's 1950–2026 numbers and the planning ranges (B 12–20%, C 15–23% a year in a normal decade) are the honest guide. They are much lower because they assume no BTC boom and include flat and bad decades.
+- Even with BTC fading from 2021, every 3-year start in this period beat +10% a year. 20%+ a year held in 81–87% of 3- and 5-year starts.
+- Not a candidate; nothing changes. Script: `scripts/b116.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

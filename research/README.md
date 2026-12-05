@@ -2662,6 +2662,21 @@ Pre-registered: adopt only if the worst drop and the worst year both improve by 
 
 The worst year improves (1.8 points), but the worst drop barely moves (0.4 point) while growth falls 1.5 points a year. The account's big drops come from the trend legs and BTC, not from one-day rule B trades, so cutting rule B's size mostly cuts return. **No change.** Anyone who wants less risk should use Version B rather than trim one rule. Script: `scripts/b105.py`.
 
+## Batch 106: can the BTC sleeve really be run through IBIT, which only trades on stock-market days? — yes, no change
+
+The backtested BTC sleeve can switch on any of the 7 days a week, but IBIT/FBTC only trade on NYSE days. I rebuilt the sleeve so its exposure can only change at a NYSE close, with weekend and holiday moves riding on whatever was held on Friday. Same trading cost as the original sleeve (0.1% per switch).
+Pre-registered: this is an honesty check, not a candidate. If the realistic version costs more than 1 point a year in the whole account, the PLAYBOOK's expected returns get corrected.
+(These rows use the older dip-reserve model, so C reads about 36–37% rather than 41%. Only the differences between rows matter.)
+
+| BTC sleeve execution | Sleeve 2015–20 | Sleeve 2021–26 | B 2015–26 | C 2015–26 | C worst drop |
+|---|---|---|---|---|---|
+| as backtested (switch any day) | 116.3% | 24.0% | 34.5% / DD 20% | 36.5% | 23% |
+| NYSE days only, averages on 7-day BTC prices | 119.9% | 23.9% | 35.1% / DD 19% | 36.3% | 23% |
+| NYSE days only, averages counted in NYSE days | 121.4% | 21.9% | 34.6% / DD 21% | 36.7% | 24% |
+
+Trading only on stock-market days costs nothing measurable: every whole-account difference is under 0.6 point. Since 2015, BTC's weekend moves are about 30% smaller than weekday moves (1.7% vs 2.5% average size), so waiting until Monday rarely hurts.
+**No change.** Keep computing the 20/50/100-day averages on BTC's 7-day price history, as `dip_signals.py` does now. Counting the averages in NYSE days gives the sleeve a deeper drawdown (57% vs 46% in 2015–20) for no gain. The PLAYBOOK's IBIT instruction stands. Script: `scripts/b106.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

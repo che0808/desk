@@ -56,7 +56,12 @@ def btc_safeguard(bt):
 
 LEV = float(os.environ.get('LEV', '1.5'))  # best return/drawdown setup (see README): 2x funds, total exposure cap 2.5x, breaker -25% in 20 days, 30% BTC trend sleeve
 overlay = 0.0 if spike else LEV
-final = w * Lvt * overlay
+# batch 133: apply the margin core's 2.5x exposure cap exactly as the backtest does (tr4/sim effcap=2.5): leverage inside the funds counts,
+# 3x streams are held in 2x funds (emb2 in crash_m_v7.py: 3x -> 2, 2x -> 2, vol-target 1.5, else 1). Before this fix the printout skipped the cap.
+ev = pd.Series({c: (2.0 if ("3x" in c or "HFEA" in c or "2x" in c) else 1.5 if "vol-target" in c else 1.0) for c in w.index})
+cap_m = 2.5 / max(float((w * ev).sum()), 1e-9)
+tot_m = 0.0 if spike else min(Lvt * LEV, cap_m)
+final = w * tot_m
 final = final[final > 0.0005].sort_values(ascending=False)
 
 print(f"Decision as of {t.date()} for next month")
@@ -65,9 +70,10 @@ if spike:
     print("  -> Oil exit applies to ALL tranches at once: sell the whole core now, don't wait for each tranche's turn.")
 print("Circuit breaker: if the core drops more than 25% within 20 trading days, move the core to cash until its next rebalance. Check daily near the close.")
 print(f"  early warning: latest monthly {o.index[-1].strftime('%b %Y')} {latest_yoy:+.0%}; latest daily {d_txt}")
-print(f"Vol-target leverage {Lvt:.2f}x x overlay {overlay}x = total {Lvt*overlay:.2f}x of account")
+print(f"Vol-target leverage {Lvt:.2f}x x overlay {overlay}x = {Lvt*overlay:.2f}x; exposure cap 2.5x incl. leverage inside funds allows {cap_m:.2f}x -> core invested {tot_m:.2f}x of the core sleeve")
 print("Top-5 strategies by 12-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))
-print("\nTarget allocation (% of account; >100% total = leverage):")
+print("\nVersion A core targets, as % of the CORE SLEEVE (>100% = leverage). The core is 70% of a Version A account (100% if the BTC safeguard is off),\n"
+      "so multiply by 0.7 to get % of the account. 3x streams are held in 2x funds at the same capital (batch 16):")
 for k, v in final.items():
     print(f"  {v:7.1%}  {k}")
 print(f"  {final.sum():7.1%}  TOTAL")

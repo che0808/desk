@@ -3026,6 +3026,17 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 133: two fixes to Version A's printed targets (live output now matches the backtest)
+
+While looking at whether Version A (margin) could be added to the paper-test script, I found two gaps between what `scripts/signals.py` prints for A and what A's backtest does.
+
+1. **The 2.5x exposure cap was missing from the printout.** The backtest (tr4, `effcap=2.5`) caps the core's total exposure, counting the leverage inside the funds: 3x streams are held in 2x funds and count 2, 2x streams count 2, the QQQ vol-target stream counts 1.5, the rest count 1. The printout only multiplied the weights by vol-target leverage × 1.5. On the 2026-11-30 data this would have meant 2.31x of the core sleeve instead of the capped 2.01x, about 15% more exposure than was tested. It shows 0 today only because the oil filter has the core in cash. **Fixed:** the cap is now applied exactly as in the backtest, and the printout shows vol-target leverage, the cap's limit and the invested amount.
+2. **The A table was labelled "% of account" but is % of the core sleeve.** In Version A the core is 70% of the account (100% if the BTC safeguard is off). Read literally, the old label meant 30% too much in the core. **Fixed:** the label now says "% of the core sleeve" and tells you to multiply by 0.7.
+
+Neither fix changes a rule or a backtest number. They make the live instructions match what was tested. Versions B and C were not affected: their printout already applied the cap and the sleeve weights.
+
+**Version A is still not in `scripts/paper_log.py`.** Its streams are printed as strategy names, not tickers, and the margin financing would have to be modelled too. The weekly task may track A by hand in a separate file; B, C and FULL are scripted.
+
 ## Batch 132: a script for the forward paper test
 
 The forward paper test (hypothetical $10,000 per version from 2026-12-07) is the only check that is truly out of sample. Until now the weekly task would have worked out the hypothetical accounts by hand each week. That is error-prone, and different runs could use slightly different assumptions. Two changes fix it:

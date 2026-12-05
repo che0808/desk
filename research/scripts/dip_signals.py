@@ -73,11 +73,12 @@ pC = pd.Series(((p.index.dayofweek == 0) & (p.diff() < 0)).astype(float), index=
 for nm, ps, cc in [("A", pA, p), ("B", pB, qqq.close), ("C", pC, p)]:
     v = offswitch(ps, cc)
     print(f"Off-switch {nm}: trailing 3-yr excess {v:+.1%} -> {'ON (trade it)' if v > 0 else 'OFF (skip this rule until it recovers)'}")
-print("Size: each rule 0.5x of account in exposure, total add-on at most 0.5x (if several fire, split it).")
-print("Preferred (no margin): use the 2x funds at HALF that size - SSO instead of SPY, QLD instead of QQQ (e.g. 25% of account in SSO = 50% SPY exposure).")
 import os as _os, pandas as _pd
+print("Size, Version A (margin): each rule 0.5x of account in exposure, total add-on at most 0.5x (if several fire, split it); use SSO/QLD at half that size.")
 if _os.environ.get("BOOST") == "1":
-    print("VERSION C (BOOST=1, batch 49): put the dip reserve in UPRO (instead of SSO) / TQQQ (instead of QLD), same dollar amount as the 2x trade would use.")
+    print("VERSION C (BOOST=1, batches 49, 114): when a rule fires, put the WHOLE dip reserve (20% of the account) into UPRO (rules A/C) or TQQQ (rule B); if two rules fire, split it equally.")
+else:
+    print("Version B (no margin): when a rule fires, put the WHOLE dip reserve (15% of the account) into SSO (rules A/C) or QLD (rule B); if two rules fire, split it equally.")
 # Optional calendar trades with the idle dip reserve: UPRO in Version C, SSO in Version B (batches 52, 77, 86, 87).
 _fund = 'UPRO' if _os.environ.get('BOOST') == '1' else 'SSO'
 _t = _pd.Timestamp(d); _bd = _pd.bdate_range(_t - _pd.Timedelta(days=10), _t + _pd.Timedelta(days=40))

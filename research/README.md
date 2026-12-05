@@ -2499,6 +2499,24 @@ The last idea with century-long data: hold the 5 industries (of 49) with the bes
 
 This was the last pre-registered candidate on the list. The back-to-back research loop stops here. The weekly scheduled task (Sundays) keeps running the signals, the paper test and 1–3 new ideas a week.
 
+## Batch 97: calendar trades in Nasdaq funds (TQQQ/QLD) instead of S&P funds — passes, but it is mostly extra risk
+
+Script: `scripts/b97.py`. Pre-registered: switch only if the Nasdaq calendar-day edge (over its own other days) beats the S&P's in every era since 1972, and the whole account improves in both halves.
+
+| Calendar-day edge over other days, bp/day | 1972–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|
+| S&P 500 | +12.7 | +6.2 | +3.3 |
+| Nasdaq Composite | +14.3 | +11.7 | +4.7 |
+
+| Whole account | 2015–20 | 2021–26 | 2015–26 |
+|---|---|---|---|
+| B, calendar trades in SSO | 45.4% / DD 19% | 26.8% / 17% | 35.8% / 19% |
+| B, in QLD | 45.7% / 19% | 27.3% / 17% | 36.3% / 19% |
+| C, in UPRO | 52.4% / 23% | 30.3% / 24% | 41.0% / 24% |
+| C, in TQQQ | 52.8% / 23% | 30.8% / 25% | 41.5% / 25% |
+
+**Verdict: it passes the pre-registered test, but the gain is small (+0.3 to +0.5 points) and comes mostly from risk.** The Nasdaq moves about 1.4 times as much as the S&P, so per unit of risk its edge is about the same or smaller. It is allowed as an alternative, not a change: use QLD (B) or TQQQ (C) for the calendar trades if you accept slightly bigger swings. The PLAYBOOK has a one-line note.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

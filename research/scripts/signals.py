@@ -21,7 +21,12 @@ t = Mf.index[-1]
 live1 = [c for c in N if pd.notna(Mf[c].iloc[-1])]
 # batches 31-32: top-5 by 12-month return (better than 3 months for both the margin core and SIMPLE, 2002-13 and 2014-26)
 live12 = [c for c in N if Mf[c].iloc[-12:].notna().all()]
-top5 = ((1 + Mf[live12].iloc[-12:]).prod() - 1).nlargest(5)
+# batch 134: rank exactly as the backtest does: return over the last 252 trading days of each stream AS HELD (2x/3x funds in the
+# no-margin versions, 3x streams in 2x funds), through the latest close. The old rule (12 completed months of the plain streams) matched
+# the backtest's picks only ~3 of 5 (B) / ~2.5 of 5 (C) and tested slightly worse (README batch 134).
+import os as _os0
+from stream_holdings import top5_held
+top5 = top5_held(L, cs, nomargin=_os0.environ.get("NOMARGIN") == "1", boost=_os0.environ.get("BOOST") == "1")
 w = pd.Series(0.0, index=N)
 w[live1] += 0.5 / len(live1)
 w[top5.index] += 0.5 / 5
@@ -71,7 +76,7 @@ if spike:
 print("Circuit breaker: if the core drops more than 25% within 20 trading days, move the core to cash until its next rebalance. Check daily near the close.")
 print(f"  early warning: latest monthly {o.index[-1].strftime('%b %Y')} {latest_yoy:+.0%}; latest daily {d_txt}")
 print(f"Vol-target leverage {Lvt:.2f}x x overlay {overlay}x = {Lvt*overlay:.2f}x; exposure cap 2.5x incl. leverage inside funds allows {cap_m:.2f}x -> core invested {tot_m:.2f}x of the core sleeve")
-print("Top-5 strategies by 12-month return:", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))
+print("Top-5 strategies by trailing 252-day return as held (batch 134):", ", ".join(f"{k} ({v:+.0%})" for k, v in top5.items()))
 print("\nVersion A core targets, as % of the CORE SLEEVE (>100% = leverage). The core is 70% of a Version A account (100% if the BTC safeguard is off),\n"
       "so multiply by 0.7 to get % of the account. 3x streams are held in 2x funds at the same capital (batch 16):")
 for k, v in final.items():

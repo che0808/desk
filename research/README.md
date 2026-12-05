@@ -3026,6 +3026,40 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 134: live top-5 picks now match the backtest (consistency fix)
+
+After batch 133 found a mismatch in Version A's printout, I checked the core's top-5 rule for B and C. The live script (`signals.py`) ranked strategies by their plain monthly returns over the last 12 completed months. The backtest ranks each strategy over the last 252 trading days **as it is held**: liquid 1x strategies in 2x funds, SPY/QQQ strategies in 3x funds for C, and 3x strategies in 2x funds. Leverage changes the order: in C, the 3x SPY/QQQ streams rank higher.
+
+**How often did they agree?** I replayed both rules at every backtest rebalance date, 2004–2026 (`scripts/b134a.py` picks, `scripts/b134b.py` comparison):
+
+| | same 5 picks | average overlap |
+|---|---|---|
+| B, month-end book | 13–22% | 3.3–3.5 of 5 |
+| B, mid-month books | 5–17% | 3.0–3.4 of 5 |
+| C, month-end book | 8–16% | 2.5–2.8 of 5 |
+| C, mid-month books | 3–12% | 2.2–2.7 of 5 |
+
+That is a large gap: the live script was not running the tested rule.
+
+**Which rule is better?** The core sims re-run with ranking on the plain streams, which is what the live script did (`scripts/b134c.py`):
+
+| core 2002–26 | 2002–13 | 2014–26 | all | worst drop |
+|---|---|---|---|---|
+| B, rank as held (backtest) | 12.8% | 20.8% | **16.9%** | 28% |
+| B, rank on plain streams (old live) | 12.2% | 20.5% | 16.4% | 32% |
+| C, rank as held (backtest) | 15.3% | 22.6% | **19.0%** | 33% |
+| C, rank on plain streams (old live) | 14.7% | 23.1% | 19.0% | 34% |
+
+The old live rule was no better: B lost 0.5 points a year with a 4-point deeper drop, and C was mixed. **The backtest is the reference**, since every reported result used it.
+
+**Fix:** new `held_series` and `top5_held` functions in `scripts/stream_holdings.py`. They rebuild the held series exactly as the backtest does, and `signals.py` now ranks with them through the latest close. Since each weekly tranche re-picks with the current ranking, this also matches the backtest's mid-month books.
+
+**Checks:**
+- **Agreement with the backtest's picks** (`scripts/b134d.py`): 99% identical for B and C at month-ends, 98–100% at mid-month. The remaining 1–2% are near-ties.
+- **Scripts run cleanly:** A, B and C all print. Today's top-5 for B is Sector momentum top-3, Sector momentum 2x + filter, Sector momentum + SPY filter, EEM trend and IWM trend. C has SPY RSI2 dip-buy instead of IWM trend, because it ranks the SPY streams at 3x. The core is in cash anyway while the oil filter is on.
+- **No backtest number changes:** the backtests already used this rule. The forward paper test will now follow it from the first week.
+- **PLAYBOOK:** one clarifying line under the version table.
+
 ## Batch 133: two fixes to Version A's printed targets (live output now matches the backtest)
 
 While looking at whether Version A (margin) could be added to the paper-test script, I found two gaps between what `scripts/signals.py` prints for A and what A's backtest does.

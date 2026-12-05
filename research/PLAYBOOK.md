@@ -16,6 +16,8 @@ Sources: `README.md` sections "batch 12" to "batch 121", "before 2000", "audit: 
 | Command (from `research/`) | `python3 scripts/signals.py` | `SIMPLE=1 NOMARGIN=1 python3 scripts/signals.py` |
 | Positions | 15+ | about 8 + IBIT + dip trades |
 
+*Top-5 ranking detail (batch 134): "12-month return" means the return over the last 252 trading days of each strategy **as you would hold it** (in 2x funds, or 3x for the SPY/QQQ streams in Version C), through the latest close. `signals.py` does this for you. It is how the backtest ranked; the old live rule picked differently about a third of the time.*
+
 **Before either command, refresh the data** (from `research/`, about 10 minutes):
 ```
 python3 scripts/update_prices.py

@@ -98,3 +98,29 @@ def to_tickers(H, stream_w, boost=False):
             elif s in CONVERT or s in EMBEDDED: add(LIQ2X.get(tk, tk), ws * f)  # thin 2x funds -> 1x fund at the same capital
             else: add(tk, ws * f)
     return {k: v for k, v in sorted(out.items(), key=lambda x: -x[1]) if v > 0.0005}
+
+
+def held_series(L, cs, nomargin=False, boost=False):
+    """Batch 134: daily return series of each library stream AS HELD in the backtest, used to rank the top-5.
+    3x streams are held in 2x funds (2/3 stream + 1/3 cash, crash_m_v7.py); in the no-margin versions the liquid 1x streams are held
+    in 2x funds (3x for SPY/QQQ streams in Version C), as in b21_common.setup + lx (financing T-bill + 0.4%, fee 0.95%)."""
+    emb = {c: (3 if ("3x" in c or "HFEA" in c) else 2 if "2x" in c else 1.5 if "vol-target" in c else 1) for c in L.columns}
+    H = L.copy()
+    for c in L.columns:
+        if emb[c] == 3: H[c] = (2 / 3) * L[c] + (1 / 3) * cs
+    if nomargin:
+        thin = ["TLT", "EFA", "EEM", "Dual Momentum", "Faber", "60/40", "Sector momentum top-3"]
+        for c in L.columns:
+            if emb[c] == 1 and "Bitcoin" not in c and not any(k in c for k in thin):
+                lv = 3 if (boost and c.startswith(("SPY", "QQQ"))) else 2
+                H[c] = lv * L[c] - (lv - 1) * (cs + 0.004 / 252) - 0.0095 / 252
+    return H
+
+
+def top5_held(L, cs, nomargin=False, boost=False, end=None, lb=252):
+    """Top-5 streams by return over the `lb` trading days before `end` (exclusive; default: through the latest close), ranked on held_series."""
+    H = held_series(L, cs, nomargin, boost)
+    H = H[H.index < end] if end is not None else H
+    win = H.iloc[-lb:]
+    live = [c for c in win.columns if win[c].notna().all()]
+    return ((1 + win[live]).prod() - 1).nlargest(5)

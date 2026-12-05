@@ -3046,7 +3046,7 @@ With the BTC sleeve at T-bills + 10%: 1-year median 21.3% (8% chance of a loss),
 **Version B** (60/25/15), BTC sleeve with no edge: 1-year median 14.8% (11% chance of a loss, worst −17.4%), 3-year 16.8% (2% chance of a loss), 10-year 16.6% (20% chance of 20%+, worst +4.9%). Worst drop 25%. Worst calendar years: 1973 and 2002 at −15%.
 
 - **A single year is a wide bet.** For C, 1 year in 8 loses money and 1 in 10 gains over 49%. The 10-year spread is much narrower (13.6% to 26.0% for the middle 80%). This is why the PLAYBOOK asks for a 3-year minimum.
-- **2008 is not among the worst years in this model** because the oil filter had the core in cash for much of 2008 (oil spiked first). Batch 35 showed the same luck covering 2022. A crash without an oil spike would hit harder. 1973–74 and 2000–02 are the examples here.
+- **2008 is not among the worst years in this model** because the oil filter had the core in cash from December 2007 to December 2008 (oil spiked first; the model account made +4% that year). Batch 35 showed the same luck covering 2022. A crash without an oil spike would hit harder. 1973–74 and 2000–02 are the examples here.
 - **These windows start in 1950.** The 1929–49 stretch (the core proxy fell about 80% with 3x legs; batch 128) is left out because the dip reserve needs post-1945 data. A 1930s-type depression would be far worse than anything in this table.
 - PLAYBOOK: one line added under the odds bullets (an honesty addition, no rule change).
 

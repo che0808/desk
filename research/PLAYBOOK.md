@@ -2,7 +2,7 @@
 
 *Written 2026-12-04 after 26 research batches. Every number below is from a backtest. Backtests are not guarantees. Nothing here is personal tax or investment advice. The scripts never place trades.*
 
-Sources: `README.md` sections "batch 12" to "batch 113", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
+Sources: `README.md` sections "batch 12" to "batch 114", "before 2000", "audit: is it real?", "oil-filter audit (batch 18)".
 
 ---
 
@@ -43,6 +43,7 @@ Optional extras, both tested and neither recommended as the default:
   - It is for someone who accepts about 35–45% core drops to get about +2 points/yr. Planning: about 15–23%/yr in a normal decade (raised 1 point in batch 113, once the active 3x dip reserve was counted instead of T-bills + 3%).
   - **Warning (batch 54):** 3x beat 2x in 11 of 14 foreign markets over their full history, but in only 3 of 14 in 2010–26, when those markets went sideways. C is a bet that US stocks keep trending. In a flat decade it would likely trail B.
   - *Version C's breaker: the same −25% within 20 trading days as B.* A 10-day window looked better in US data (batch 64), but on 14 foreign markets it beat the 20-day window in only 4–6 of 14 (batch 67). The US gain came from 3 events, so it is not adopted. It is optional, at your own risk.
+  - **Version C splits the account 55% core / 25% BTC / 20% dip reserve** (batch 114; B stays 60/25/15). Since 1950 (simulated), the bigger 3x reserve raised C's 10-year median by about 0.3 point and its worst 10 years by about 1.2 points. Real 2015–26: 42.3% vs 41.0%, better in both halves; the worst calendar year is about −15% instead of −13%. `SIMPLE=1 NOMARGIN=1 BOOST=1 signals.py` prints the new split. A 25% reserve also passed, but it was not taken: more of its gain comes from calendar trades that have faded since 2010.
   - **Dip trades in Version C use UPRO/TQQQ (3x) instead of SSO/QLD, with the same dollar amount** (batch 49). Whole account 2015–26: 38.9% vs 36.5%, better in both halves, worst drop unchanged at 23%. The RSI(2) dip edge held in 1929–59 and 1990–2026 but was zero in 1960–89. In an era like that, 3x dip trades only add noise.
   - *Optional for C* (batch 52): when no dip trade is open, put the dip reserve in UPRO from the close before the last trading day of the month until the close of the 3rd trading day of the next month. +1.5 points/yr in 2015–26 with no deeper drop. But the turn-of-month effect has faded to nothing since 2014, so expect closer to +0.5.
   - *Optional for C, with the turn-of-month trade* (batch 77): also put the idle dip reserve in UPRO for the last trading day before each NYSE holiday (buy at the close two sessions before the holiday, sell at the next close). About 9 trades a year. Together with turn-of-month: 2015–26 41.0% / DD 24% (turn-of-month alone 40.4%). The pre-holiday effect held in every period since 1928 (S&P: +44, +30, +16, +9, +12 bp a day in 1928–49, 1950–74, 1975–99, 2000–13, 2014–26, against about 0–5 bp on other days), but abroad it faded to about zero after 2010 (batch 79: positive in 12 of 14 foreign markets in 1990–2009, only 7 of 14 since 2010). Treat it like turn-of-month: a small optional extra that may be fading. Expect about 0 to +0.5 points a year. `BOOST=1 scripts/dip_signals.py` prints the dates.
@@ -56,7 +57,7 @@ Optional extras, both tested and neither recommended as the default:
 |---|---|
 | **Every trading day, about 3:40–3:50pm ET** | Run `python3 scripts/dip_signals.py`. If a rule fires and its off-switch is ON, send a **market-on-close** order (SSO or QLD) before 3:50pm. Also check the BTC trend score and adjust **IBIT** near the close. Check the daily-rule streams the signals list flags (SPY/QQQ 200-day trend). |
 | **Once a week** | Refresh the data and run your setup's command. Rebalance **one quarter of the core** (4 tranches, one per week, rotating). |
-| **Once a month** | Check the sleeves. Re-set them to 60/25/15 (or 70/30) **only if one is more than 5 points off** (e.g. BTC above 30% or below 20%); that happens about twice a year (batch 30). |
+| **Once a month** | Check the sleeves. Re-set them to 60/25/15 (Version C: 55/25/20, batch 114; Version A: 70/30) **only if one is more than 5 points off** (e.g. BTC above 30% or below 20%); that happens about twice a year (batch 30). |
 | **Sunday** | The scheduled weekly report (already set up) sends signals for both versions and the paper-test result. |
 
 Expect roughly 25–45 orders a month (README batch 19).
@@ -163,7 +164,7 @@ Built in:
 **Stop or scale down if:**
 1. The **forward paper test** (starts 2026-12-07, in `data/paper_log.csv`) trails SPY by **more than 15 points over 12 months**.
 2. The core's drawdown exceeds **40%**. That is beyond anything in the backtest, so something is broken.
-3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batches 28/30: both versions' signals print a "BTC safeguard" line; when it says OFF, run 85/0/15 (B) or 100/0 (A).)*
+3. The **BTC sleeve's** trailing 3-year return falls below T-bills. Move its share into the core. *(Automatic since batches 28/30: both versions' signals print a "BTC safeguard" line; when it says OFF, run 85/0/15 (B), 80/0/20 (C) or 100/0 (A).)*
 4. You find yourself skipping the routine or overriding the rules. Then a simple 2x-S&P-with-200-day-trend or plain index fund is the better choice.
 
 Start with paper trading, or small real money, for at least a few months before scaling up.

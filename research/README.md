@@ -2677,6 +2677,36 @@ Pre-registered: this is an honesty check, not a candidate. If the realistic vers
 Trading only on stock-market days costs nothing measurable: every whole-account difference is under 0.6 point. Since 2015, BTC's weekend moves are about 30% smaller than weekday moves (1.7% vs 2.5% average size), so waiting until Monday rarely hurts.
 **No change.** Keep computing the 20/50/100-day averages on BTC's 7-day price history, as `signals.py` does now. Counting the averages in NYSE days gives the sleeve a deeper drawdown (57% vs 46% in 2015–20) for no gain. The PLAYBOOK's IBIT instruction stands. Script: `scripts/b106.py`.
 
+## Batch 107: a wider turn-of-month window (start a day earlier, or hold to day 5 or day 8) — rejected
+
+The turn-of-month trade holds the S&P fund over the last trading day of the month and the first 3 of the next (days −1..+3). Three wider windows were tested: add day −2; extend to day +5; extend to day +8 (the "first half of the month" effect).
+Pre-registered: an extension is adopted only if (1) its extra days beat the average day in every S&P era since 1928, (2) they are positive in at least 9 of 14 foreign markets in 2010–26, and (3) the real 2015–26 whole account improves in both halves for C and B.
+
+Extra days vs the average day (bp per day):
+
+| S&P era | Current −1..+3 | Add day −2 | Add days +4..+5 | Add days +4..+8 |
+|---|---|---|---|---|
+| 1928–49 | +16.6 | +14.3 | +2.1 | +3.8 |
+| 1950–74 | +11.9 | +3.8 | +2.7 | −1.4 |
+| 1975–99 | +8.2 | +0.4 | −7.4 | −3.7 |
+| 2000–13 | +4.9 | +4.4 | −7.8 | −7.5 |
+| 2014–26 | +0.2 | +13.0 | +1.4 | +0.6 |
+| Abroad 1990–2009 (positive markets) | 13/13 | 9/13 | 3/13 | 2/13 |
+| Abroad 2010–26 (positive markets) | 8/14 | 10/14 | 2/14 | 2/14 |
+
+- **Days +4 and later fail at once:** they are negative in most eras and in nearly every foreign market. The effect ends by day +3, as the current trade assumes.
+- **Day −2 passes the two history checks** (positive in all five US eras and in 10/14 markets since 2010) **but fails the real-account check:**
+
+| Whole account (with pre-holiday trades) | 2015–20 | 2021–26 | 2015–26 | Worst drop | Worst year |
+|---|---|---|---|---|---|
+| C, current −1..+3 | 52.4% | 30.3% | 41.0% | 24.2% | −13.4% |
+| C, −2..+3 | 51.5% | 30.4% | 40.6% | 24.4% | −12.4% |
+| B, current −1..+3 | 45.4% | 26.8% | 35.8% | 19.2% | −11.5% |
+| B, −2..+3 | 44.7% | 26.7% | 35.5% | 20.4% | −10.8% |
+
+An extra day in a 2x/3x fund adds risk and costs, and it competes with month-end dip trades for the reserve. The small per-day edge does not cover that. **No change.**
+Also worth knowing: the current window's own edge over an average US day is near zero in 2014–26 (+0.2 bp) and abroad since 2010 (median +1.1 bp, 8 of 14 markets positive). It keeps its long pre-2000 record, but the expectation for the turn-of-month trade should be modest, like the pre-holiday trade (batch 79). Scripts: `scripts/b107.py`, `scripts/b107b.py`.
+
 ## State of the research after 95 batches (2026-12-05)
 
 **What the system is now (see PLAYBOOK.md):**

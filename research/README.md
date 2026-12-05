@@ -2460,6 +2460,25 @@ Findings:
 
 **Verdict: keep 25%.** Someone who wants more upside should know that a bigger BTC sleeve is a pure bet on bitcoin, not an edge. 30% buys about +0.4 points in a 2021–26-like period and costs about 2 points a year if bitcoin fades.
 
+## Batch 95: market breadth (49 industries above their 10-month average) for the trend legs — rejected
+
+Breadth = the share of the 49 Fama-French industries trading above their own 10-month average, measured at month end and used the next month. Script: `scripts/b95.py`. Pre-registered: better in all five eras since 1930 without a deeper drop. Latest breadth: 78%.
+
+| US total market 3x | 1930–49 | 1950–69 | 1970–89 | 1990–2009 | 2010–26 |
+|---|---|---|---|---|---|
+| **Current: 200-day** | 3.1% / DD 87% | 34.3% / 34% | 22.8% / 42% | 14.6% / 65% | 17.8% / 53% |
+| 200-day AND breadth ≥ 40% | 2.8% / 86% | 32.3% / 34% | 18.0% / 42% | 13.2% / 62% | 19.6% / 53% |
+| 200-day AND breadth ≥ 50% | 2.4% / 86% | 30.9% / 34% | 18.4% / 43% | 12.4% / 56% | 20.1% / 45% |
+| 200-day OR breadth ≥ 60% | −1.1% / 89% | 31.7% / 37% | 16.3% / 76% | 10.5% / 91% | 19.6% / 57% |
+| 200-day, sized by breadth/60% | 3.1% / 86% | 32.8% / 33% | 20.6% / 43% | 14.6% / 58% | 18.9% / 51% |
+| Breadth ≥ 50% alone | −4.5% / 92% | 26.6% / 41% | 11.0% / 76% | 3.9% / 95% | 20.3% / 57% |
+
+The 2x results rank the same way.
+
+**Verdict: rejected.** Every breadth version beats the plain 200-day rule only in 2010–26 and loses 1–5 points a year in 1950–2009. This is the same recent-US-only pattern as batches 64, 90 and 91.
+
+A VIX term-structure crash filter was also considered. It was not run, because VIX3M data starts in 2006 and has no foreign or pre-2000 equivalent, so it could not pass the batch 67 rule. A VIX-inversion filter already failed in round 22–24.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

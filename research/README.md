@@ -3026,6 +3026,64 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 144 (implementation): index futures instead of leveraged funds for the 200-day legs — optional, large accounts only
+
+Script: `scripts/b144.py` (proxy 1950–2026, oil filter on). Leveraged funds cost a 0.90–0.95% fee plus financing (and real 3x funds lag the model by another 0.6–1.0%/yr, batch 65). Index futures (e.g. Micro E-mini S&P MES, Micro Nasdaq MNQ) cost about 0.03%/yr to trade and roll, with financing about T-bills + 0.25%.
+
+| Core CAGR / worst drop | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1950–2026 |
+|---|---|---|---|---|---|
+| B, leveraged funds (model) | 22.0% / 27% | 24.7% / 32% | 12.6% / 26% | 20.6% / 29% | 20.9% / 32% |
+| B, funds with real-fund drag | 21.9% / 27% | 24.5% / 32% | 12.6% / 26% | 20.4% / 29% | 20.8% / 32% |
+| B, futures | 22.5% / 26% | 25.1% / 32% | 12.9% / 26% | 21.0% / 29% | **21.3%** / 32% |
+| C, leveraged funds (model) | 26.0% / 33% | 28.0% / 38% | 14.8% / 31% | 22.8% / 39% | 24.0% / 41% |
+| C, funds with real-fund drag | 25.6% / 33% | 27.7% / 38% | 14.6% / 31% | 22.5% / 39% | 23.7% / 41% |
+| C, futures | 26.6% / 33% | 28.6% / 38% | 15.1% / 31% | 23.3% / 38% | **24.5%** / 41% |
+
+- Futures add about 0.5 points/yr to B's core and 0.8 to C's, i.e. **about +0.3 (B) and +0.45 (C) points/yr for the whole account**, in every era.
+- **In a taxable account the bigger gain is tax:** US index futures are taxed 60% long-term / 40% short-term whatever the holding period (Section 1256), versus nearly all short-term for the funds (see batch 145).
+- Practical limits: one MES contract is about $34,000 of S&P exposure and one MNQ about $50,000 of Nasdaq, so the legs size sensibly only from roughly $250,000 of account; futures need a futures-approved account and can bring margin calls; most IRAs do not allow them. The proxy holds constant leverage daily, while futures drift between re-sizes (re-size weekly).
+- **Verdict: optional for large taxable accounts; the leveraged funds stay the default.**
+
+## Batch 143 (new direction): trend ensemble on the S&P/Nasdaq legs — rejected
+
+Script: `scripts/b143.py` (proxy 1929–2026, oil filter on). The BTC sleeve uses three averages (fraction above 20/50/100 days). Here the legs do the same: exposure = L × the share of three moving averages the price is above. Pre-registered: B and C must both improve 1929–2026 and in at least 4 of 5 eras, with no deeper worst drop.
+
+| 1929–2026 CAGR / worst drop | B (2x legs) | C (3x legs) |
+|---|---|---|
+| 200-day only (current) | **19.0%** / 65% | **21.4%** / 72% |
+| 150/200/250 | 19.0% / 66% | 21.4% / 72% |
+| 100/200/300 | 18.8% / 69% | 21.1% / 75% |
+| 50/100/200 | 18.1% / 66% | 20.9% / 72% |
+
+The faster mixes help in 1950–99 but lose clearly in 1929–49 and since 2000; none beats the single 200-day overall. **Rejected.** (A foreign-index third leg was not tested: there are no liquid leveraged foreign funds, and foreign trend streams were already weak in batches 13, 40 and 72.)
+
+## Batch 142 (new direction): monthly tail-hedge puts on the C core — rejected
+
+Script: `scripts/b142.py` (real C core 2002–26 with the oil filter on and off; scratchpad harness). Each month-end, buy 1-month S&P puts 5% or 10% out of the money, sized to the core's trailing 63-day beta (none when the core is in cash); Black-Scholes at VIX plus skew (5 / 8 points), plus 5% of premium for the spread; settled at the next month-end. Re-run with puts priced at VIX with no skew (cheaper than real).
+
+| C core 2002–26 | oil filter on | oil filter off |
+|---|---|---|
+| No hedge | **19.0% / 33%** | **15.4% / 44%** |
+| 10% OTM puts, realistic price | 14.3% / 36% | 9.1% / 49% |
+| 10% OTM puts, priced at VIX (too cheap) | 18.1% / 34% | 14.0% / 46% |
+| 5% OTM puts, realistic price | 6.4% / 41% | 0.0% / 67% |
+
+- Premiums cost 4–17%/yr of the core; payoffs returned 0.3–3%/yr. The hedges made even the worst drop *deeper*, because the core's big drops are slow slides and whipsaws that the 200-day rule and breaker already handle, not one-month crashes. Re-levering to the same drop was never possible.
+- **Rejected,** even at prices below the real market.
+
+## Batch 141 (new direction): momentum-crash guard — rejected
+
+Script: `scripts/b141.py` (proxy 1929–2026). Momentum strategies tend to crash in sharp rebounds after bear markets (Daniel & Moskowitz 2016: 1932, 2009). Guard: when the market's 24-month return is negative at a month-end (5–37% of month-ends depending on era), spread the 50% top-5 slot over all live streams instead of the 5 leaders. Pre-registered: proxy improves 1929–2026 and in 4 of 5 eras for B and C.
+
+| 1929–2026 CAGR / worst drop | 1929–49 | 2000–13 | 2014–26 | 1929–2026 |
+|---|---|---|---|---|
+| B current | 13.6% / 65% | 12.7% / 26% | 20.6% / 29% | **19.1%** / 65% |
+| B with guard | 13.4% / 60% | 13.0% / 23% | 20.2% / 29% | 19.1% / 60% |
+| C current | 13.7% / 72% | 14.8% / 31% | 22.8% / 39% | **21.4%** / 72% |
+| C with guard | 12.9% / 71% | 15.1% / 30% | 22.4% / 39% | 21.2% / 71% |
+
+It trims some drops (B 1929–49 65%→60%, 2000–13 26%→23%) but adds no return and improves only 2 of 5 eras. Our top-5 are long-only streams that each have their own trend filter, so the classic short-side momentum crash mostly does not apply. **Rejected.**
+
 ## Batch 140 (new direction): cut leverage when T-bill rates are high — rejected
 
 Script: `scripts/b140.py` (1929–2026 proxy, oil filter on). The idea: leveraged funds cost more to finance when rates are high, so drop the 200-day legs one notch (C 3x→2x, B 2x→1x) while T-bills are above a threshold. Since a leveraged fund returns about rf + L×(stock return − rf), this is really a bet that stocks beat T-bills by less when rates are high. Pre-registered: adopt only if B and C both improve 1929–2026 and in 4 of 5 eras, with no deeper worst drop, and neighbouring thresholds agree.

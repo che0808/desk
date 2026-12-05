@@ -2479,6 +2479,29 @@ The 2x results rank the same way.
 
 A VIX term-structure crash filter was also considered. It was not run, because VIX3M data starts in 2006 and has no foreign or pre-2000 equivalent, so it could not pass the batch 67 rule. A VIX-inversion filter already failed in round 22–24.
 
+## State of the research after 95 batches (2026-12-05)
+
+**What the system is now (see PLAYBOOK.md):**
+- **Version B** (recommended, no margin): 60% core (top-5 strategies + SPY/QQQ 200-day trend legs in 2x funds, oil filter, 20-day −25% breaker) / 25% BTC trend sleeve / 15% dip reserve. Whole account 2015–26: 34.5% (35.8% with the optional calendar trades); 2021–26: 25.2%.
+- **Version C** (aggressive): B with 3x SPY/QQQ legs and 3x dip trades. 38.9% (41.0% with calendar trades); 2021–26: 28.5%.
+- **Version A** (margin): 70% full core at 1.5x / 30% BTC.
+- **Honest planning:** about 12–20%/yr for B and 14–22%/yr for C in a normal decade, about 10% in a bad one.
+
+**What the last 20 batches (76–95) found:**
+- Adopted: only the small optional calendar trades (turn-of-month and pre-holiday with the idle dip reserve), worth about 0 to +0.5 points a year going forward.
+- Rejected (18 ideas): short bonds or gold for idle cash; pre-FOMC drift; overnight holding; BTC idle cash in stocks; a BTC dip rule; an unemployment filter; option-expiration week; a bigger dip reserve; a 200-day band; 150/250-day or month-end trend checks; "1x when below"; absolute momentum on the picks; slower re-picks; market breadth. Batch 94 also kept the BTC sleeve at 25%.
+- **The recurring pattern:** many ideas look clearly better in US data since 2010 and then lose in 1950–2009 or in foreign markets (batches 64/67, 90, 91, 95). The batch 67 rule, which requires an independent era or market check before adopting anything, has caught every one of them.
+
+**Where more return could still come from, honestly:**
+- **More leverage** (C over B; 3x everywhere was rejected in batch 57) or **more bitcoin** (batch 94). Both are bets, not edges: they pay only if US stocks keep trending or bitcoin keeps booming, and they hurt if not.
+- No tested timing signal (economic, sentiment, breadth, volatility, calendar beyond the two small ones, crypto patterns) has added return across eras and markets.
+- The search is now well past the point of diminishing returns. Further batches mostly re-confirm what is known, and with each one the chance of a lucky false positive grows (batch 39).
+
+**What matters most from here:**
+1. **The forward paper test**, starting 2026-12-07. It is the only evidence that cannot be overfit.
+2. **Running the rules exactly**: the daily breaker check, market-on-close dip trades, and the oil filter. Batch 47 showed that execution slips cost more than any idea since has added.
+3. Keeping costs low (batch 88) and holding the no-margin versions in a tax-sheltered account.
+
 ## Live test: are analysts' bullish and bearish calls right? (started 2026-12-03)
 
 The broker's analyst tool only returns *current* ratings, so there is no history to backtest. Instead, `data/analyst_snapshot_2026-12-03.csv` records Buy/Hold/Sell counts, mean price targets and prices for 75 large US stocks. The weekly task tracks forward returns:

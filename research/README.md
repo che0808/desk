@@ -3026,6 +3026,28 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 130: stress test, a crash without an oil spike (honesty check, no change)
+
+Batch 129 noted that 2008 and 2022 look mild in the backtests because oil spiked first and the oil filter moved the core to cash. What if the next bear market comes with calm oil? I reran Version C's real 2002–26 core with the oil filter switched off. Every other rule stays on: 3x 200-day legs, 2.5 exposure cap, −25%/20-day breaker. Scripts: `scripts/b130.py` (core) and `scripts/b130b.py` (whole account), run from the scratchpad.
+
+| Version C core | 2002–13 | 2014–26 | 2008 | 2020 | 2022 | worst drop |
+|---|---|---|---|---|---|---|
+| oil filter on (as adopted) | 15.3% | 22.6% | +1% | +54% | +1% | 33% |
+| oil filter off | 12.4% | 18.3% | **−20%** | +53% | **−38%** | **44%** |
+
+Worst drop within each crash: 2007–09: 26% with the filter, 44% without. 2020: 30% either way (no oil spike, so the filter did nothing). 2021–23: 13% with, 44% without.
+
+| Whole C account (55/25/20, calendar trades), 2015–26 | per year | worst drop | 2022 |
+|---|---|---|---|
+| core with oil filter, actual BTC | 42.3% | 24% | −14.8% |
+| core without oil filter, actual BTC | 39.4% | **40%** | **−34.0%** |
+| core without oil filter, BTC fades from 2021 | 32.9% | 34% | −29.0% |
+
+- **The realistic bad case for C is a 35–40% fall, not 24%.** The 24% worst drop in the 2015–26 backtest depends on the oil filter happening to fire before 2022. The long proxy says the same: without the filter, C's 2000–13 drop goes from 31% to 63% (batch 124).
+- **The breaker does not help in slow bear markets.** It fires on a 25% fall within 20 days, not on a grind lower like 2022.
+- **Nothing is adopted.** Batches 35–36 already tested fixes for this case and none helped except less leverage. This changes expectations only: the PLAYBOOK now says to plan for a 35–40% drop in C.
+- **Version B, same test** (`scripts/b130c.py`): without the oil filter, B's core loses 15% in 2008 and 30% in 2022 (worst drop 35% vs 28%). The whole B account loses 29.1% in 2022 instead of 11.5%, with a worst drop of 34.5% instead of 19%. The no-margin version is not immune; it is somewhat milder.
+
 ## Batch 129: what to expect year by year, long history (no change)
 
 Batch 113 gave 5- and 10-year odds from 1950, and batch 116 gave 1-, 3- and 5-year odds for 2015–26 only. This fills the gap: 1-, 3-, 5- and 10-year return ranges for the adopted versions over the long history (`scripts/b129.py`, the batch 113/114 model, windows from 1950). The BTC sleeve is modelled as T-bills + 0% (no edge) or + 10%. These are backtest numbers before the 2–4 points for execution and decay.

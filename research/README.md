@@ -3026,6 +3026,25 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 128: rebalance day and tranches for the C core (keep 4 tranches)
+
+Batch 15 found the old leveraged machine depended a lot on which day it rebalanced, and adopted 4 weekly tranches. The C core is different: half of it is the two 3x trend legs, which switch daily, and only the top-5 picks are re-picked. Is the rebalance day still a risk, and do the 4 tranches still matter?
+
+Test (`scripts/b128.py`): long proxy 1929–2026 (12-month top-5 of the trend pool + S&P/Nasdaq 3x 200-day legs, oil filter, breaker), re-picked every 21 trading days from 11 different start days. Compared 1 tranche (the whole top-5 book at once) with 4 tranches (a quarter every ~5 days). Pre-registered: switch to the simpler single monthly re-pick only if its median beats 4 tranches in every era, with a worst-case drawdown no more than 2 points deeper.
+
+| era | 1 tranche: median (range over start days) | 4 tranches: median (range) | worst drop 1 / 4 |
+|---|---|---|---|
+| 1929–49 | 13.3% (10.9–14.8) | 13.3% (10.7–14.5) | 80% / 80% |
+| 1950–74 | 26.3% (24.5–26.7) | 25.8% (24.4–26.4) | 45% / 44% |
+| 1975–99 | 27.2% (26.6–28.1) | 26.9% (26.3–27.7) | 40% / 39% |
+| 2000–13 | 15.1% (14.8–15.4) | 15.1% (15.0–15.2) | 32% / 31% |
+| 2014–26 | 23.6% (23.0–25.0) | **24.0%** (22.3–25.5) | 42% / 42% |
+| 1929–2026 | 21.2% (20.6–21.7) | 21.3% (20.2–21.8) | 80% / 80% |
+
+- **The rebalance day barely matters for this core.** The spread across start days is about 1 point (2–4 in 1929–49), against 13 points of spread in batch 15's leveraged machine. The daily-switching trend legs and the breaker carry the risk control, so the re-pick timing is a minor detail.
+- **Tranches make almost no difference either way.** One tranche is 0.3–0.5 points higher in 1950–99 but 0.4 lower in 2014–26, so it fails the "every era" rule. **Keep the 4 weekly tranches.** If the weekly routine ever feels like too much, one monthly re-pick would cost little; that is a convenience, not a rule change.
+- The 1929–49 drop of about 80% is the 1930s with 3x legs (proxy, no cap). It is the reason C's legs are capped at 2.5x total exposure, and why the PLAYBOOK warns that C is for money you can watch fall a lot.
+
 ## Batch 127: the BTC safeguard's lookback window (keep 3 years)
 
 The safeguard moves the BTC sleeve's 25% into the core whenever the sleeve's trailing 3-year return is below T-bills. Would 2 or 4 years be better?

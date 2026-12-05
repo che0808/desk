@@ -3026,6 +3026,47 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 151 (new direction): 3x only when the market has not been choppy — rejected
+
+Script: `scripts/b151.py` (built on batch 55's harness: 14 foreign indices and the US proxy). Batch 54 found 3x funds bleed in sideways markets, and batch 55's trend-*strength* switches could not see that coming. This tries choppiness *memory*: count the 200-day crossings over the last 2 years; hold 3x only if there were at most 4 (CH4) or 8 (CH8), otherwise 2x. Pre-registered: the foreign median must beat plain 3x in the full history and in 2010–26, and the US proxy must be within 0.2 point of 3x.
+
+| | 2x | 3x | CH4 | CH8 |
+|---|---|---|---|---|
+| 14 foreign markets, median, full history | 11.0% / 60% | **12.8%** / 77% | 11.2% / 61% | 11.5% / 67% |
+| … 1990–2009 | 17.0% / 59% | **21.4%** / 77% | 16.7% / 61% | 17.0% / 69% |
+| … 2010–26 (sideways) | 3.4% / 51% | 2.5% / 68% | **3.9%** / 51% | 3.5% / 54% |
+| US proxy 1929–2026 | 19.1% / 65% | **21.4%** / 72% | 19.7% / 67% | 19.6% / 72% |
+
+It does help in the sideways 2010s, but it gives up too much of 3x's gain everywhere else; it behaves almost like 2x. **Rejected.** The batch-54 warning stands: if US stocks go sideways for a decade, B is the better version.
+
+## Batch 150: a one-day crash like October 1987, with the oil filter not helping
+
+Script: `scripts/b150.py` (long-history model, account and core day by day). In the proxy, the oil filter happened to have the core in cash in October 1987 (oil had recovered from its 1986 collapse). With the oil filter switched **off**:
+
+| C, oil filter off | Oct 14 | Oct 15 | Oct 16 | **Oct 19 (S&P −20.5%)** | Aug 1987 → Dec 1988 |
+|---|---|---|---|---|---|
+| S&P | −2.9% | −2.3% | −5.1% | −20.5% | |
+| C core | −6.4% | −5.3% | −6.9% | **0.0% (already in cash)** | |
+| C whole account | −3.4% | −2.7% | −3.5% | 0.0% | worst drop 9%, −9% overall |
+
+- The 1987 crash came after a week of falls that took the S&P below its 200-day average, so the legs and the trend-filtered streams were out by the Friday close. B was the same (account −8% worst drop).
+- **A crash with no warning is the real risk.** From the core's measured sensitivity (about 2.2x the S&P on Oct 14), a −20% day while fully invested would cost C about **25–35% of the account in one day** (more if a dip trade is open in 3x funds) and B about 20–27%. No daily rule can avoid that; it is part of the 35–40% planning figure.
+- The worst actual single days of the oil-off account since 1950 were −10% (C) and −9% (B) (26 Sep 1955).
+
+## Batch 149: joint parameter shake — the adopted settings sit on a plateau, not a peak
+
+Script: `scripts/b149.py` (proxy 1929–2026; results saved locally to `ext/b149_draws.csv`, not committed). 40 random draws moving every key setting at once: legs' average 180–220 days, pool trend 190–230, oil threshold +20% to +30%, oil lag 1–3 months, breaker −20% to −30% within 15–25 days, top-N 4–6, lookback 10–14 months.
+
+| 1929–2026 CAGR | Adopted | Neighbours 10th pct | Median | 90th pct | Adopted beats |
+|---|---|---|---|---|---|
+| B | 19.0% | 17.4% | 18.2% | 19.0% | 90% |
+| C | 21.4% | 20.0% | 21.2% | 21.8% | 60% |
+
+- No cliff: every neighbour lands within about 1.5–2 points. That is the sign of a robust rule set, not a tuned one.
+- In 2014–26 (the data most rules were designed on), C's adopted set beats only 20% of its neighbours (22.8% vs median 24.3%). Overfitting would show the opposite.
+- B's adopted set is near the top of its cloud, mostly from 1975–99. A fair "lucky settings" allowance is **about 0.8 point for B and 0.2 for C**, inside the 2-point haircut already in the projections.
+- No setting dominates (correlations with the 1929–2026 result all within ±0.5 across 40 draws). Shorter lookbacks looked slightly better, but the real 2002–26 test of 6/9-month ranking (batch 137) was worse, so nothing changes.
+
 ## Batch 148 (planning aid): what history says about living through a 20% drop
 
 Script: `scripts/b147.py` (second half). Every time the long-history account model (1950–2026, BTC-like sleeve at T-bills) fell 20% or more from a peak:

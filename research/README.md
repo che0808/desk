@@ -3026,6 +3026,58 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 148 (planning aid): what history says about living through a 20% drop
+
+Script: `scripts/b147.py` (second half). Every time the long-history account model (1950–2026, BTC-like sleeve at T-bills) fell 20% or more from a peak:
+
+| | C (3x legs) | B (2x legs) |
+|---|---|---|
+| Drops of 20%+ since 1950 | 10 | 3 |
+| Deepest | −32% (1998) | −25% (1998) |
+| Peak-to-recovery | 0.4–4.2 years (median about 1 year) | 0.5–0.7 years |
+| Next 12 months after first hitting −20% | +1% to +54% (median about +25%); never negative | +28% to +39% |
+
+- C's long one was 1999–2002 (4.2 years to recover). Its worst follow-up year was 1973–74 (+1%).
+- Selling after a drop has been tested many times and always lost (batches 15, 18 and 30). **These numbers are for staying the course, not a new rule.** For C, a fall of 20–25% is a normal event, not a sign that the system broke. The 35–40% planning figure (batch 130) still stands for a crash that the oil filter does not catch.
+
+## Batch 147 (planning aid): projections with monthly contributions
+
+Script: `scripts/b147.py` (first half). $10,000 to start plus $500 a month (about a Roth IRA's yearly limit). Same 1-year block bootstrap as batch 139, 2 points/yr haircut, BTC-like sleeve at T-bills, compared with the same contributions into the S&P 500 (dividends included, no haircut):
+
+| | You put in | C: 10th / median / 90th pct | B: 10th / median / 90th pct | S&P 500 median | C beats S&P | B beats S&P |
+|---|---|---|---|---|---|---|
+| 5 years | $40,000 | $50k / **$69k** / $101k | $47k / **$62k** / $85k | $59k | 83% | 66% |
+| 10 years | $70,000 | $126k / **$203k** / $353k | $111k / **$164k** / $255k | $144k | 92% | 72% |
+| 20 years | $130,000 | $574k / **$1.22M** / $2.75M | $416k / **$761k** / $1.49M | $577k | 98% | 81% |
+
+Before tax (in a Roth these are the final numbers). With the same caveats as batch 139: independent yearly blocks understate long bad stretches, and 1929–49 is not in the sample.
+
+## Batch 146: rank the top-5 on return ÷ volatility (risk-adjusted momentum) — rejected
+
+Scripts: `scripts/b146.py` (real cores, scratchpad harness) and `scripts/b146p.py` (proxy 1929–2026). Same pre-registered rule as batch 137.
+
+| | Real 2002–13 | Real 2014–26 | Real 2002–26 | Proxy 1929–2026 |
+|---|---|---|---|---|
+| B 12-month (current) | 12.8% / 21% | 20.8% / 28% | **16.9%** / 28% | **19.0%** / 65% |
+| B return ÷ volatility | 11.7% / 19% | 17.3% / 30% | 14.6% / 30% | 18.8% / 70% |
+| C 12-month (current) | 15.3% / 26% | 22.6% / 33% | **19.0%** / 33% | **21.4%** / 72% |
+| C return ÷ volatility | 14.3% / 25% | 22.6% / 32% | 18.5% / 32% | 21.2% / 74% |
+
+Worse on both tests. Ranking on calmer streams steers the core away from the leveraged trend streams that earn the most. **Rejected.**
+
+## Batch 145: after-tax returns — the account type matters more than any rule
+
+Script: `scripts/b145.py`. Long-history account model (1950–2026); each year's net gain taxed (losses carried forward), as nearly all gains are short-term. Short-term 29% (24% federal + 5% state), long-term 20%. "Futures legs" = batch 144's cost saving plus 60/40 tax treatment on the legs' share of gains (about 26–27% of account gains).
+
+| 1950–2026 CAGR | Roth / IRA | Taxable, leveraged funds | Taxable, futures legs |
+|---|---|---|---|
+| C | **20.5%** | 14.8% | 15.4% |
+| B | **16.8%** | 12.1% | 12.6% |
+
+- Tax costs about 5–6 points a year in a taxable account. Nothing found in 148 batches comes close to that size. **Use a Roth IRA (or traditional IRA / 401k brokerage window) for this system.**
+- Futures recover only about 0.5–0.6 points of it in a taxable account (batch 144's limits apply).
+- Rates differ by person and state; this is an illustration, not tax advice.
+
 ## Batch 144 (implementation): index futures instead of leveraged funds for the 200-day legs — optional, large accounts only
 
 Script: `scripts/b144.py` (proxy 1950–2026, oil filter on). Leveraged funds cost a 0.90–0.95% fee plus financing (and real 3x funds lag the model by another 0.6–1.0%/yr, batch 65). Index futures (e.g. Micro E-mini S&P MES, Micro Nasdaq MNQ) cost about 0.03%/yr to trade and roll, with financing about T-bills + 0.25%.

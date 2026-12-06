@@ -1,0 +1,11 @@
+{
+ "asof": "2026-12-04",
+ "simple": false,
+ "boost": false,
+ "spike": true,
+ "btc_safeguard_off": false,
+ "core": {},
+ "core_w": 0.6,
+ "btc_w": 0.25,
+ "dip_w": 0.15
+}

@@ -3026,6 +3026,29 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 156: the boom catcher with crypto and commodities added — passes only with cheap altcoin trading; not adopted
+
+Script: `scripts/b156.py` (sensitivity runs: `CCOST=0.01`, `CCOST=0.02`, `COINS=btc,eth`). Batch 155's boom catcher missed 2014–26 because that decade's booms were in crypto and commodities, which were not in its universe. Here the universe adds gold, silver and copper futures (2000+), USO (2006+), UNG (2007+), and 16 cryptocurrencies from Coin Metrics (BTC from 2010; LTC, XRP, DOGE, ETH, XLM, XMR, DASH, ETC, NEO, ZEC, BCH, ADA, EOS, TRX, LUNA — including coins that later collapsed), each eligible after a year of history. Top-3 by 12-month return, BTC-sleeve trend rule, 0.1% per unit traded (0.5% for crypto). Compared with the current plan's sleeve (T-bills until 2011, then the BTC trend sleeve). Pre-registered: the expanded boom catcher or a 50/50 mix replaces the BTC sleeve only if C's whole account 2014–26 is within 1 point of the current plan or better, the worst drop since 2014 is no more than 2 points deeper, and 1950–2013 keeps batch 155's record.
+
+Sleeve alone (CAGR / worst drop): top-3 earned 53.2% / 77% in 2014–26 (current BTC sleeve 65.1% / 52%). It caught DASH and XMR (2016), ETH (2017), ADA and LUNA (2021), coal and natural gas (2022), BTC and DOGE (2024), XRP and XLM (2025), silver (2026), without being told which assets would boom.
+
+C whole account (long-history model), CAGR / worst drop:
+
+| Sleeve | 1950–2013 | 2014–26 | 1950–2026 |
+|---|---|---|---|
+| Current (T-bills, BTC trend from 2011) | 26.2% / 42% | **38.2% / 25%** | 28.1% / 42% |
+| Boom catcher top-3 | 24.9% / 35% | 37.0% / 29% | 26.8% / 35% |
+| **50/50 current + boom catcher** | 25.4% / 33% | **37.7% / 27%** | 27.3% / 33% |
+| 50/50, crypto cost 1% per trade | 25.4% / 33% | 36.6% / 27% | 27.2% / 33% |
+| 50/50, crypto cost 2% per trade | 25.3% / 33% | 34.4% / 27% | 26.8% / 33% |
+| 50/50, only BTC and ETH allowed | 25.4% / 33% | 33.9% / 26% | 26.7% / 33% |
+
+(B shows the same pattern: 50/50 33.6% vs 34.1% in 2014–26.) The 1950–2013 figures include BTC's 2011–13 boom, which also explains the 42% drop in the current row.
+
+- **The 50/50 mix passes the pre-registered rule at 0.5% crypto cost** (−0.5 point, 2 points deeper drop), and it spreads the sleeve's bet over any booming asset, with 60+ years of evidence for the method.
+- **But the pass is fragile:** at 1% crypto cost (typical broker-app spread) it fails (−1.6), at 2% it loses 3.8 points, and limited to the coins with US spot ETFs (BTC, ETH; the only ones an IRA can usually hold) it loses 4.3 points. Most of its 2014–26 return came from altcoin booms, which need a low-cost crypto exchange, and the coin list is "coins that became major", which still carries some hindsight (coins that died early are missing).
+- **Not adopted for this plan** (Roth/IRA, ETF-based). Documented as an option only for someone with a low-cost crypto exchange account in a taxable account, where taxes then cost more (batch 145). Its picks at the end of November 2026: ZEC, silver, Korea, gold.
+
 ## Batch 155 (user's idea): a "boom catcher" that rides whatever is booming — not adopted, but the idea has real history behind it
 
 The user's point: Bitcoin's boom won't repeat, but booms like it happen in other fields. Can a rule catch the *next* one without knowing in advance where it will be? Script: `scripts/b155.py` (and `b155k.py` for other K). Each month-end, take the top-K assets by 12-month return from everything that existed at the time: 49 US industries (since 1926) and 12 foreign stock indices (since 1970–97, local currency + 2.5%/yr dividends; Brazil and Mexico left out because of hyperinflation). Hold each at 1/K with the BTC sleeve's own trend rule (share of 20/50/100-day averages above, daily); rest in T-bills; 0.1% per unit traded. Pre-registered: adopt only if it beats the same daily exposure to the US market in at least 4 of 5 eras AND, as C's 25% sleeve, raises the 1950–2026 10-year median with the worst drop no more than 2 points deeper.

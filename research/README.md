@@ -3026,6 +3026,34 @@ Pre-registered: change C's threshold only if it beats +25% in every era since 19
 - Neither +15% nor +35% beats +25% in every era. Both lose clearly in 1975–99 and 2000–13, so **+25% stays for both versions.**
 - **What the filter really does:** over 1950–2026 the unfiltered core actually earns a little more (C 25.1% vs 24.0%). The difference is 2000–13: without the filter, C's proxy core fell 63% (vs 31% with it). The filter is crash insurance for oil-shock bear markets (in this proxy the gap shows up in 2000–13; batch 35 found the same for 2022), and in 1975–99 that insurance cost about 6 points a year. This matches batches 18 and 35, which found the filter's value is concentrated in a few episodes. Script: `scripts/b124.py`.
 
+## Batch 155 (user's idea): a "boom catcher" that rides whatever is booming — not adopted, but the idea has real history behind it
+
+The user's point: Bitcoin's boom won't repeat, but booms like it happen in other fields. Can a rule catch the *next* one without knowing in advance where it will be? Script: `scripts/b155.py` (and `b155k.py` for other K). Each month-end, take the top-K assets by 12-month return from everything that existed at the time: 49 US industries (since 1926) and 12 foreign stock indices (since 1970–97, local currency + 2.5%/yr dividends; Brazil and Mexico left out because of hyperinflation). Hold each at 1/K with the BTC sleeve's own trend rule (share of 20/50/100-day averages above, daily); rest in T-bills; 0.1% per unit traded. Pre-registered: adopt only if it beats the same daily exposure to the US market in at least 4 of 5 eras AND, as C's 25% sleeve, raises the 1950–2026 10-year median with the worst drop no more than 2 points deeper.
+
+Sleeve on its own, CAGR (vs the same exposure in the US market):
+
+| | 1929–49 | 1950–74 | 1975–99 | 2000–13 | 2014–26 | 1950–2026 |
+|---|---|---|---|---|---|---|
+| Top-1 | 5.5% (8.4%) | 21.5% (12.2%) | 19.4% (16.5%) | 0.1% (0.0%) | 0.2% (7.3%) | 12.9% (10.4%), DD 71% |
+| Top-2 | 5.0% (8.3%) | 22.9% (12.5%) | 23.2% (16.7%) | 7.3% (1.9%) | 2.6% (7.3%) | 16.5% (11.0%) |
+| **Top-3** | 6.6% (8.2%) | 20.9% (12.2%) | 21.1% (16.4%) | 7.5% (2.0%) | 2.5% (7.2%) | **15.2% (10.7%), DD 41%** |
+| Top-5 | 7.3% (8.5%) | 19.8% (12.2%) | 22.5% (16.8%) | 6.7% (2.4%) | 4.4% (8.1%) | 15.5% (11.1%) |
+
+What it caught, without hindsight (most-held asset by 5-year block): real estate and aerospace in the early 1950s, coal, gold and Japan in the 1970s, gold and software in the early 1980s, Hong Kong and chips in the early 1990s, coal, mines and gold in the 2000s commodity boom, coal again in 2020–24.
+
+As the 25% sleeve of the whole account, 1950–2026 (CAGR / worst drop / 10-year median / worst 10 years):
+
+| | C | B |
+|---|---|---|
+| Sleeve in T-bills | 20.5% / 32% / 20.4% / +6.1% | 16.8% / 25% / 16.6% / +4.9% |
+| Sleeve at T-bills + 10% (the BTC assumption) | 23.5% / 32% / 23.4% / +8.8% | 19.7% / 24% / 19.5% / +7.5% |
+| Boom catcher, top-3 | 23.4% / 35% / 23.3% / +7.0% | 19.7% / 28% / 19.6% / +5.8% |
+
+- **The idea is real over 1950–2013:** about 15%/yr, roughly T-bills + 11, which is the same as what the plan assumes from the BTC sleeve, and well above the same exposure to the market (+4 to +9 points/yr in each of those eras). The result does not depend on K.
+- **But it failed in 1929–49 and, importantly, since 2014** (2.5% vs 7.2%). Recent booms were concentrated in a few giant companies and in Bitcoin, not in whole industries or countries, so an industry/country boom catcher missed them. That is the same "worked until about 2013" pattern as several other effects in this research.
+- **Pre-registered result: not adopted** (3 of 5 eras, not 4; C's worst drop 3 points deeper, not 2).
+- Worth watching: if the BTC safeguard ever switches the BTC sleeve off, this is the best-documented alternative for that 25%, with the warning that its last decade was poor.
+
 ## Batch 154: do the dip rules still work while the oil filter is on? Yes — keep trading them
 
 Script: `scripts/b154.py`. The simulated dip reserve (batch 113 model: rules A and C with the 3-year off-switch plus calendar trades, Fama-French market) excess return over T-bills, inside vs outside oil spikes. Pre-registered: a "pause dip trades during spikes" rule is only worth testing if the in-spike excess is negative in at least 3 of 4 eras.

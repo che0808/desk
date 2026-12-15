@@ -36,7 +36,8 @@ The full blueprint and roadmap are in `brain/README.md`.
    stated AI policy.
 4. Be honest about results. Investing and betting claims need real data, out-of-sample tests and
    costs; say plainly when something is noise.
-5. Keep personal data inside this repo's private notes and the owner's own services. Never send it
+5. **This repo is public.** Personal data (grades, balances, courses, goals) goes only in gitignored
+   `brain/<agent>/private/` folders, never in committed files. Keep personal data inside those notes and the owner's own services. Never send it
    to third parties. Never commit tokens, account numbers or passwords.
 
 ## Where things live

@@ -18,6 +18,9 @@ This script only sends GET requests. It cannot submit, post or change anything.
 """
 import json, os, re, sys, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo(os.environ.get("OWNER_TZ", "America/New_York"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -62,7 +65,7 @@ def get(path, params=None):
 def when(s):
     if not s:
         return "no date"
-    d = datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone()
+    d = datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(TZ)
     return d.strftime("%a %b %d %I:%M%p")
 
 

@@ -35,5 +35,6 @@ Agents read, plan, prepare and recommend. Full list in `CLAUDE.md`.
 
 ## Notes files
 
-Each agent keeps lasting facts (not secrets) in `brain/<agent>/notes.md`.
+This repo is PUBLIC. Personal facts go in gitignored `brain/<agent>/private/` (they do not survive
+a new cloud session until a private storage repo is added). `notes.md` holds only non-personal setup.
 Never commit tokens, passwords or account numbers.

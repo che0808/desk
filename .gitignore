@@ -1,0 +1,3 @@
+# The repo is PUBLIC: personal data from the brain's agents never gets committed.
+brain/**/private/
+brain/school/canvas_host.txt

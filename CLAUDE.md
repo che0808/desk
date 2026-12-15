@@ -42,6 +42,12 @@ The full blueprint and roadmap are in `brain/README.md`.
 
 ## Where things live
 
+- **Life HQ app** (the owner's dashboard): private claude.ai artifact, slug `14b934cd-d305-4764-b44f-7c7e37469f70`,
+  page code in `brain/app/index.html`. To refresh it: `python3 brain/school/canvas.py json > brain/school/private/canvas.json`,
+  have the finance and investing agents rewrite their `private/` JSON, run `python3 brain/app/build_snapshot.py`,
+  then db_write the result to doc `hq/snapshot` (read its version first). To-dos (`hq_todos/*`) and the
+  money plan (`hq_money/plan`) are the owner's own entries: read them, never overwrite them.
+
 - `brain/` - blueprint, per-agent notes and scripts (`brain/school/`, `brain/finance/`, ...).
 - `research/` - the investing research (PLAYBOOK.md is the beginner guide; README.md has every batch).
 - `logger/` + `.github/` - the Up/Down Desk prediction-market logger (future `betting` agent's turf).

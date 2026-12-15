@@ -1,4 +1,8 @@
-# Up/Down Desk
+# Desk
+
+This repo is the owner's AI "brain": a coordinator plus specialist agents (school, investing, finance; betting and life planned). Start with `CLAUDE.md` and `brain/README.md`. Investing research is in `research/`.
+
+## Up/Down Desk
 
 Live odds, signals, trade plans, predictions and Kalshi arbitrage for Polymarket US crypto up/down markets.
 

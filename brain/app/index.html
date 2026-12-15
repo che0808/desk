@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life HQ</title>
+<meta name="claude:search" content="A personal command center that puts school, money and investing in one place. It shows the next deadline, course grades, balances and budget, market signals and a to-do list, with a box to ask an AI assistant about any of it. Deep green dashboard with tabs, similar to a personal life OS or productivity hub.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1513);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#5b6b66,#9aaba5);--line:light-dark(#e3e8e5,#26302d);--card:light-dark(#f5f8f6,#161e1b);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#1d7a5f,#6fd3a9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5.4vw,50px)}h2{font-size:24px;margin:28px 0 12px}h3{font-size:17px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--g);color:var(--lime);padding:14px 0 26px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:22px}
+nav a{flex:none;color:var(--lime);text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--lime);color:var(--g)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.brand{font:700 15px "Inter Tight",sans-serif;opacity:.85;margin-bottom:10px}
+.sub{color:#cfe6c2;margin-top:10px;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:#ffffff26;margin-top:26px;border-radius:14px;overflow:hidden}
+.fig{background:var(--g);padding:14px 16px}
+.fig b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;color:#fff}
+.fig span{font-size:14px;color:#cfe6c2}
+.fig.bad b{color:var(--coral)}
+main{padding:8px 0 60px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.row{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1 1 200px}
+.mute{color:var(--mute);font-size:14px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--line)}
+.tag.bad{background:var(--coral);color:#2a0a04}.tag.ok{background:var(--lime);color:var(--g)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;flex:1 1 120px;align-self:center}
+.bar i{display:block;height:100%;background:var(--g)}
+:root:not([data-theme=light]) .bar i{background:light-dark(var(--g),#6fd3a9)}
+.bar i.bad{background:var(--coral)}
+.big{font:700 22px "Inter Tight",sans-serif}
+button{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--g);color:var(--lime);cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);min-height:44px;padding:6px 10px}
+input,textarea{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+form.inline{display:flex;gap:8px;margin-top:10px}
+label{font-size:14px;color:var(--mute);display:block;margin-top:10px}
+.todo{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.todo input{width:22px;height:22px;flex:none}
+.todo.done span{text-decoration:line-through;color:var(--mute)}
+.todo span{flex:1}
+.answer{white-space:pre-wrap;margin-top:14px}
+.empty{color:var(--mute);font-style:italic}
+.notice{border-left:4px solid var(--coral);padding:10px 14px;background:var(--card);border-radius:8px;margin:14px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">Life HQ</div>
+  <nav id="nav">
+   <a href="#today">Today</a><a href="#school">School</a><a href="#money">Money</a><a href="#investing">Investing</a><a href="#ask">Ask</a>
+  </nav>
+  <h1 id="headline">Loading your day…</h1>
+  <div class="sub" id="subline"></div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="v-today">
+  <div class="grid">
+   <div class="card"><h3>Heads up</h3><div id="alerts"></div></div>
+   <div class="card"><h3>To-do</h3><div id="todos"></div>
+    <form class="inline" id="todoForm"><input id="todoIn" placeholder="Add a to-do" aria-label="New to-do" maxlength="200"><button>Add</button></form></div>
+   <div class="card"><h3>This week at school</h3><div id="weekList"></div></div>
+  </div>
+ </section>
+ <section id="v-school" hidden>
+  <h2>Grades</h2><div class="card" id="grades"></div>
+  <h2>Coming up</h2><div class="card" id="upcoming"></div>
+  <h2>Missing work</h2><div class="card" id="missing"></div>
+ </section>
+ <section id="v-money" hidden>
+  <div id="moneyNotice"></div>
+  <div class="grid">
+   <div class="card"><h3>Accounts</h3><div id="accounts"></div></div>
+   <div class="card"><h3>Monthly plan</h3>
+    <form id="planForm">
+     <label for="pIncome">Monthly income ($)</label><input id="pIncome" type="number" inputmode="decimal" min="0" step="1">
+     <label for="pFixed">Fixed bills: rent, phone, insurance ($)</label><input id="pFixed" type="number" inputmode="decimal" min="0" step="1">
+     <label for="pFun">Spending money ($)</label><input id="pFun" type="number" inputmode="decimal" min="0" step="1">
+     <label for="pGoal">Savings goal ($) and what it's for</label>
+     <div class="inline" style="display:flex;gap:8px"><input id="pGoal" type="number" inputmode="decimal" min="0" step="1" style="max-width:40%"><input id="pGoalFor" placeholder="e.g. emergency fund" maxlength="80"></div>
+     <label for="pSaved">Saved so far ($)</label><input id="pSaved" type="number" inputmode="decimal" min="0" step="1">
+     <div style="margin-top:14px;display:flex;gap:12px;align-items:center"><button>Save plan</button><span class="mute" id="planMsg"></span></div>
+    </form>
+   </div>
+   <div class="card"><h3>Where the plan leaves you</h3><div id="planOut"></div></div>
+  </div>
+ </section>
+ <section id="v-investing" hidden>
+  <div id="invNotice"></div>
+  <div class="grid">
+   <div class="card"><h3>Signals</h3><div id="signals"></div></div>
+   <div class="card"><h3>Actions due</h3><div id="actions"></div></div>
+   <div class="card"><h3>Paper test since Dec 7</h3><div id="paper"></div></div>
+  </div>
+  <h2>Target mix</h2><div class="grid" id="targets"></div>
+  <p class="mute">Backtests are not guarantees. Planning ranges in a normal decade: Version B about 12–20% a year, Version C about 15–23%, and plan for a 35–40% fall in C. Nothing is ever traded without your yes.</p>
+ </section>
+ <section id="v-ask" hidden>
+  <h2>Ask your brain</h2>
+  <p class="mute">Ask anything about your school, money or investing. It answers from the data on this page. It can't take actions: no trades, payments or Canvas changes.</p>
+  <form id="askForm"><textarea id="askIn" rows="3" placeholder="What should I focus on this week?" aria-label="Question"></textarea>
+   <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap" id="chips"></div>
+   <div style="margin-top:10px"><button id="askBtn">Ask</button></div></form>
+  <div class="card answer" id="answer" hidden></div>
+ </section>
+ <p class="mute" id="updated"></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||isNaN(n)?'—':(n<0?'-':'')+'$'+Math.abs(+n).toLocaleString(undefined,{minimumFractionDigits:Math.abs(n)<100?2:0,maximumFractionDigits:Math.abs(n)<100?2:0});
+const views=['today','school','money','investing','ask'];
+let S=null, todos=[], plan=null, db=null;
+
+function route(){
+ const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ views.forEach(x=>$('v-'+x).hidden=x!==v);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
+}
+addEventListener('hashchange',route);route();
+
+function when(iso){
+ if(!iso)return 'no date';
+ const d=new Date(iso);
+ return d.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function daysUntil(iso){
+ const d=new Date(iso),n=new Date();
+ const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ return Math.round((a-b)/864e5);
+}
+const dayWord=k=>k<0?'overdue':k===0?'today':k===1?'tomorrow':`in ${k} days`;
+
+function render(){
+ const sc=S?.school||{}, fi=S?.finance||{}, inv=S?.investing||{};
+ const open=(sc.upcoming||[]).filter(u=>!u.done&&new Date(u.due)>new Date(Date.now()-864e5));
+ const next=open[0];
+ const courses=(sc.courses||[]).filter(c=>c.score!=null);
+ const low=courses.slice().sort((a,b)=>a.score-b.score)[0];
+
+ // headline
+ if(!S){ $('headline').textContent='No data yet'; $('subline').textContent='Your brain fills this in on its next run.'; }
+ else if(next){ $('headline').textContent=`${next.course}: ${next.title}, ${dayWord(daysUntil(next.due))}`;
+   $('subline').textContent=`${when(next.due)}${next.points?` · ${next.points} pts`:''}${open.length>1?` · ${open.length-1} more open item${open.length>2?'s':''} after it`:' · the only open item at school'}`; }
+ else { $('headline').textContent='Nothing due at school right now'; $('subline').textContent='Use the time on your weakest class or your money plan.'; }
+
+ const figs=[];
+ if(next) figs.push({b:dayWord(daysUntil(next.due)),s:'next deadline',bad:daysUntil(next.due)<=2});
+ if(low) figs.push({b:low.score.toFixed(1)+'%',s:`lowest grade · ${low.code}`,bad:low.score<80});
+ figs.push({b:money(fi.net_worth),s:'net worth tracked'});
+ if(inv.oil_filter) figs.push({b:inv.oil_filter.state==='SPIKE'?'Core in cash':'Core invested',s:`oil filter · ${inv.oil_filter.state}`});
+ $('figs').innerHTML=figs.map(f=>`<div class="fig${f.bad?' bad':''}"><b>${esc(f.b)}</b><span>${esc(f.s)}</span></div>`).join('');
+
+ // alerts
+ const al=[];
+ open.filter(u=>daysUntil(u.due)<=3).forEach(u=>al.push(['bad',`${u.course} ${u.title}: ${dayWord(daysUntil(u.due))}`]));
+ (sc.missing||[]).forEach(m=>al.push(['bad',`Missing: ${m.course} ${m.title}`]));
+ courses.filter(c=>c.score<80).forEach(c=>al.push(['',`${c.code} is at ${c.score.toFixed(1)}%: the class to protect`]));
+ (inv.actions_due||[]).forEach(a=>al.push(['',`Investing: ${a.what}${a.when?` (${a.when})`:''}`]));
+ if(fi.connected&&!fi.connected.bank) al.push(['','Money: your real bank and card aren\'t connected yet']);
+ $('alerts').innerHTML=al.length?al.map(([c,t])=>`<div class="row"><span class="tag ${c}">${c?'now':'note'}</span><span class="grow">${esc(t)}</span></div>`).join(''):'<p class="empty">All clear.</p>';
+
+ const wk=(sc.upcoming||[]).filter(u=>daysUntil(u.due)>=0&&daysUntil(u.due)<=7);
+ $('weekList').innerHTML=wk.length?wk.map(u=>`<div class="row"><span class="tag ${u.done?'ok':'bad'}">${u.done?'done':'to do'}</span><span class="grow">${esc(u.course)} · ${esc(u.title)}</span><span class="mute">${esc(when(u.due))}</span></div>`).join(''):'<p class="empty">Nothing in the next 7 days.</p>';
+
+ // school
+ $('grades').innerHTML=courses.length?courses.map(c=>`<div class="row"><span style="flex:0 0 7em;font-weight:600">${esc(c.code)}</span><span class="mute" style="flex:1 1 180px">${esc(c.name)}</span><div class="bar"><i class="${c.score<80?'bad':''}" style="width:${Math.min(100,Math.max(0,c.score))}%"></i></div><b style="flex:0 0 4.5em;text-align:right">${esc(c.score.toFixed(1))}%</b></div>`).join(''):'<p class="empty">No grades yet.</p>';
+ const up=(sc.upcoming||[]).filter(u=>daysUntil(u.due)>=0);
+ $('upcoming').innerHTML=up.length?up.map(u=>`<div class="row"><span class="tag ${u.done?'ok':'bad'}">${u.done?'done':'to do'}</span><span class="grow"><b>${esc(u.course)}</b> ${esc(u.title)}${u.points?` <span class="mute">· ${esc(u.points)} pts</span>`:''}</span><span class="mute">${esc(when(u.due))}</span></div>`).join(''):'<p class="empty">Nothing on the calendar.</p>';
+ $('missing').innerHTML=(sc.missing||[]).length?sc.missing.map(m=>`<div class="row"><span class="tag bad">missing</span><span class="grow">${esc(m.course)} ${esc(m.title)}</span><span class="mute">${esc(when(m.due))}</span></div>`).join(''):'<p class="empty">No missing work.</p>';
+
+ // money
+ $('moneyNotice').innerHTML=fi.connected&&!fi.connected.bank?`<div class="notice"><b>Your bank and card aren't connected yet.</b> The brain can only see your Robinhood accounts, so spending and bills can't be tracked automatically. Fill in the plan below by hand for now.</div>`:'';
+ $('accounts').innerHTML=(fi.accounts||[]).length?fi.accounts.map(a=>`<div class="row"><span class="grow">${esc(a.name)} <span class="mute">· ${esc(a.type)}</span></span><b>${esc(money(a.balance))}</b></div>`).join('')+`<div class="row"><span class="grow"><b>Total</b></span><b>${esc(money(fi.net_worth))}</b></div>`:'<p class="empty">No accounts yet.</p>';
+ renderPlan();
+
+ // investing
+ $('invNotice').innerHTML=inv.data_through?'':`<div class="notice">Investing signals haven't been loaded yet.</div>`;
+ const sig=[];
+ if(inv.oil_filter) sig.push(['Oil filter',`${inv.oil_filter.state}${inv.oil_filter.oil_yoy_pct!=null?` (oil ${inv.oil_filter.oil_yoy_pct>0?'+':''}${inv.oil_filter.oil_yoy_pct}% vs a year ago)`:''}`,inv.oil_filter.meaning]);
+ if(inv.btc_trend) sig.push(['Bitcoin trend',inv.btc_trend.score,`${inv.btc_trend.pct_of_sleeve_in_btc??0}% of the BTC sleeve in bitcoin`]);
+ (inv.dip_rules||[]).forEach(r=>sig.push([r.name,r.firing_today?'FIRING':r.on?'on, quiet':'off',r.on?'':'switched off by its 3-year check']));
+ if(inv.calendar_next) sig.push(['Next calendar trade',inv.calendar_next.what,`buy ${inv.calendar_next.buy_date}, sell ${inv.calendar_next.sell_date}`]);
+ $('signals').innerHTML=sig.length?sig.map(([a,b,c])=>`<div class="row"><span class="grow"><b>${esc(a)}</b>${c?`<br><span class="mute">${esc(c)}</span>`:''}</span><span class="tag ${b==='FIRING'||b==='SPIKE'?'bad':''}">${esc(b)}</span></div>`).join(''):'<p class="empty">No signals yet.</p>';
+ $('actions').innerHTML=(inv.actions_due||[]).length?inv.actions_due.map(a=>`<div class="row"><span class="grow">${esc(a.what)}</span><span class="mute">${esc(a.when||'')}</span></div>`).join(''):'<p class="empty">Nothing due.</p>';
+ const p=inv.paper_test;
+ $('paper').innerHTML=p&&(p.B_pct!=null||p.C_pct!=null)?[['Version B',p.B_pct],['Version C',p.C_pct],['S&P 500',p.spy_pct]].map(([n,v])=>`<div class="row"><span class="grow">${n}</span><b>${v==null?'—':(v>0?'+':'')+(+v).toFixed(2)+'%'}</b></div>`).join(''):'<p class="empty">Too early: the paper test started Dec 7.</p>';
+ const T=inv.targets||{};
+ $('targets').innerHTML=['B','C'].filter(k=>(T[k]||[]).length).map(k=>`<div class="card"><h3>Version ${k}</h3>${T[k].map(t=>`<div class="row"><span style="flex:0 0 5em;font-weight:600">${esc(t.ticker)}</span><div class="bar"><i style="width:${Math.min(100,+t.pct||0)}%"></i></div><span style="flex:0 0 4em;text-align:right">${esc((+t.pct||0).toFixed(1))}%</span></div>`).join('')}</div>`).join('')||'<p class="empty">No targets yet.</p>';
+
+ $('updated').textContent=S?.updated?`Data from ${when(S.updated)}. School: Canvas. Money: Robinhood. Investing: your research system.`:'';
+}
+
+function renderPlan(){
+ const P=plan||{};
+ ['Income','Fixed','Fun','Goal','Saved'].forEach(k=>{const el=$('p'+k);if(document.activeElement!==el&&P[k.toLowerCase()]!=null)el.value=P[k.toLowerCase()];});
+ if(document.activeElement!==$('pGoalFor')&&P.goalFor!=null)$('pGoalFor').value=P.goalFor;
+ if(!plan||!plan.income){$('planOut').innerHTML='<p class="empty">Fill in your plan to see what\'s left each month.</p>';return;}
+ const left=(P.income||0)-(P.fixed||0)-(P.fun||0);
+ const pct=P.goal?Math.min(100,100*(P.saved||0)/P.goal):0;
+ const months=left>0&&P.goal?Math.ceil(Math.max(0,P.goal-(P.saved||0))/left):null;
+ $('planOut').innerHTML=`<div class="row"><span class="grow">Left after bills and spending</span><b class="big" style="color:${left<0?'var(--coral)':'inherit'}">${esc(money(left))}</b></div>`+
+  (P.goal?`<div class="row"><span class="grow">${esc(P.goalFor||'Savings goal')}: ${esc(money(P.saved||0))} of ${esc(money(P.goal))}</span></div><div class="bar" style="height:14px"><i style="width:${pct}%"></i></div>`+
+  `<p class="mute">${months!=null?`At this pace: about ${months} month${months===1?'':'s'} to go.`:left<=0?'Nothing left over each month yet: trim spending or fixed bills.':''}</p>`:'')+
+  `<p class="mute">Rule of thumb: build a 3-month emergency fund before investing anything you might need.</p>`;
+}
+
+// Ask
+const chips=['What should I focus on this week?','How do I get COURSE-E up?','Am I ready to start investing?','Explain my investing signals simply'];
+$('chips').innerHTML=chips.map((c,i)=>`<button type="button" class="ghost" data-i="${i}" style="border:1px solid var(--line)">${esc(c)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('askIn').value=chips[+b.dataset.i];$('askIn').focus();}});
+let askCtl=null;
+$('askForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const q=$('askIn').value.trim(); if(!q)return;
+ const sample=await claude.use('sample');
+ const out=$('answer'); out.hidden=false;
+ if(!sample){out.textContent='Asking isn\'t available in this view.';return;}
+ askCtl?.abort(); askCtl=new AbortController();
+ out.textContent='Thinking…'; $('askBtn').disabled=true;
+ const ctx=JSON.stringify({today:new Date().toDateString(),school:S?.school,finance:S?.finance,money_plan:plan,investing:S?.investing,todos:todos.map(t=>({text:t.text,done:t.done}))});
+ const prompt=`You are the owner's personal assistant ("the brain"). The owner is a college student. Answer their question using ONLY the data below; say plainly when the data doesn't cover something. Be concrete and brief (under 200 words), plain English, no hype. You cannot take actions: never claim to trade, pay, submit or message anything. For investing, remind them backtests aren't guarantees when relevant. For school, help them learn; don't offer to write graded work.\n\nDATA:\n${ctx}\n\nQUESTION: ${q}`;
+ try{
+  const r=await sample(prompt,{cache:false,signal:askCtl.signal,onText:({text})=>{out.textContent=text;}});
+  out.textContent=r.text;
+ }catch(err){
+  out.textContent=err?.code==='not_granted'?'Asking needs your permission. Try again and allow it.':err?.code==='rate_limited'?'Too many questions right now. Try again in a minute.':(err?.text||'Something went wrong. Try again.');
+ }finally{$('askBtn').disabled=false;}
+});
+
+// To-dos
+function renderTodos(){
+ const list=todos.slice().sort((a,b)=>(a.done-b.done)||((a.created||0)-(b.created||0)));
+ $('todos').innerHTML=list.length?list.map(t=>`<div class="todo${t.done?' done':''}"><input type="checkbox" data-id="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><span>${esc(t.text)}</span><button class="ghost" data-del="${esc(t.id)}" aria-label="Delete">✕</button></div>`).join(''):'<p class="empty">Nothing yet.</p>';
+}
+renderTodos();
+$('todos').addEventListener('change',e=>{const id=e.target.dataset.id;if(id&&db)db.doc('hq_todos/'+id).update({done:e.target.checked});});
+$('todos').addEventListener('click',e=>{const id=e.target.closest('[data-del]')?.dataset.del;if(id&&db)db.doc('hq_todos/'+id).delete();});
+$('todoForm').addEventListener('submit',e=>{
+ e.preventDefault();const t=$('todoIn').value.trim();if(!t||!db)return;
+ const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ db.doc('hq_todos/'+id).set({text:t,done:false,created:Date.now()});$('todoIn').value='';
+});
+
+// Plan
+$('planForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db){$('planMsg').textContent='Saving isn\'t available here.';return;}
+ const num=id=>{const v=$(id).value;return v===''?null:+v;};
+ const p={income:num('pIncome'),fixed:num('pFixed'),fun:num('pFun'),goal:num('pGoal'),saved:num('pSaved'),goalFor:$('pGoalFor').value.trim(),saved_at:Date.now()};
+ try{await db.doc('hq_money/plan').set(p);plan=p;renderPlan();$('planMsg').textContent='Saved.';}catch{$('planMsg').textContent='Couldn\'t save. Try again.';}
+});
+
+render();
+(async()=>{
+ db=await claude.use('db');
+ if(!db){$('headline').textContent='Open this in Claude to load your data';return;}
+ const t=setTimeout(()=>{if(!S)$('subline').textContent='Still loading…';},10000);
+ db.doc('hq/snapshot').onSnapshot(s=>{clearTimeout(t);S=s.exists?s.data():null;render();},()=>{$('subline').textContent='Couldn\'t load your data.';});
+ db.collection('hq_todos').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));renderTodos();});
+ db.doc('hq_money/plan').onSnapshot(s=>{plan=s.exists?s.data():null;renderPlan();});
+})();
+}
+</script>
+</body>
+</html>

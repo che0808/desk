@@ -7,6 +7,7 @@ Usage:  python3 brain/school/canvas.py <command>
   missing              missing submissions
   grades               current score per course
   assignments <id>     upcoming assignments for one course, with submission status
+  json [days]          dashboard data as JSON
 
 Setup:
   - School's Canvas host goes in brain/school/canvas_host.txt (e.g. myschool.instructure.com)
@@ -128,7 +129,40 @@ def cmd_assignments(args):
               f"({a.get('points_possible') or 0:g} pts)")
 
 
-CMDS = {"courses": cmd_courses, "grades": cmd_grades, "upcoming": cmd_upcoming,
+def cmd_json(args):
+    """Everything the dashboard needs, as JSON (courses, grades, next N days, missing)."""
+    days = int(args[0]) if args else 21
+    now = datetime.now(timezone.utc)
+    cs = []
+    for c in courses():
+        e = (c.get("enrollments") or [{}])[0]
+        code = c.get("course_code") or ""
+        if not re.match(r"^[A-Z]{2,5}\d{3}", code):   # skip non-class hubs (advising, career services...)
+            continue
+        short = code.split("_")[0]
+        cs.append({"id": c["id"], "code": short, "name": re.sub(r"^\S+ \S+ ", "", c["name"]).split(" - ")[0],
+                   "score": e.get("computed_current_score"), "grade": e.get("computed_current_grade")})
+    names = {str(c["id"]): c["code"] for c in cs}
+    items = get("planner/items", [("start_date", (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")),
+                                  ("end_date", (now + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")),
+                                  ("per_page", "100")])
+    up = []
+    for it in items:
+        p = it.get("plannable") or {}
+        sub = it.get("submissions") or {}
+        done = isinstance(sub, dict) and bool(sub.get("submitted") or sub.get("graded"))
+        up.append({"due": it.get("plannable_date"), "course": names.get(str(it.get("course_id")), it.get("context_name", "")),
+                   "type": it.get("plannable_type"), "title": p.get("title") or p.get("name"),
+                   "points": p.get("points_possible"), "done": done,
+                   "missing": isinstance(sub, dict) and bool(sub.get("missing"))})
+    ms = get("users/self/missing_submissions", [("include[]", "course"), ("filter[]", "submittable"), ("per_page", "100")])
+    miss = [{"due": a.get("due_at"), "course": (a.get("course") or {}).get("course_code", "").split("_")[0],
+             "title": a.get("name"), "points": a.get("points_possible")} for a in ms]
+    print(json.dumps({"as_of": now.isoformat(timespec="seconds"), "courses": cs,
+                      "upcoming": sorted(up, key=lambda u: u["due"] or ""), "missing": miss}, indent=1))
+
+
+CMDS = {"json": cmd_json, "courses": cmd_courses, "grades": cmd_grades, "upcoming": cmd_upcoming,
         "missing": cmd_missing, "assignments": cmd_assignments}
 
 if __name__ == "__main__":

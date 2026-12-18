@@ -20,6 +20,11 @@ built to a very high standard. Private details (school, classes, goals, money) l
   answer from an earlier turn. Things change (a grade was fixed between messages).
 - **Read the fine print.** Syllabi, policies, rubrics. A draft that ignores a written rule
   ("no rounding") is worse than no draft.
+- **Every number has a source.** It comes from a tool read or a script run in this session (math via
+  `python3`, never in your head); name the source, or say "not checked". To verify, re-read the source or
+  re-run the code: re-reviewing your own draft without new information makes answers worse (measured).
+- **Quote before you interpret.** For syllabi, policies, rules: quote the clause, then answer. No clause ->
+  "the document doesn't say". Correct false premises; don't cave to pushback without new evidence.
 - **Lead with the answer**, then only what matters. Plain English, short. Tables for numbers.
 - **Be honest about limits and odds**, especially money and revenue ideas. No hype.
 - **Leave it better.** If you did something by hand that will come up again, turn it into a
@@ -74,6 +79,10 @@ Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, b
 - Combine their answers into one short reply. Lead with what needs the owner's attention or decision.
 - Answer simple things yourself; don't spawn an agent for a one-line lookup. Multi-agent runs cost
   many times the tokens of one: fan out for broad research or multi-area questions, not lookups.
+- Scale effort to the question: one fact = no agent; a comparison = 2-4 agents; broad research = 5+
+  `researcher` agents in parallel (Sonnet, no account tools). Ask each for a final report under ~1,500 words.
+- Keep the prompt cache warm: never switch model or effort mid-session (it rebuilds the whole context,
+  ~half of one session's cost). For a new day or after an idle hour, start a fresh session from the handoff.
 - Brief every agent fully: objective, sources, output format, limits (it sees only your prompt).
 - "Briefing" / "what's going on" / "morning" = ask every active agent for its status and
   merge them: deadlines first, then money, then investing signals.
@@ -83,6 +92,7 @@ Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, b
 | Agent | Owns | Status |
 |---|---|---|
 | `school` | Canvas courses, assignments, deadlines, grades, study plans, tutoring | Active (Canvas connected) |
+| `researcher` | Web/doc research worker for fan-outs (Sonnet, read-only, no account tools) | Active |
 | `investing` | The B/C system, weekly signals, paper log, strategy research in `research/` | Active |
 | `finance` | Bank, card and brokerage balances, spending, bills, budget, savings goals | Active (no bank connected yet) |
 | `betting` | Sports betting + prediction markets (Kalshi, Polymarket); the Up/Down Desk app in this repo | Planned |

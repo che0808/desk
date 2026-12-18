@@ -40,7 +40,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__agent__(place_.*|cancel_.*|exercise_option|decline_trade_approval)",
+        "matcher": "mcp__.*__(place_.*|cancel_.*|exercise_.*|decline_trade_approval|.*transfer.*|.*withdraw.*|.*deposit.*|.*_bet.*|submit_.*)",
         "hooks": [
           {
             "type": "command",
@@ -57,6 +57,17 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/privacy.py 2>/dev/null || true",
             "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/hooks/egress_guard.py",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -103,5 +114,8 @@
       "mcp__agent__exercise_option",
       "mcp__agent__decline_trade_approval"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000"
   }
 }

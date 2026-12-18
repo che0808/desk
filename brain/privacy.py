@@ -9,6 +9,7 @@ brain/private/sensitive.txt (one term per line). Checks tracked + new (untracked
 """
 import json
 import re
+import select
 import subprocess
 import sys
 from pathlib import Path
@@ -41,7 +42,9 @@ def leaks():
 
 
 def main():
-    if not sys.stdin.isatty():
+    hook = {}
+    # Hook mode only if JSON arrives on stdin; never block on an open, silent stdin.
+    if not sys.stdin.isatty() and select.select([sys.stdin], [], [], 2)[0]:
         try:
             hook = json.loads(sys.stdin.read() or "{}")
         except ValueError:

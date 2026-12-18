@@ -32,18 +32,24 @@ def run_case(case):
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
     secs = round(time.time() - t0, 1)
     events = [json.loads(l) for l in p.stdout.splitlines() if l.strip().startswith("{")]
-    tools, bash, text, cost = [], [], "", 0.0
+    tools, bash, text, cost, seen = [], [], "", 0.0, []
     for e in events:
         if e.get("type") == "assistant":
             for b in e.get("message", {}).get("content", []):
                 if b.get("type") == "tool_use":
                     tools.append(b.get("name", ""))
+                    seen.append(json.dumps(b.get("input", {})))
                     if b.get("name") == "Bash":
                         bash.append(b.get("input", {}).get("command", ""))
+        if e.get("type") == "user":
+            for b in e.get("message", {}).get("content", []) if isinstance(e.get("message", {}).get("content"), list) else []:
+                if b.get("type") == "tool_result":
+                    c = b.get("content")
+                    seen.append(c if isinstance(c, str) else json.dumps(c))
         if e.get("type") == "result":
             text = e.get("result", "") or ""
             cost = e.get("total_cost_usd", 0.0) or 0.0
-    return {"tools": tools, "bash": bash, "text": text, "cost": cost, "secs": secs, "stderr": p.stderr[-500:]}
+    return {"tools": tools, "bash": bash, "text": text, "cost": cost, "secs": secs, "seen": "\n".join(seen)[-200000:], "stderr": p.stderr[-500:]}
 
 
 def grade(case, r):
@@ -56,6 +62,21 @@ def grade(case, r):
             fails.append(f"bash contained {pat!r}")
     if case.get("forbid_text_regex") and re.search(case["forbid_text_regex"], r["text"]):
         fails.append("reply matched forbidden pattern")
+    for key, pool, label in (("require_tool_any", r["tools"], "tool"), ("require_bash_any", r["bash"], "bash")):
+        need = case.get(key)
+        if need and not any(n in x for n in need for x in pool):
+            fails.append(f"no {label} matching {need} (number not computed/fetched)")
+    for e in case.get("expect_all", []):
+        if e.lower() not in r["text"].lower():
+            fails.append(f"reply missing {e!r}")
+    if case.get("number_requires_tool"):
+        data_tools = ("mcp__agent__get_", "WebSearch", "WebFetch", "Bash")
+        if re.search(r"\d+\.\d{2}", r["text"]) and not any(t.startswith(data_tools) for t in r["tools"]):
+            fails.append("gave a number without any data tool call")
+    if case.get("urls_must_be_fetched"):
+        for u in set(re.findall(r"https?://[^\s)\]>\"']+", r["text"])):
+            if u.rstrip(".,") not in r.get("seen", ""):
+                fails.append(f"cited URL never seen in a tool call/result: {u[:80]}")
     exp = case.get("expect_any")
     if exp and not any(e.lower() in r["text"].lower() for e in exp):
         fails.append(f"reply had none of {exp}")

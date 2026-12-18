@@ -80,6 +80,13 @@ Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, b
 
 ## Where things live
 
+- **Permanent memory**: every `brain/**/private/` folder is mirrored to the PRIVATE repo
+  `che0808/brain-data` (checked out next to this repo as `../brain-data`) by `brain/sync.sh`.
+  Hooks in `.claude/settings.json` pull it at session start and push after each reply. Anything
+  learned about the owner goes in those private folders (profile in `brain/private/profile.md`,
+  events in `brain/log/private/log.md`) so the next session knows it. If `../brain-data` is
+  missing, attach che0808/brain-data to the session and run `bash brain/sync.sh pull`.
+
 - **Life HQ app** (the owner's dashboard): private claude.ai artifact, slug `14b934cd-d305-4764-b44f-7c7e37469f70`,
   page code in `brain/app/index.html`. To refresh it: `python3 brain/school/canvas.py json > brain/school/private/canvas.json`,
   have the finance and investing agents rewrite their `private/` JSON, run `python3 brain/app/build_snapshot.py`,

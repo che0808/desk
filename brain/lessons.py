@@ -95,6 +95,8 @@ def main():
         text = a[1]
         if BAD.search(text):
             print("refused: placeholder text"); return 1
+        if len(text.split()) < 4:
+            print("refused: too short to be a lesson (put the text first, then --area)"); return 1
         area = a[a.index("--area") + 1] if "--area" in a else ""
         nid = f"L{max([int(x[1:]) for x in find] or [0]) + 1:03d}"
         active.append(dict(id=nid, date=date.today().isoformat(), up=0, down=0, area=area, text=text))
@@ -121,6 +123,8 @@ def main():
                     issues.append(f"near-duplicate: {active[x]['id']} {active[y]['id']}")
             if BAD.search(active[x]["text"]):
                 issues.append(f"placeholder text: {active[x]['id']}")
+            if len(active[x]["text"].split()) < 4:
+                issues.append(f"too short: {active[x]['id']}")
             if score(active[x]) < 0:
                 issues.append(f"net harmful, propose retiring: {active[x]['id']}")
         print("\n".join(issues) or "lessons: clean")

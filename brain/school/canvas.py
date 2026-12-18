@@ -8,6 +8,8 @@ Usage:  python3 brain/school/canvas.py <command>
   grades               current score per course
   assignments <id>     upcoming assignments for one course, with submission status
   json [days]          dashboard data as JSON
+  breakdown <code|id>  weighted grade by category, every item, flags (zeros, ungraded, blanks)
+  whatif <code|id> <item text>=<score> ...   grade if those items got those scores
 
 Setup:
   - School's Canvas host goes in brain/school/canvas_host.txt (e.g. myschool.instructure.com)
@@ -162,7 +164,91 @@ def cmd_json(args):
                       "upcoming": sorted(up, key=lambda u: u["due"] or ""), "missing": miss}, indent=1))
 
 
-CMDS = {"json": cmd_json, "courses": cmd_courses, "grades": cmd_grades, "upcoming": cmd_upcoming,
+def find_course(key):
+    for c in courses():
+        if str(c["id"]) == key or (c.get("course_code") or "").upper().startswith(key.upper()):
+            return c
+    sys.exit(f"No active course matches {key!r}. Try: courses")
+
+
+def groups(cid):
+    return get(f"courses/{cid}/assignment_groups", [("include[]", "assignments"), ("include[]", "submission"),
+                                                     ("per_page", "100")])
+
+
+def weighted(gs, override=None):
+    """Canvas-style current grade: weighted average over groups that have graded work."""
+    override = override or {}
+    tot = wsum = 0.0
+    rows = []
+    for g in gs:
+        w = g.get("group_weight") or 0
+        earned = possible = 0.0
+        for a in g.get("assignments", []):
+            s = a.get("submission") or {}
+            sc = override.get(a["id"], s.get("score"))
+            pp = a.get("points_possible") or 0
+            if sc is None or s.get("excused") or not a.get("published", True):
+                continue
+            earned += sc; possible += pp
+        pct = 100 * earned / possible if possible else None
+        rows.append((g, w, earned, possible, pct))
+        if pct is not None and w:
+            tot += w * pct; wsum += w
+    if not wsum:   # course not weighted by category: plain total points
+        e = sum(r[2] for r in rows); p = sum(r[3] for r in rows)
+        return (100 * e / p if p else None), rows
+    return tot / wsum, rows
+
+
+def cmd_breakdown(args):
+    if not args:
+        sys.exit("usage: breakdown <course code or id>")
+    c = find_course(args[0]); gs = groups(c["id"])
+    cur, rows = weighted(gs)
+    print(f"{c['name']}\nComputed current grade: {cur:.2f}%  (Canvas shows {((c.get('enrollments') or [{}])[0]).get('computed_current_score')}%)\n")
+    for g, w, e, p, pct in rows:
+        if not w and not p and not any((a.get('submission') or {}).get('score') is not None for a in g.get('assignments', [])):
+            continue
+        print(f"== {g['name']}  weight {w:g}%  ->  {e:g}/{p:g}" + (f" = {pct:.2f}%" if pct is not None else " (nothing graded)"))
+        for a in g.get("assignments", []):
+            s = a.get("submission") or {}
+            sc, pp = s.get("score"), a.get("points_possible") or 0
+            flag = ""
+            if sc == 0 and pp: flag = "  << ZERO"
+            elif sc is None and s.get("workflow_state") == "graded": flag = "  << graded but no score"
+            elif sc is None and s.get("workflow_state") == "submitted": flag = "  (submitted, not graded yet)"
+            elif sc is not None and pp and sc / pp < 0.7: flag = "  << low"
+            if s.get("late"): flag += " LATE"
+            print(f"   {a['id']:>7}  {a['name'][:58]:<58} {'-' if sc is None else f'{sc:g}':>6}/{pp:g}{flag}")
+    if cur is not None:
+        # sensitivity: what one more percentage point in each weighted category is worth
+        print("\nWorth of +10 points (on 100) in each category's average:")
+        wsum = sum(w for _, w, _, _, pct in rows if pct is not None and w)
+        if not wsum:
+            print("   (this course is graded on total points, not weighted categories: use whatif)")
+        for g, w, e, p, pct in rows:
+            if pct is not None and w and wsum:
+                print(f"   {g['name'][:50]:<50} +{10 * w / wsum:.2f} pts on the course grade")
+
+
+def cmd_whatif(args):
+    if len(args) < 2:
+        sys.exit('usage: whatif <course> "<item text>=<score>" ...')
+    c = find_course(args[0]); gs = groups(c["id"])
+    ov = {}
+    for spec in args[1:]:
+        text, _, val = spec.rpartition("=")
+        hits = [a for g in gs for a in g.get("assignments", []) if text.lower() in a["name"].lower()]
+        if len(hits) != 1:
+            sys.exit(f"{text!r} matches {len(hits)} items; be more specific")
+        ov[hits[0]["id"]] = float(val)
+        print(f"  {hits[0]['name']}  ->  {val}/{hits[0].get('points_possible')}")
+    before, _ = weighted(gs); after, _ = weighted(gs, ov)
+    print(f"{c.get('course_code','').split('_')[0]}: {before:.2f}%  ->  {after:.2f}%  ({after - before:+.2f})")
+
+
+CMDS = {"json": cmd_json, "breakdown": cmd_breakdown, "whatif": cmd_whatif, "courses": cmd_courses, "grades": cmd_grades, "upcoming": cmd_upcoming,
         "missing": cmd_missing, "assignments": cmd_assignments}
 
 if __name__ == "__main__":

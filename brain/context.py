@@ -82,6 +82,13 @@ lessons = [l for l in read("private/lessons.md").splitlines() if l.startswith("-
 if lessons:
     out += ["", "## Lessons (corrections from the owner; follow them)"] + lessons[-15:]
 
+kidx = [l for l in read("knowledge/private/INDEX.md").splitlines() if l.startswith("- ")]
+topics_dir = ROOT / "knowledge" / "private" / "topics"
+topics = sorted(f.stem for f in topics_dir.glob("*.md")) if topics_dir.is_dir() else []
+if kidx or topics:
+    out += ["", f"## Knowledge base ({len(kidx)} reports; check here before researching again)",
+            "Topics (brain/knowledge/private/topics/): " + (", ".join(topics) or "none yet")] + kidx[-12:]
+
 if len(out) == 1:
     out.append("No private memory found. Attach che0808/brain-data and run `bash brain/sync.sh pull`.")
 print("\n".join(out))

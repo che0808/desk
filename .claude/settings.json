@@ -27,6 +27,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/hooks/capture.py >/dev/null 2>&1; exit 0",
+            "timeout": 30
+          },
+          {
+            "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" push >/dev/null 2>&1 || true",
             "timeout": 90
           }
@@ -53,6 +58,17 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/hooks/route.py 2>/dev/null || true",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/hooks/capture.py >/dev/null 2>&1; exit 0",
+            "timeout": 30
           }
         ]
       }

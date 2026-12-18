@@ -3,6 +3,7 @@ Run: python3 -m unittest discover -s brain/tests -v
 """
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -131,6 +132,23 @@ class Hooks(unittest.TestCase):
     def test_context_script_runs(self):
         out = run([sys.executable, "brain/context.py"], "")
         self.assertTrue(out.startswith("# Brain state"))
+
+
+class Capture(unittest.TestCase):
+    def test_capture_saves_report_once(self):
+        import json, tempfile, pathlib
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        sub = tmp / "proj" / "sess" / "subagents"; sub.mkdir(parents=True)
+        rows = [{"type": "user", "message": {"role": "user", "content": "Research X"}},
+                {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Finding " * 60}]}}]
+        (sub / "agent-a1234567890ab.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+        (sub / "agent-a1234567890ab.meta.json").write_text(json.dumps({"description": "Test research", "finished": True}))
+        out = tmp / "kb"
+        env = dict(os.environ, BRAIN_CAPTURE_ROOT=str(tmp), BRAIN_KNOWLEDGE_DIR=str(out))
+        for _ in range(2):
+            subprocess.run([sys.executable, "brain/hooks/capture.py"], input="{}", text=True, env=env, check=True)
+        self.assertEqual(len(list((out / "reports").glob("*.md"))), 1)
+        self.assertIn("Test research", (out / "INDEX.md").read_text())
 
 
 class Privacy(unittest.TestCase):

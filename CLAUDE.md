@@ -38,6 +38,11 @@ built to a very high standard. Private details (school, classes, goals, money) l
 - **The owner corrects you or states a preference** -> add a dated line to `brain/private/lessons.md`
   in that same turn. **States a fact about themselves** -> `brain/private/profile.md`. **Notable
   event or decision** -> one line in `brain/log/private/log.md`. Inferred things: propose, save on a yes.
+- **Remember everything researched.** Every subagent report is auto-saved to
+  `brain/knowledge/private/reports/` and listed in `INDEX.md` (hook `brain/hooks/capture.py`).
+  Before researching, check the knowledge index first. After any research or web finding, write
+  the synthesis (what was found, sources, what was applied) to `brain/knowledge/private/topics/<topic>.md`
+  and add a line to `INDEX.md`, in the same turn. Owner's own searches/links: save the takeaways too.
 - Before ending a substantial piece of work, rewrite `brain/private/handoff.md` (in progress / waiting
   on owner / next up). `/reflect` consolidates memory and promotes durable lessons into these files.
 - Rules that must never break live in hooks, not prose: `.claude/settings.json` forces an ask on every

@@ -11,11 +11,11 @@ Run from the repo root. All read-only.
    `python3 brain/school/canvas.py breakdown <CODE>` - every item by category, zeros, ungraded
    submissions, and what +10 in each category is worth.
 3. What-if: `python3 brain/school/canvas.py whatif <CODE> "<item text>=<score>" ...`
-4. Letter cutoffs: use the class's syllabus if known (`brain/school/private/syllabi/` or what the
-   owner uploaded); otherwise say you're assuming 93/90/87/83/80/77/73/70/67/63/60.
-   Known: COURSE-E is strict, no rounding (A- 90-92.999, B+ 86-89.999...).
-5. GPA: A 4.0, A- 3.7, B+ 3.3, B 3.0, B- 2.7, C+ 2.3, C 2.0. Assume 3 credits per class and
-   1 for COURSE-C unless told otherwise; say so.
+4. Letters, GPA and distance to the next cutoff: `python3 brain/school/gpa.py live` (tested code;
+   never do this arithmetic by hand). Cutoffs/credits per course live in
+   `brain/school/private/cutoffs.json` (syllabus beats default; "assumed" rows use
+   93/90/87/83/80...). When a new syllabus shows a chart, add it there.
+   Hypothetical mixes: `python3 brain/school/gpa.py mix "B+ A- A" 3 3 1`.
 
 Report: a table (class, %, likely letter), the GPA, then only the things that matter: classes near a
 cutoff, zeros or "graded but no score" items worth asking about, grades that moved since last time

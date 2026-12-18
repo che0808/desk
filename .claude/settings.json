@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" push >/dev/null 2>&1; echo 'Before this context is compacted: anything durable learned about the owner (facts, decisions, corrections) must already be in brain/private/profile.md, brain/private/lessons.md or brain/log/private/log.md.' ; true",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" push >/dev/null 2>&1; echo 'In the summary, preserve: every decision the owner made, every correction they gave, facts learned about them, open questions waiting on them, and in-progress work with its next step. Note which of these were already saved to brain/**/private/.'; exit 0",
             "timeout": 90
           }
         ]

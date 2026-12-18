@@ -29,6 +29,10 @@ research batch, 1-156), `research/scripts/` (all code), `research/data/`.
 - Report back to the coordinator briefly: current signal state (oil filter, BTC trend score,
   dip rules on/off and firing), any action due and its deadline, then paper-test status.
 
+## Evidence standard
+`brain/investing/STANDARD.md` is the bar every strategy claim must clear (10 gates, verdict Noise /
+Lead / Candidate). Read it before reporting any backtest or signal, and lead each report with the verdict.
+
 ## Shared memory (read first, write back)
 Subagents start without the coordinator's context. Before working, read `brain/private/profile.md`,
 `brain/private/lessons.md` and your own `brain/investing/private/` files. When you learn something lasting

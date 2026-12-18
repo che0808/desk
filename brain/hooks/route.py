@@ -19,9 +19,14 @@ RULES = [
 ]
 
 try:
-    prompt = json.load(sys.stdin).get("prompt", "").lower()
+    prompt = json.load(sys.stdin).get("prompt", "")
 except ValueError:
     sys.exit(0)
+# Only the owner's own words: skip background-agent reports and system notices, and look at the
+# start of the message (long pastes and reports otherwise match everything).
+if re.search(r"<task-notification|SYSTEM NOTIFICATION|<agent-message|Subagent hand-back", prompt):
+    sys.exit(0)
+prompt = prompt[:400].lower()
 hints = [h for pat, h in RULES if re.search(pat, prompt)]
 if hints:
     print("Router: " + " ".join(dict.fromkeys(hints)))

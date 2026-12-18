@@ -29,6 +29,12 @@ built to a very high standard. Private details (school, classes, goals, money) l
 
 - A "Brain state" block is injected at session start (`brain/context.py`): profile, cached grades and
   deadlines, signals, recent log, handoff, lessons. It is a cache: re-check live sources before answering.
+  **If no "Brain state" block is in your context** (repo hooks don't run in some multi-repo or project
+  sessions), run `bash brain/sync.sh pull && python3 brain/context.py` before your first answer, and
+  `bash brain/sync.sh push` after you save anything to `private/`. Also treat every order, cancel or
+  transfer tool as needing the owner's yes even if no hook asks.
+- Health check: `python3 brain/doctor.py`; code tests: `python3 -m unittest discover -s brain/tests`.
+  Run both after changing anything in `brain/` or `.claude/`.
 - **The owner corrects you or states a preference** -> add a dated line to `brain/private/lessons.md`
   in that same turn. **States a fact about themselves** -> `brain/private/profile.md`. **Notable
   event or decision** -> one line in `brain/log/private/log.md`. Inferred things: propose, save on a yes.

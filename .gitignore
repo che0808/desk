@@ -3,3 +3,4 @@ brain/**/private/
 brain/school/canvas_host.txt
 
 brain/app/private/
+__pycache__/

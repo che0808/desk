@@ -49,3 +49,8 @@ Each entry: hypothesis, change (commit), metric, before, after, decision. Number
 ## E6 Lessons as items (2026-12-18)
 - lessons.md migrated to L001-L005 with counters; lint finds duplicates (Jaccard > 0.6), placeholder text
   from bad rewrites, net-harmful items. One lint false positive fixed (word boundaries). Decision: keep.
+
+## E7 Privacy scrub + access audit (2026-12-18)
+- Public history of the working branch held 6 course codes (never on main). Rewrote 188 commits with git filter-branch (codes -> placeholders), tree identical to HEAD, force-pushed with lease on the owner's yes. After: 0 occurrences of each code, the school name, the owner's email, or "3+1" in any remote branch or commit.
+- Access: private-data repo private; dashboard artifact owner-only; cloud environment personal-scope; school token injected by the network proxy only (absent from every file, repo, history and env var).
+- Limits: GitHub can still serve rewritten commits by old SHA until garbage collection (support request purges); tokens pasted into chat live in that conversation's transcript, so rotate them.

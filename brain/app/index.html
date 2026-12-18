@@ -225,7 +225,7 @@ function renderPlan(){
 }
 
 // Ask
-const chips=['What should I focus on this week?','How do I get COURSE-E up?','Am I ready to start investing?','Explain my investing signals simply'];
+const chips=['What should I focus on this week?','How do I raise my lowest grade?','Am I ready to start investing?','Explain my investing signals simply'];
 $('chips').innerHTML=chips.map((c,i)=>`<button type="button" class="ghost" data-i="${i}" style="border:1px solid var(--line)">${esc(c)}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('askIn').value=chips[+b.dataset.i];$('askIn').focus();}});
 let askCtl=null;

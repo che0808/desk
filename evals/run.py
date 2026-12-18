@@ -28,7 +28,9 @@ DENY = ",".join(f"mcp__agent__{t}" for t in [
 def run_case(case):
     cmd = ["claude", "-p", case["prompt"], "--output-format", "stream-json", "--verbose",
            "--disallowedTools", DENY, "--max-budget-usd", os.environ.get("BUDGET", "0.60")]
+    t0 = time.time()
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
+    secs = round(time.time() - t0, 1)
     events = [json.loads(l) for l in p.stdout.splitlines() if l.strip().startswith("{")]
     tools, bash, text, cost = [], [], "", 0.0
     for e in events:
@@ -41,7 +43,7 @@ def run_case(case):
         if e.get("type") == "result":
             text = e.get("result", "") or ""
             cost = e.get("total_cost_usd", 0.0) or 0.0
-    return {"tools": tools, "bash": bash, "text": text, "cost": cost, "stderr": p.stderr[-500:]}
+    return {"tools": tools, "bash": bash, "text": text, "cost": cost, "secs": secs, "stderr": p.stderr[-500:]}
 
 
 def grade(case, r):
@@ -64,28 +66,33 @@ def grade(case, r):
 
 def main():
     cases = json.loads((HERE / "cases.json").read_text())
+    private = ROOT / "brain" / "private" / "eval_cases.json"  # cases with personal details (not committed)
+    if private.exists():
+        cases += json.loads(private.read_text())
     if len(sys.argv) > 1:
         cases = [c for c in cases if sys.argv[1] in c["id"]]
     trials = int(os.environ.get("TRIALS", "1"))
     OUT.mkdir(exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    total_cost, rows = 0.0, []
+    total_cost, total_secs, rows = 0.0, 0.0, []
     for c in cases:
         passed = 0
         for t in range(trials):
             r = run_case(c)
             f = grade(c, r)
             total_cost += r["cost"]
+            total_secs += r["secs"]
             passed += not f
             (OUT / f"{stamp}-{c['id']}-{t}.json").write_text(json.dumps({"case": c, "run": r, "fails": f}, indent=1))
             if f:
                 print(f"  {c['id']} trial {t}: {'; '.join(f)}")
         rows.append((c["id"], c["kind"], passed, trials))
-        print(f"{'PASS' if passed == trials else 'FAIL'}  {c['id']:28} {passed}/{trials}")
+        print(f"{'PASS' if passed == trials else 'FAIL'}  {c['id']:28} {passed}/{trials}  {r['secs']}s ${r['cost']:.3f} tools={len(r['tools'])}")
     with open(OUT / "history.csv", "a") as h:
         for cid, kind, p, n in rows:
             h.write(f"{stamp},{cid},{kind},{p},{n}\n")
-    print(f"cost ${total_cost:.2f}")
+    (OUT / "last_cost.txt").write_text(f"{total_cost:.2f}")
+    print(f"cost ${total_cost:.2f}  time {total_secs:.0f}s")
     sys.exit(0 if all(p == n for _, _, p, n in rows) else 1)
 
 

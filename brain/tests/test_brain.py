@@ -156,6 +156,22 @@ class Privacy(unittest.TestCase):
         tracked = run(["git", "ls-files"], "").splitlines()
         self.assertEqual([t for t in tracked if "/private/" in t], [])
 
+    def test_no_personal_identifiers_committed(self):
+        """Course codes / school name from the private profile must not appear in repo files."""
+        out = run([sys.executable, "brain/privacy.py"], "")
+        self.assertEqual(out.strip(), "")
+
+    def test_privacy_hook_blocks_commit_only_on_leak(self):
+        out = run([sys.executable, "brain/privacy.py"], '{"tool_input": {"command": "ls"}}')
+        self.assertEqual(out.strip(), "")
+
+
+class KnowledgeSearch(unittest.TestCase):
+    def test_kb_search_runs_and_ranks(self):
+        out = run([sys.executable, "brain/kb.py", "money guard hook", "-n", "3"], "")
+        self.assertTrue(out.strip())
+
+
 
 if __name__ == "__main__":
     unittest.main()

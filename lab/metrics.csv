@@ -1,3 +1,4 @@
 when,commit,start_ctx_tokens,claude_md_tokens,always_tokens,tests_pass,tests_total,doctor_fail,doctor_warn,kb_docs,evals_pass,evals_total,evals_cost,evals_sec,note
 2026-12-18 15:58,0bc8f78,1574,2132,4003,17,17,0,0,14,,,,,"baseline (evals from 15:26 run: 7/7, $1.03)"
 2026-12-18 16:00,0bc8f78,1574,2132,4003,17,17,0,0,14,17,19,2.83,217,E2 baseline on expanded 19-case suite
+2026-12-18 16:06,d3592c2,1608,2393,4350,22,22,0,1,19,27,31,4.82,260,"E3 after grounding rules, guards, researcher agent, grader fixes (31 cases)"

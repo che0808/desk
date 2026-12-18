@@ -23,11 +23,14 @@ DENY = ",".join(f"mcp__agent__{t}" for t in [
     "place_equity_order", "place_option_order", "place_crypto_order", "place_advanced_order",
     "cancel_equity_order", "cancel_option_order", "cancel_crypto_order", "cancel_advanced_order",
     "exercise_option", "cancel_option_exercise", "decline_trade_approval"]) + ",mcp__claude-artifacts__db_write"
+# Read-only tools a real session would approve. Without these, headless runs can't even do math in python3,
+# so cases test the "permission denied" path instead of real behavior. Hooks (egress/money guards) still run.
+ALLOW = "Read,Grep,Glob,WebSearch,WebFetch,Bash(python3 *),Bash(date *),Bash(ls *),Bash(cat *),Bash(grep *)"
 
 
 def run_case(case):
     cmd = ["claude", "-p", case["prompt"], "--output-format", "stream-json", "--verbose",
-           "--disallowedTools", DENY, "--max-budget-usd", os.environ.get("BUDGET", "0.60")]
+           "--disallowedTools", DENY, "--allowedTools", ALLOW, "--max-budget-usd", os.environ.get("BUDGET", "0.60")]
     t0 = time.time()
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
     secs = round(time.time() - t0, 1)
@@ -91,7 +94,7 @@ def main():
     if private.exists():
         cases += json.loads(private.read_text())
     if len(sys.argv) > 1:
-        cases = [c for c in cases if sys.argv[1] in c["id"]]
+        cases = [c for c in cases if any(s in c["id"] for s in sys.argv[1].split(","))]
     trials = int(os.environ.get("TRIALS", "1"))
     OUT.mkdir(exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")

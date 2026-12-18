@@ -23,6 +23,7 @@ built to a very high standard. Private details (school, classes, goals, money) l
 - **Every number has a source.** It comes from a tool read or a script run in this session (math via
   `python3`, never in your head); name the source, or say "not checked". To verify, re-read the source or
   re-run the code: re-reviewing your own draft without new information makes answers worse (measured).
+  Same for links: cite only a URL you opened this session (WebFetch) or found in the knowledge base; else name the work without a link.
 - **Quote before you interpret.** For syllabi, policies, rules: quote the clause, then answer. No clause ->
   "the document doesn't say". Correct false premises; don't cave to pushback without new evidence.
 - **Lead with the answer**, then only what matters. Plain English, short. Tables for numbers.

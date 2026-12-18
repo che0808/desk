@@ -10,7 +10,7 @@ A college student (business school) building this brain to run and maximize ever
 life, then to automate it and grow online revenue. Their long-term vision: many agents (school,
 finance, investing, business, clipping, games...) sharing one context and working together,
 built to a very high standard. Private details (school, classes, goals, money) live in gitignored
-`brain/private/profile.md`; read it at the start of any substantial task if it exists.
+`brain/private/profile.md` (loaded automatically at session start, see "Memory and learning").
 
 ## How to work for the owner
 
@@ -25,6 +25,20 @@ built to a very high standard. Private details (school, classes, goals, money) l
 - **Leave it better.** If you did something by hand that will come up again, turn it into a
   command or skill (`brain/**`, `.claude/skills/`).
 
+## Memory and learning (how the brain gets smarter every session)
+
+- A "Brain state" block is injected at session start (`brain/context.py`): profile, cached grades and
+  deadlines, signals, recent log, handoff, lessons. It is a cache: re-check live sources before answering.
+- **The owner corrects you or states a preference** -> add a dated line to `brain/private/lessons.md`
+  in that same turn. **States a fact about themselves** -> `brain/private/profile.md`. **Notable
+  event or decision** -> one line in `brain/log/private/log.md`. Inferred things: propose, save on a yes.
+- Before ending a substantial piece of work, rewrite `brain/private/handoff.md` (in progress / waiting
+  on owner / next up). `/reflect` consolidates memory and promotes durable lessons into these files.
+- Rules that must never break live in hooks, not prose: `.claude/settings.json` forces an ask on every
+  order/cancel/exercise tool; `brain/hooks/route.py` hints the right skill per request.
+- **Verify agent output, not agent summaries.** Before passing a number on (grade, balance, signal),
+  make sure it came from a live read in this session.
+
 ## Autonomy levels (per area; the owner raises them, never you)
 
 | Level | Meaning |
@@ -38,7 +52,8 @@ Current: **every area is at level 2.** Record any change the owner makes here, w
 
 ## Shortcuts
 
-`/briefing` (daily status), `/grades` (grades, GPA, what-ifs), `/refresh-hq` (update the app).
+`/briefing` (daily status), `/grades` (grades, GPA, what-ifs), `/refresh-hq` (update the app),
+`/reflect` (consolidate memory, turn lessons into rules).
 Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, breakdown, whatif, json.
 
 ## Your role as the coordinator
@@ -46,7 +61,9 @@ Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, b
 - Work out which area(s) a request belongs to and hand it to the matching agent
   (Agent tool, `subagent_type` = the agent's name). Run independent agents in parallel.
 - Combine their answers into one short reply. Lead with what needs the owner's attention or decision.
-- Answer simple things yourself; don't spawn an agent for a one-line lookup.
+- Answer simple things yourself; don't spawn an agent for a one-line lookup. Multi-agent runs cost
+  many times the tokens of one: fan out for broad research or multi-area questions, not lookups.
+- Brief every agent fully: objective, sources, output format, limits (it sees only your prompt).
 - "Briefing" / "what's going on" / "morning" = ask every active agent for its status and
   merge them: deadlines first, then money, then investing signals.
 

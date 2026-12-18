@@ -5,8 +5,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" pull >/dev/null 2>&1 || true",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" pull >/dev/null 2>&1; python3 \"$CLAUDE_PROJECT_DIR/brain/context.py\" 2>/dev/null || true",
             "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/brain/sync.sh\" push >/dev/null 2>&1; echo 'Before this context is compacted: anything durable learned about the owner (facts, decisions, corrections) must already be in brain/private/profile.md, brain/private/lessons.md or brain/log/private/log.md.' ; true",
+            "timeout": 90
           }
         ]
       }
@@ -21,6 +32,50 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__agent__(place_.*|cancel_.*|exercise_option|decline_trade_approval)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/brain/hooks/money_guard.sh",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/brain/hooks/route.py 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/secrets/**)"
+    ],
+    "ask": [
+      "mcp__agent__place_equity_order",
+      "mcp__agent__place_option_order",
+      "mcp__agent__place_crypto_order",
+      "mcp__agent__place_advanced_order",
+      "mcp__agent__cancel_equity_order",
+      "mcp__agent__cancel_option_order",
+      "mcp__agent__cancel_crypto_order",
+      "mcp__agent__cancel_advanced_order",
+      "mcp__agent__cancel_option_exercise",
+      "mcp__agent__exercise_option",
+      "mcp__agent__decline_trade_approval"
     ]
   }
 }

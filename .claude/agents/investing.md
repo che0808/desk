@@ -28,3 +28,9 @@ research batch, 1-156), `research/scripts/` (all code), `research/data/`.
   are the honest numbers to quote, not the best backtest years.
 - Report back to the coordinator briefly: current signal state (oil filter, BTC trend score,
   dip rules on/off and firing), any action due and its deadline, then paper-test status.
+
+## Shared memory (read first, write back)
+Subagents start without the coordinator's context. Before working, read `brain/private/profile.md`,
+`brain/private/lessons.md` and your own `brain/investing/private/` files. When you learn something lasting
+(a fact, a correction, a rule from a syllabus or account), write it to `brain/investing/private/notes.md`
+and say so in your report, so the coordinator can log it. Never write personal data outside `private/`.

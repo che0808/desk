@@ -20,7 +20,7 @@ case "${1:-}" in
     git -C "$DATA" pull -q --ff-only 2>/dev/null || true
     pairs | while IFS='|' read -r local remote; do
       [ -d "$remote" ] || continue
-      mkdir -p "$local"; cp -a "$remote"/. "$local"/
+      mkdir -p "$local"; cp -a -u "$remote"/. "$local"/   # -u: never clobber a newer local file
     done
     echo "brain-data pulled";;
   push)

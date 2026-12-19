@@ -5,3 +5,6 @@ brain/school/canvas_host.txt
 brain/app/private/
 __pycache__/
 evals/results/
+
+# Personal Claude Code permission overrides (never committed)
+.claude/settings.local.json

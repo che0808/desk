@@ -17,7 +17,7 @@ Public file: no personal data (the owner's numbers live in `brain/finance/privat
 
 ## Credit
 One no-fee student or secured card reporting to all 3 bureaus; autopay the full statement
-balance; reported utilization < 30% (< 10% better); never pay interest; free reports at
+balance; reported utilization low (lower is better; no proven 30% cliff); never pay interest; free reports at
 annualcreditreport.com.
 
 ## Traps to flag every time they appear

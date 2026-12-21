@@ -43,13 +43,23 @@ case "${1:-}" in
     done
     find "$DATA" -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
     cd "$DATA"
+    # The Mac session owns this folder; never overwrite it with an older local copy.
+    git checkout -q -- upgrade/youtube-mac 2>/dev/null || true
     if [ -n "$(git status --porcelain)" ]; then
       git add -A
       git commit -qm "brain: sync $(date -u +%Y-%m-%dT%H:%MZ)"
-      for i in 1 2 3 4; do git -c push.negotiate=true push -q origin HEAD 2>/dev/null && break; sleep $((2**i)); done
-      echo "brain-data pushed"
-    else
-      echo "brain-data: nothing new"
-    fi;;
+    fi
+    # Another session (e.g. the owner's Mac) may have pushed: merge its commits, never force.
+    # Report the real outcome: "pushed" only when GitHub has everything.
+    for i in 1 2 3 4; do
+      git fetch -q origin main 2>/dev/null || { sleep $((2**i)); continue; }
+      if [ "$(git rev-list --count HEAD..origin/main)" != 0 ]; then
+        git merge -q --no-edit origin/main >/dev/null 2>&1 || { git merge --abort 2>/dev/null; echo "brain-data: MERGE CONFLICT, NOT pushed (saved locally only)"; exit 1; }
+      fi
+      [ "$(git rev-list --count origin/main..HEAD)" = 0 ] && { echo "brain-data: up to date on GitHub"; exit 0; }
+      git -c push.negotiate=true push -q origin HEAD:main 2>/dev/null && { echo "brain-data pushed"; exit 0; }
+      sleep $((2**i))
+    done
+    echo "brain-data: PUSH FAILED (saved locally only)"; exit 1;;
   *) echo "usage: brain/sync.sh pull|push"; exit 1;;
 esac

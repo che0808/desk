@@ -7,7 +7,8 @@ Kept by the school agent. Lasting facts only: courses, syllabus policies (incl. 
 exam dates, grade targets. No passwords or tokens.
 
 ## Courses (this term)
-_Not loaded yet: Canvas not connected._
+Canvas is connected (read-only). Courses, syllabus rules and grade cutoffs live in `private/`
+(`cutoffs.json`, `syllabi/`); live grades come from `canvas.py` and `gpa.py live`.
 
 ## Goals
 _Not set yet._

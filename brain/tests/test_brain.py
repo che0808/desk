@@ -201,6 +201,53 @@ class EgressGuard(unittest.TestCase):
             self.assertFalse(m.fullmatch(t), t)
 
 
+class Mind(unittest.TestCase):
+    """Connected recall, on a made-up knowledge folder."""
+
+    def setUp(self):
+        import tempfile
+        self.mind = load("brain/mind.py", "mind")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        base = self.root / "knowledge" / "private"
+        for d in ("core", "handbooks", "topics"):
+            (base / d).mkdir(parents=True)
+        (base / "core" / "games.md").write_text("# games\n\n- Minute one decides it.\n")
+        (base / "handbooks" / "games.md").write_text(
+            "# Games\n\n- A purple submarine obby kept players twice as long in one made-up test.\n")
+        (base / "topics" / "games.md").write_text(
+            "# Old\nStatus: superseded\n\n- The purple submarine obby lost players in this outdated note.\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_message_lights_several_areas_and_their_links(self):
+        direct, linked = self.mind.light("build a roblox game or find website clients")
+        self.assertTrue({"games", "business"} <= set(direct))
+        self.assertIn("school", linked)
+
+    def test_small_talk_recalls_nothing(self):
+        for m in ("good?", "yes do it", "whats the plan", "thanks, keep going", ""):
+            self.assertEqual(self.mind.think(m, self.root), "", m)
+
+    def test_core_and_specific_fact_arrive_and_superseded_does_not(self):
+        out = self.mind.think("is a purple submarine obby a good roblox game", self.root)
+        self.assertIn("Minute one decides it", out)
+        self.assertIn("twice as long", out)
+        self.assertNotIn("outdated note", out)
+
+    def test_earning_question_lights_every_way_to_earn(self):
+        self.assertTrue({"business", "clipping", "games", "money"} <= set(self.mind.light("how do I make my first $500")[0]))
+
+    def test_missing_knowledge_is_not_a_crash(self):
+        self.assertIn("games", self.mind.think("roblox game ideas", self.root / "nowhere"))
+
+    def test_singular_and_plural_meet(self):
+        kb = load("brain/kb.py", "kb")
+        for a, b in (("website", "websites"), ("business", "businesses"), ("game", "games")):
+            self.assertEqual(kb.stem(a), kb.stem(b))
+
+
 class KnowledgeSearch(unittest.TestCase):
     def test_kb_search_runs_and_ranks(self):
         out = run([sys.executable, "brain/kb.py", "money guard hook", "-n", "3"], "")

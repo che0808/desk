@@ -7,6 +7,7 @@ Local only, no network. Silent when nothing matches.
 import json
 import re
 import sys
+from pathlib import Path
 
 RULES = [
     (r"\b(gpa|grade|grades|what if|whatif|how am i doing in)\b", "Use the /grades skill (live Canvas: grades, breakdown, whatif)."),
@@ -26,7 +27,17 @@ except ValueError:
 # start of the message (long pastes and reports otherwise match everything).
 if re.search(r"<task-notification|SYSTEM NOTIFICATION|<agent-message|Subagent hand-back", prompt):
     sys.exit(0)
-prompt = prompt[:400].lower()
+full, prompt = prompt[:1500], prompt[:400].lower()
 hints = [h for pat, h in RULES if re.search(pat, prompt)]
 if hints:
     print("Router: " + " ".join(dict.fromkeys(hints)))
+
+# Connected recall: light up the areas involved and bring their knowledge with them.
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import mind
+    found = mind.think(full)
+except Exception as e:  # recall must never block a message, but a break must be visible
+    found = f"MIND: recall failed ({type(e).__name__}); search by hand with brain/kb.py."
+if found:
+    print(found)

@@ -26,10 +26,12 @@ SUFFIXES = ("ations", "ation", "ings", "ing", "ies", "ied", "ers", "er", "ed", "
 
 
 def stem(w):
+    """Crude, but singular and plural must meet: website/websites, business/businesses."""
     for suf in SUFFIXES:
-        if len(w) > len(suf) + 3 and w.endswith(suf):
-            return w[: -len(suf)] + ("y" if suf in ("ies", "ied") else "")
-    return w
+        if len(w) > len(suf) + 3 and w.endswith(suf) and not (suf == "s" and w.endswith("ss")):
+            w = w[: -len(suf)] + ("y" if suf in ("ies", "ied") else "")
+            break
+    return w[:-1] if len(w) > 4 and w.endswith("e") else w
 
 
 def words(t):

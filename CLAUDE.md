@@ -39,6 +39,12 @@ built to a very high standard. Private details (school, classes, goals, money) l
   sessions), run `bash brain/sync.sh pull && python3 brain/context.py` before your first answer, and
   `bash brain/sync.sh push` after you save anything to `private/`. Also treat every order, cancel or
   transfer tool as needing the owner's yes even if no hook asks.
+- **Connected recall.** On every message `brain/mind.py` (via `brain/hooks/route.py`) lights up the life areas
+  involved, follows their links, and injects a "MIND" block: each area's core facts, specific matches, owner
+  facts, and what to re-read live. Use it: answer across all lit areas, make a clear call with the reason, say
+  what would change it. If no MIND block shows on a real question, run `python3 brain/mind.py "<question>"`.
+  Core facts live in `brain/knowledge/private/core/<area>.md` (max ~9 lines each): when new research changes
+  what matters most in an area, update its core file in the same turn. Dated facts there still need a live check.
 - Health check: `python3 brain/doctor.py`; code tests: `python3 -m unittest discover -s brain/tests`.
   Run both after changing anything in `brain/` or `.claude/`.
 - **The owner corrects you or states a preference** -> add a dated line to `brain/private/lessons.md`

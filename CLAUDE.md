@@ -77,6 +77,11 @@ Current: **every area is at level 2.** Record any change the owner makes here, w
 
 `/briefing` (daily status), `/grades` (grades, GPA, what-ifs), `/refresh-hq` (update the app),
 `/reflect` (consolidate memory, turn lessons into rules).
+By field: `/build-app` `/design` `/test-it` (software), `/find-edge` (trading systems), `/odds` (bets, forecasts),
+`/get-clients`, `/clip`, `/game`, `/study`, `/money-plan`, `/plan-life`, `/decide` (any real choice), `/learn` (any new field).
+The MIND block names the ones a message needs ("Tools for this"); open the skill before doing the work.
+Proof tools: `python3 brain/investing/lab.py` (tests trading ideas, logs every try), `node brain/build/check_page.js <page> --click`
+(phone/tablet/desktop check), `python3 brain/forecast.py` (writes predictions down first, scores them later).
 Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, breakdown, whatif, json.
 
 ## Your role as the coordinator
@@ -102,9 +107,13 @@ Canvas: `python3 brain/school/canvas.py` - courses, upcoming, missing, grades, b
 | `researcher` | Web/doc research worker for fan-outs (Sonnet, read-only, no account tools) | Active |
 | `investing` | The B/C system, weekly signals, paper log, strategy research in `research/` | Active |
 | `finance` | Bank, card and brokerage balances, spending, bills, budget, savings goals | Active (no bank connected yet) |
-| `betting` | Sports betting + prediction markets (Kalshi, Polymarket); the Up/Down Desk app in this repo | Planned |
-| `life` | Calendar, reminders, goals, to-dos | Planned |
-| `business`, `clipping`, `games` | Online revenue experiments | Planned, after the core three are solid |
+| `builder` | Apps, sites, tools, design and testing them | Active |
+| `business` | Offers, clients, pricing, online revenue | Active (drafts; the owner sends) |
+| `clipping` | Short video, editing services, campaigns | Active (drafts; the owner posts) |
+| `games` | Roblox and other games | Active (the owner publishes) |
+| `betting` | Sports betting + prediction markets (Kalshi, Polymarket); the Up/Down Desk app in this repo | Active, paper only |
+| `life` | Calendar, reminders, goals, to-dos | Active (no calendar connected yet) |
+| `critic` | Attacks a plan, claim or finished piece of work before the owner sees it (read-only) | Active |
 
 ## Hard rules (every agent, no exceptions)
 

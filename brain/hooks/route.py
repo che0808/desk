@@ -16,6 +16,11 @@ RULES = [
     (r"\b(budget|spend|spending|bill|balance|afford|savings|bank|card)\b", "Money question: finance agent; read live balances."),
     (r"\b(signal|dip|trade|stock|btc|spy|qqq|invest|portfolio|paper)\b", "Investing question: investing agent; any order needs the owner's explicit yes."),
     (r"\b(refresh|update) (the )?(app|hq|dashboard)\b", "Use the /refresh-hq skill."),
+    (r"\b(should (i|we)|worth it|which (one|is better)|what would you do)\b", "A choice: use the /decide skill (area views, critic attacks, one clear call)."),
+    (r"\b(build|make|code|fix)\b.{0,30}\b(app|site|website|page|tool|bot|script|bug)\b", "Use /build-app, then /design and /test-it before calling it done."),
+    (r"\b(backtest|strateg(y|ies)|trading system|systems? (work|compare)|edge)\b", "Use /find-edge: brain/investing/lab.py tests it and logs the try."),
+    (r"\b(odds|chances|probability|predict|bet|kalshi|polymarket)\b", "Use /odds: fair chance first, then the price; log it with brain/forecast.py."),
+    (r"\b(research|look into|learn (about|everything)|is it true)\b", "Use /learn: knowledge index first, then sources, then save the synthesis."),
     (r"\b(remember|from now on|don'?t ever|never again|always do)\b", "Owner is stating a rule or fact: save it to brain/private/lessons.md or profile.md this turn."),
 ]
 

@@ -23,8 +23,10 @@ ROOT = Path(__file__).resolve().parent
 
 # terms: words that light the area up. files: where its knowledge lives.
 # links: areas a decision here also touches, and why. live: what must be re-read, not remembered.
+# skill: how the brain does work there. agent: who owns it.
 AREAS = {
     "school": dict(
+        skill="study, grades", agent="school",
         terms="school class classes course gpa grade grades exam quiz study homework assignment canvas professor "
               "syllabus semester credit credits masters mba major minor college tutor essay internship tuition "
               "math econ aid",
@@ -32,45 +34,61 @@ AREAS = {
         links={"money": "aid, bills and deadlines", "life": "hours available"},
         live="grades and deadlines: brain/school/canvas.py, gpa.py live"),
     "money": dict(
+        skill="money-plan", agent="finance",
         terms="money budget spend spending save saved savings bill bills bank card credit-card loan loans fafsa aid tax taxes "
               "afford debt income job wage paycheck scholarship cash broke cost rent insurance",
         files=["money", "personal-finance"],
         links={"school": "aid and bills"},
         live="balances: finance agent"),
     "investing": dict(
+        skill="find-edge", agent="investing",
         terms="invest investing stock stocks trade trading trader btc bitcoin crypto etf roth ira portfolio signal dip "
               "backtest options market broker robinhood prop spy qqq",
         files=["investing"],
         links={"money": "emergency fund and debt come first"},
         live="prices, positions and signals: investing agent"),
     "betting": dict(
+        skill="odds", agent="betting",
         terms="bet bets betting sportsbook odds parlay kalshi polymarket prediction gamble gambling promo wager",
         files=["betting", "prediction-markets-betting"],
         links={"money": "bankroll and tax on winnings", "school": "athlete rules"},
         live="current odds and market prices"),
     "business": dict(
+        skill="get-clients", agent="business",
         terms="business client clients customer customers website websites agency freelance freelancing startup sell selling "
               "service product outreach cold email revenue online side hustle saas ecommerce dropshipping store monetize",
         files=["business", "online-business"],
         links={"money": "self-employment tax and costs", "school": "hours around classes"},
         live="current prices and terms of any tool used"),
     "clipping": dict(
+        skill="clip", agent="clipping",
         terms="clip clips clipping tiktok youtube shorts reels ugc creator creators video videos editing views whop campaign instagram",
         files=["clipping"],
         links={"business": "clients for editing pay by the month", "money": "tax on payouts"},
         live="open campaigns and remaining budgets"),
     "games": dict(
+        skill="game", agent="games",
         terms="game games roblox robux studio obby tycoon simulator steam gamepass devex players",
         files=["games"],
         links={"money": "cash-out and tax", "school": "build hours"},
         live="game analytics"),
     "life": dict(
+        skill="plan-life", agent="life",
         terms="life calendar schedule routine habit habits sleep gym workout health travel flight email inbox reminder "
               "time focus productivity morning week plan break goal goals organize todo",
         files=["life", "life-assistant"],
         links={"school": "fixed dates"},
         live="calendar and to-dos if connected"),
+    "build": dict(
+        skill="build-app, design, test-it", agent="builder",
+        terms="app apps code coding coded program programming software bug bugs debug deploy frontend backend database "
+              "website webpage site landing page ui ux design redesign logo dashboard prototype screen button layout "
+              "responsive javascript python html css api",
+        files=["build", "capability-design-and-deep-work"],
+        links={"business": "someone may pay for it"},
+        live="the thing itself: run it, brain/build/check_page.js"),
     "brain": dict(
+        skill="test-it, learn", agent="builder",
         terms="brain agent agents automate automation automated claude ai skill skills hook memory system prompt model repo "
               "tokens usage subagent mcp",
         files=["skill-building-and-testing", "capability-design-and-deep-work", "brain-optimization",
@@ -82,8 +100,10 @@ AREAS = {
 EARN = re.compile(r"\b(make|making|earn|earning)\b.{0,25}(\bmoney|\bcash|\bincome|\$\s?\d|\b\d+ ?(?:dollars|bucks|k)\b)|side hustle|get rich|first dollar", re.I)
 EARN_AREAS = ["business", "clipping", "games", "money"]
 EVERYTHING = re.compile(r"\b(my (whole )?life|everything|every area|all (of )?(my|the) areas|briefing|priorit\w+|what should i (do|focus|work))\b", re.I)
+# A choice between things gets the decision routine on top of the areas' own skills.
+CHOICE = re.compile(r"\bshould (i|we)\b|\bworth (it|my|the)\b|\bwhich (one|is better|should)\b|\bwhat would you do\b|\b(better|smarter) to\b", re.I)
 # Words that only support an area; alone in a message ("whats the plan") they light nothing.
-GENERIC = "time plan week break goal goals morning system model card cost view views service product class major minor options email life"
+GENERIC = "page screen button site program layout time plan week break goal goals morning system model card cost view views service product class major minor options email life"
 FACT_CHARS = 330
 FILLER = {"thing", "things", "stuff", "get", "go", "like", "want", "need", "know", "make", "good", "really", "just",
           "im", "dont", "ill", "ive", "wait", "ok", "okay", "yes", "yeah", "no", "right", "best", "way", "much", "should", "tell",
@@ -109,7 +129,7 @@ def light(text):
             score[a] += 2
     if EVERYTHING.search(text):
         for a in AREAS:
-            if a != "brain":
+            if a not in ("brain", "build"):
                 score[a] += 1
     strong = {a for a, v in VOCAB.items() if any(w in v and w not in GENERIC for w in toks)}
     if not strong and not EARN.search(text) and not EVERYTHING.search(text) and sum(score.values()) < 2:
@@ -242,6 +262,8 @@ def think(text, root=ROOT):
     if mine:
         lines.append("About the owner:")
         lines += [f"- ({tag}) {clip(t, 260)}" for _, tag, t in mine]
+    lines.append("Tools for this: " + "; ".join(f"{a}: /{AREAS[a]['skill'].replace(', ', ' /')} (agent {AREAS[a]['agent']})" for a in direct[:4])
+                 + ("; a real choice: /decide, with the critic agent attacking the answer" if CHOICE.search(text) else ""))
     lines.append("Re-read live before stating: " + "; ".join(f"{a}: {AREAS[a]['live']}" for a in direct[:4]))
     lines.append("Combine the areas into one answer, make a clear call with the reason, say what would change it, "
                  "do the safe parts now. Money and school actions still need the owner's yes.")

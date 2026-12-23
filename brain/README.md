@@ -18,8 +18,10 @@ Everything an agent knows lives in plain files here: instructions, notes, script
 | 1 | `school` | Canvas API (read-only) via `brain/school/canvas.py` | Built; needs Canvas host + access token |
 | 1 | `investing` | `research/` (156 batches, signals, paper log), broker positions | Built |
 | 1 | `finance` | Broker connection: bank, card, brokerage (read-only) | Built |
-| 2 | `betting` | Sports odds + Kalshi/Polymarket; Up/Down Desk logger in `logger/` | Planned |
-| 2 | `life` | Calendar, reminders, goals | Planned |
+| 2 | `betting` | Sports odds + Kalshi/Polymarket; Up/Down Desk logger in `logger/` | Built, paper only |
+| 2 | `life` | Calendar, reminders, goals | Built; no calendar connected |
+| 2 | `builder`, `business`, `clipping`, `games` | Skills and handbooks per field | Built; drafts only |
+| 2 | `critic` | Whatever it is handed (read-only) | Built |
 | 3 | The app | Agent SDK + dashboard + phone notifications | Planned |
 
 ## Shared rules

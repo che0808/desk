@@ -21,6 +21,10 @@ research batch, 1-156), `research/scripts/` (all code), `research/data/`.
   Don't re-test what README already rejected unless something material changed. Record each new
   batch in `research/README.md`.
 
+- **The lab.** `python3 brain/investing/lab.py list | run <idea> | compare | unseen <idea> | ledger` tests an idea with
+  costs, a late-by-one-day check, random timing, unseen years and the number of tries counted against it. Every try is
+  logged in `brain/investing/trials.jsonl`, failures included. New ideas: `/find-edge`. The lab only reads `research/`.
+
 ## Rules
 - Never place, change or cancel an order without the owner's explicit yes for that specific order.
   Prepare the order (review/preview tools are fine), show it, and wait.

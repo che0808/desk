@@ -3,6 +3,7 @@
 
   python3 brain/investing/lab.py list                what ideas exist and why they might work
   python3 brain/investing/lab.py run <idea>|all      full trial: gates, verdict, logged forever
+  python3 brain/investing/lab.py unseen <idea>       same frozen rule on 1962-2002, years it was never fitted to
   python3 brain/investing/lab.py compare             the existing systems side by side, same risk, by era
   python3 brain/investing/lab.py ledger              every trial ever run here, failures included
 
@@ -77,6 +78,8 @@ def alpha_stats(r, F, cash):
         G = Z[k:].T @ Z[:-k]
         S += (1 - k / 11) * (G + G.T)
     se = math.sqrt(max((XtX @ S @ XtX)[0, 0], 1e-30))
+    if u.std() < 1e-10:      # an exact multiple of the market: nothing left over to judge
+        return b[0] * 252, 0.0, pd.Series(u + b[0], index=d.index)
     return b[0] * 252, b[0] / se, pd.Series(u + b[0], index=d.index)
 
 
@@ -259,6 +262,21 @@ def show(idea, o):
     print("  Failed: " + ("; ".join(k for k, v in o["gates"].items() if not v) or "nothing"))
 
 
+def unseen(idea):
+    """The rule exactly as first written, on decades before its data began. No version picking, so t can be read plainly."""
+    D = pd.read_csv(HERE / "data" / "old_prices.csv", index_col=0, parse_dates=True)
+    R = D[["stocks", "bonds"]].rename(columns={"stocks": "SPY", "bonds": "TLT"})
+    P, cash, cal = (1 + R).cumprod() * 100, D["cash"], calendar(D.index)
+    r, held = play(idea.rule(P, cal, **idea.params), R, cash, 1 if idea.known_ahead else 2)
+    F = R[list(idea.market.values())]
+    rows = []
+    for a, b in (("1962", "2002-07"), ("1962", "1981"), ("1982", "2002-07"), ("2002-08", "2026")):
+        x = [alpha_stats(play(idea.rule(P, cal, **idea.params), R, cash, 1 if idea.known_ahead else 2, c)[0][a:b], F[a:b], cash[a:b]) for c in (0, COST, 2 * COST)]
+        rows.append(dict(years=f"{a}-{b}", before_costs=x[0][0], edge=x[1][0], t=x[1][1], costs_doubled=x[2][0]))
+        print(f"  {rows[-1]['years']:>13}: edge {x[1][0]:+.1%}/yr (t {x[1][1]:.1f}); before costs {x[0][0]:+.1%} (t {x[0][1]:.1f}); costs doubled {x[2][0]:+.1%}")
+    log(dict(event="unseen", idea=idea.name, fingerprint=fingerprint(idea), rows=rows))
+
+
 def compare():
     """Existing systems, same yardstick. Streams come with no weights, so only the return-based gates apply."""
     L = pd.read_csv(DATA / "lt_returns.csv", index_col=0, parse_dates=True)
@@ -296,6 +314,8 @@ def main(argv):
         P = load()
         for i in IDEAS.values() if argv[1] == "all" else [IDEAS[argv[1]]]:
             show(i, run(i, P))
+    elif cmd == "unseen" and len(argv) == 2 and argv[1] in ("month-end-bonds", "rebalancing-flow"):
+        unseen(IDEAS[argv[1]])
     elif cmd == "compare":
         compare()
     elif cmd == "ledger":
